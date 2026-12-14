@@ -131,8 +131,28 @@ export function mergeImport(coll,data,codex){
   }
   coll.bonusScore = Math.max(coll.bonusScore||0,data.bonusScore||0);
   coll.unlockedRewards = [...new Set([...coll.unlockedRewards,...(data.unlockedRewards||[])])];
+  coll.secretArtsSeen = [...new Set([...(coll.secretArtsSeen||[]),...(data.secretArtsSeen||[])])];
+  coll.secretArtsUsed = [...new Set([...(coll.secretArtsUsed||[]),...(data.secretArtsUsed||[])])];
+  if(!coll.secretArtSelection && data.secretArtSelection) coll.secretArtSelection=data.secretArtSelection;
   if(data.completedAt && (!coll.completedAt || data.completedAt<coll.completedAt)) coll.completedAt=data.completedAt;
   for(const k of ['wins','losses','games','problemsResolved'])
     coll.stats[k] = Math.max(coll.stats[k]||0,data.stats?.[k]||0);
   return refreshUnlocks(coll,codex);
+}
+// 奧義自選（二階獎勵 secret-art-select，擁有 ≥25 解鎖）：未解鎖不可自選（每局隨機，
+// 見 src/secret-arts/secret-arts.mjs pickSecretArt）；selection=null 表示隨機。
+// validIds 由呼叫端傳入六式 ID，避免收藏模組反向相依奧義定義。
+export function selectSecretArt(coll,id,validIds){
+  if(id==null){ coll.secretArtSelection=null; coll.updatedAt=now(); return true; }
+  if(!validIds.includes(id) || !coll.unlockedRewards.includes('secret-art-select')) return false;
+  coll.secretArtSelection=id; coll.updatedAt=now(); return true;
+}
+export function recordSecretArtSeen(coll,id){
+  if(!coll.secretArtsSeen.includes(id)) coll.secretArtsSeen.push(id);
+  coll.updatedAt=now();
+}
+export function recordSecretArtUsed(coll,id){
+  recordSecretArtSeen(coll,id);
+  if(!coll.secretArtsUsed.includes(id)) coll.secretArtsUsed.push(id);
+  coll.updatedAt=now();
 }

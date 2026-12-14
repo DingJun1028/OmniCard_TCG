@@ -23,9 +23,11 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 <div class="zone"><h2>我方 主堡 <span class="hp" id="php"></span> CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
 <div class="zone"><h2>手牌（點選打出；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
 <button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
+<div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
 <div class="zone"><h2>收藏冊</h2><div id="collinfo"></div>
 <div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
 <div id="dropbox"></div><div id="rewards"></div>
+<label>奧義自選 <select id="secretselect" disabled><option value="">隨機（未自選）</option><option value="ART-1">一式・真見（5 費）</option><option value="ART-2">二式・善緣（6 費）</option><option value="ART-3">三式・美詠（6 費）</option><option value="ART-4">四式・信約（7 費）</option><option value="ART-5">五式・通達（7 費）</option><option value="ART-6">六式・終始歸一（8 費）</option></select></label> <span id="secrethint" style="font-size:12px"></span>
 <label>稀有度篩選 <select id="collfilter" disabled><option value="">全部</option><option>common</option><option>uncommon</option><option>rare</option><option>epic</option><option>legendary</option><option>mythic</option><option>cosmic</option></select></label>
 <button onclick="collExport()">匯出收藏 JSON</button>
 <label>匯入 <input type="file" id="collimport" accept=".json,application/json"></label>
@@ -38,43 +40,100 @@ const COURIER_POOL=[{"id": "DC01-001", "name": "標準特派·荷米斯", "type"
 const OMNI68_POOL=[{"id":"OMNI-CORE-01","name":"萬用元鑰核心","type":"JunAiKey","cost":4,"atk":0,"hp":3,"rarity":"legendary","kw":"帷幕","text":"[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。"},{"id":"DC01-001","name":"迅捷神使·荷米斯","type":"單位","cost":3,"atk":3,"hp":3,"rarity":"mythic","kw":"速攻、先攻","text":"進場：封緘對手費用最高的 1 張手牌 1 回合，該牌費用 +2。"},{"id":"DC01-002","name":"智略神盾·雅典娜","type":"單位","cost":5,"atk":2,"hp":6,"rarity":"mythic","kw":"嘲諷","text":"進場時提供嘲諷與全體減傷，立起絕對屏障，使敵方速攻單位失去先攻優勢。（競技場簡化：進場時友方單位生命 +1）"},{"id":"DC01-003","name":"輝耀狙擊·阿波羅","type":"單位","cost":4,"atk":3,"hp":2,"rarity":"mythic","kw":"先攻、貫穿","text":"後排遠程狙擊，可點名擊殺目標；日珥引爆，穿透護甲直擊核心。攻擊時：若目標生命 ≤2，直接消滅之。"},{"id":"DC01-004","name":"湮滅武裝·阿瑞斯","type":"單位","cost":5,"atk":5,"hp":4,"rarity":"mythic","kw":"貫穿","text":"破盾碎甲，踐踏貫穿；受傷後進入狂戰狀態。"},{"id":"DC01-005","name":"深淵智略·黑帝斯","type":"單位","cost":6,"atk":4,"hp":7,"rarity":"mythic","kw":"帷幕","text":"進場時，對手每有 1 張封緘卡，對手本回合扣除 1 點最大能量；被消滅的隨從流入深淵緩存區。（競技場簡化：對手有封緘卡時，對手本回合運算點 -1）"},{"id":"DC01-006","name":"裂淵海皇·波賽頓","type":"單位","cost":6,"atk":4,"hp":6,"rarity":"mythic","kw":"","text":"進場時掀起巨浪，將敵方前排所有隨從移回敵方手牌；敵方隨從登場時生命值 -1 直至回合結束。"},{"id":"DC01-007","name":"心靈壁爐·赫斯提亞","type":"單位","cost":4,"atk":1,"hp":7,"rarity":"mythic","kw":"","text":"在場時，己方主堡與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。（競技場簡化：每回合開始時主堡回復 2）"},{"id":"DC01-008","name":"水星引航員·賽博先驅","type":"單位","cost":1,"atk":1,"hp":1,"rarity":"rare","kw":"","text":"攻擊時為目標加上弱點標記，並回復等同傷害的生命。"},{"id":"DC01-009","name":"密碼破解者·信差學徒","type":"單位","cost":3,"atk":2,"hp":2,"rarity":"rare","kw":"","text":"進場時，從牌庫檢索一張法術或神器卡。（牌庫無符合卡時改抽 1 張）"},{"id":"DC01-010","name":"界域超越者·荷米斯","type":"單位","cost":5,"atk":4,"hp":4,"rarity":"mythic","kw":"速攻、帷幕、貫穿","text":"進場時，消滅敵方手牌中已被封緘的卡牌，並獲得 2 點額外法力；攻擊穿透護甲與護盾，每回合可攻擊 2 次。"},{"id":"DC01-021","name":"神聖雙蛇杖","type":"神器","cost":2,"atk":0,"hp":0,"rarity":"epic","kw":"","text":"裝備後，持有單位攻擊力 +2；攻擊後治療生命值最低的友軍。（競技場簡化：全場友方單位攻擊 +2）"},{"id":"DC01-022","name":"封印公事包·機密","type":"神器","cost":1,"atk":0,"hp":0,"rarity":"epic","kw":"","text":"持有單位消滅時，從手牌特召一張高級單位。（競技場簡化：友方單位消滅時，從手牌特召費用最高的單位）"},{"id":"DC01-031","name":"時空通關令·特急件","type":"法術","cost":2,"atk":0,"hp":0,"rarity":"epic","kw":"","text":"指定一名使者回手；其下次打出費用 -2，並抽一張牌。"},{"id":"DC01-032","name":"超頻信號","type":"法術","cost":1,"atk":0,"hp":0,"rarity":"common","kw":"貫穿","text":"對目標造成 1 點穿透傷害；觸發時抽一張牌並返還 1 點費用。"},{"id":"DC01-041","name":"零度封閉網","type":"陷阱","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"帷幕","text":"對手攻擊時觸發：凍結攻擊單位 1 回合。"},{"id":"DC01-051","name":"新亞歷山大特區","type":"環境","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"場上所有單位獲得 +1 防禦。"},{"id":"HERALD-HERMES-DAWN","name":"荷米斯・晨曦信使","type":"單位","cost":3,"atk":3,"hp":3,"rarity":"mythic","kw":"速攻、先攻","text":"進場時，檢視對手手牌。"},{"id":"HERALD-HERMES-CRIMSON","name":"荷米斯・緋紅之劍","type":"單位","cost":4,"atk":4,"hp":3,"rarity":"mythic","kw":"速攻、先攻、貫穿","text":"進場時，對目標單位造成 1 點傷害。"},{"id":"HERALD-APOLLO-ARCHER","name":"阿波羅・晨光神射","type":"單位","cost":3,"atk":3,"hp":2,"rarity":"mythic","kw":"先攻、貫穿","text":"進場時，對目標單位造成 2 點傷害。"},{"id":"HERALD-ATHENA-SHIELD","name":"雅典娜・智慧之盾","type":"單位","cost":4,"atk":2,"hp":5,"rarity":"mythic","kw":"嘲諷","text":"友方單位獲得 +1 防禦。（競技場簡化：進場時友方單位生命 +1）"},{"id":"HERALD-HERMES-DUAL","name":"荷米斯・雙面信使","type":"單位","cost":2,"atk":2,"hp":2,"rarity":"mythic","kw":"速攻","text":"進場時，抽一張牌。"},{"id":"DC01-011","name":"時隙刺客","type":"單位","cost":4,"atk":4,"hp":2,"rarity":"epic","kw":"速攻、貫穿","text":"貫穿：擊殺單位後，溢出的傷害打向主堡。"},{"id":"DC01-012","name":"虛空回響","type":"法術","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"將 1 個敵方單位回手（費用 ≤4）。"},{"id":"DC01-013","name":"雷霆裁決","type":"法術","cost":3,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"對任一單位或主堡造成 3 點傷害。"},{"id":"DC01-014","name":"證據金庫","type":"神器","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"打出後：你的主堡獲得 4 點護盾（先扣護盾再扣生命）。"},{"id":"DC01-015","name":"同步矩陣","type":"結界","cost":3,"atk":0,"hp":0,"rarity":"epic","kw":"","text":"打出後：接下來 3 個你的回合開始時抽 1 張牌。"},{"id":"DC01-016","name":"腐化蠕蟲","type":"單位","cost":1,"atk":2,"hp":1,"rarity":"common","kw":"","text":"死亡時：對敵方主堡造成 1 點傷害。"},{"id":"DC01-017","name":"問題狀況·同步漂移","type":"問題狀況","cost":2,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"敵方主堡受到 2 點傷害，且對手下回合 運算點 −1。"},{"id":"DC01-018","name":"問題解決·鏈式校準","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"回復你的主堡 4 點生命，並抽 1 張牌。"},{"id":"DC01-019","name":"運算超頻核心","type":"資源","cost":0,"atk":0,"hp":0,"rarity":"common","kw":"","text":"本回合運算點 +2。"},{"id":"DC01-020","name":"靈魂織網者","type":"單位","cost":5,"atk":4,"hp":5,"rarity":"legendary","kw":"帷幕","text":"進場：抽 1 張牌。帷幕：第一次受到的傷害無效。"},{"id":"DC01-061","name":"萌芽信使·森語","type":"單位","cost":2,"atk":2,"hp":2,"rarity":"common","kw":"","text":"進場：己方主堡回復 2 點生命。"},{"id":"DC01-062","name":"潮汐守衛·礁盾","type":"單位","cost":3,"atk":2,"hp":3,"rarity":"uncommon","kw":"嘲諷","text":"嘲諷：對手必須先攻擊此單位。"},{"id":"DC01-063","name":"雷光疾行者","type":"單位","cost":4,"atk":4,"hp":3,"rarity":"rare","kw":"先攻","text":"先攻：攻擊時先結算傷害。"},{"id":"DC01-064","name":"岩脈穿鑿者","type":"單位","cost":3,"atk":2,"hp":3,"rarity":"uncommon","kw":"貫穿","text":"貫穿：溢出傷害打向對手主堡。"},{"id":"DC01-065","name":"靈光奉獻","type":"法術","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"奉獻：己方 JunAiKey 忠誠度 +2；場上無 JunAiKey 時改抽 1 張牌。"},{"id":"OMNICARD-001","name":"測試萬能卡牌","type":"單位","cost":1,"atk":1,"hp":1,"rarity":"common","kw":"","text":"這是一張測試卡牌。"},{"id":"EVENT-DATA-STREAM-BREAK","name":"數據流斷裂","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"common","kw":"","text":"監測到資料流異常中斷；外部 API 連續 3 週期無響應（邊界感知器偵測，萬能同步矩陣）。（競技場簡化：對手下回合運算點 -1，並生成問題卡）"},{"id":"EVENT-ARTISAN-INTENT","name":"匠人意圖顯現","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"common","kw":"","text":"檢測到高層級創造指令；第一建築師提交新專案（邊界感知器偵測，萬能接口協議）。（競技場簡化：回合玩家抽 1 張牌，並生成問題卡）"},{"id":"PROBLEM-DATA-STREAM-BREAK","name":"診斷: 數據流斷裂","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「數據流斷裂」引發的系統失衡；影響效能，嚴重度 5。"},{"id":"PROBLEM-ARTISAN-INTENT","name":"診斷: 匠人意圖顯現","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「匠人意圖顯現」引發的系統失衡；影響效能，嚴重度 4。"},{"id":"SOLUTION-DATA-STREAM-BREAK","name":"解決: 數據流斷裂","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復；萬能代理執行，預期熵減為嚴重度 × 0.5。"},{"id":"SOLUTION-ARTISAN-INTENT","name":"解決: 匠人意圖顯現","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復匠人意圖顯現之失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。"},{"id":"EVENT-ENTROPY-SURGE","name":"熵增浪潮","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"熵值驟升：全場單位防禦 -1 直到回合結束。"},{"id":"EVENT-MEMORY-LEAK","name":"記憶滲漏","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"記憶滲漏：雙方各棄 1 張手牌。"},{"id":"EVENT-SIGNAL-JAM","name":"訊號干擾","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"common","kw":"","text":"訊號干擾：直到下回合開始，所有單位失去速攻。"},{"id":"EVENT-TRUST-FRACTURE","name":"信任裂縫","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"信任裂縫：雙方 JunAiKey 忠誠度各 -1。"},{"id":"EVENT-GOLDEN-LEDGER","name":"黃金帳本顯現","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"黃金帳本顯現：雙方各抽 1 張牌；雙方主堡各失去 2 點生命。"},{"id":"EVENT-TIME-DRIFT","name":"時間漂移","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"時間漂移：回合玩家本回合運算點上限 -1（最低 1）。"},{"id":"EVENT-EARTH-TREMOR","name":"地脈震盪","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"common","kw":"","text":"地脈震盪：全場單位各受到 1 點傷害。"},{"id":"EVENT-SPIRIT-RESONANCE","name":"靈感共鳴","type":"事件","cost":0,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"靈感共鳴：雙方主堡各回復 3 點生命；回合玩家抽 1 張牌。"},{"id":"PROBLEM-ENTROPY-SURGE","name":"診斷: 熵增失衡","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「熵增浪潮」引發的系統失衡；影響效能，嚴重度 3。"},{"id":"SOLUTION-ENTROPY-SURGE","name":"解決: 熵增失衡","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"},{"id":"PROBLEM-MEMORY-LEAK","name":"診斷: 記憶滲漏","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「記憶滲漏」引發的系統失衡；影響效能，嚴重度 3。"},{"id":"SOLUTION-MEMORY-LEAK","name":"解決: 記憶滲漏","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復記憶滲漏；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"},{"id":"PROBLEM-SIGNAL-JAM","name":"診斷: 訊號干擾","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「訊號干擾」引發的系統失衡；影響效能，嚴重度 2。"},{"id":"SOLUTION-SIGNAL-JAM","name":"解決: 訊號干擾","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復訊號干擾；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"},{"id":"PROBLEM-TRUST-FRACTURE","name":"診斷: 信任裂縫","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「信任裂縫」引發的系統失衡；影響效能，嚴重度 4。"},{"id":"SOLUTION-TRUST-FRACTURE","name":"解決: 信任裂縫","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復信任裂縫；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"},{"id":"PROBLEM-GOLDEN-LEDGER","name":"診斷: 帳本失衡","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「黃金帳本顯現」引發的系統失衡；影響效能，嚴重度 3。"},{"id":"SOLUTION-GOLDEN-LEDGER","name":"解決: 帳本失衡","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復帳本失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"},{"id":"PROBLEM-TIME-DRIFT","name":"診斷: 時間漂移","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「時間漂移」引發的系統失衡；影響效能，嚴重度 4。"},{"id":"SOLUTION-TIME-DRIFT","name":"解決: 時間漂移","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復時間漂移；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"},{"id":"PROBLEM-EARTH-TREMOR","name":"診斷: 地脈震盪","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「地脈震盪」引發的系統失衡；影響效能，嚴重度 3。"},{"id":"SOLUTION-EARTH-TREMOR","name":"解決: 地脈震盪","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復地脈震盪；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"},{"id":"PROBLEM-SPIRIT-RESONANCE","name":"診斷: 靈感過載","type":"問題狀況","cost":0,"atk":0,"hp":0,"rarity":"uncommon","kw":"","text":"由「靈感共鳴」引發的系統失衡；影響效能，嚴重度 2。"},{"id":"SOLUTION-SPIRIT-RESONANCE","name":"解決: 靈感過載","type":"問題解決","cost":2,"atk":0,"hp":0,"rarity":"rare","kw":"","text":"以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。"}];
 const POOLS={omnicard68:OMNI68_POOL,courier:COURIER_POOL};
 let POOL=OMNI68_POOL;
-const RULES={omnicard:{hp:30,trap:2},courier:{hp:25,trap:3}};
+const RULES={omnicard:{hp:30,trap:2,secret:1},courier:{hp:25,trap:3,secret:0}};
+/* 六式奧義（同步 src/secret-arts/secret-arts.mjs；移植 OmniCard GAME-MODES 第三節） */
+const SECRET_ARTS=[
+ {id:'ART-1',name:'一式・真見',cost:5,rules:'檢視對手手牌，封緘其中費用最高的一張卡 1 回合（該卡費用 +2）；抽 1 張牌。'},
+ {id:'ART-2',name:'二式・善緣',cost:6,rules:'己方主堡回復 6 點生命，友方單位各回復 2 點生命；己方 JunAiKey 忠誠度 +1。'},
+ {id:'ART-3',name:'三式・美詠',cost:6,rules:'己方所有單位本回合獲得速攻且攻擊 +2。'},
+ {id:'ART-4',name:'四式・信約',cost:7,rules:'從棄牌區取回 2 張己方卡入手牌；己方 JunAiKey 忠誠度 +2。'},
+ {id:'ART-5',name:'五式・通達',cost:7,rules:'抽 3 張牌；本回合運算點 +2。'},
+ {id:'ART-6',name:'六式・終始歸一',cost:8,rules:'己方 JunAiKey 忠誠度 -5；消滅對手場上所有單位，對手主堡失去 5 點生命。'}];
+const effCost=c=>c.cost+(c.sealed?2:0), effAtk=u=>u.atk+(u.tempAtk||0);
+function pickSecret(unlocked,selection){const a=unlocked&&SECRET_ARTS.find(x=>x.id===selection);
+ return a||SECRET_ARTS[Math.floor(Math.random()*SECRET_ARTS.length)]}
 let G,sel=-1;
 const $=id=>document.getElementById(id), sh=a=>a.sort(()=>Math.random()-.5);
 function mkDeck(){let d=[];while(d.length<30)d.push({...POOL[Math.floor(Math.random()*POOL.length)]});return d}
 function kind(c){return c.type.includes('陷阱')?'trap':c.type==='環境'?'environment':c.type==='JunAiKey'?'junaikey':(c.type==='單位'||c.type==='隨從')?'unit':'spell'}
 function newGame(){POOL=POOLS[$('pool').value];const r=RULES[$('mode').value];
- G={r,turn:1,winner:null,log:[],p:{hp:r.hp,deck:mkDeck(),hand:[],units:[],traps:[],cpu:0,cpuMax:0},e:{hp:r.hp,deck:mkDeck(),hand:[],units:[],traps:[],cpu:0,cpuMax:0},env:null};
+ G={r,turn:1,winner:null,log:[],p:{hp:r.hp,deck:mkDeck(),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0},e:{hp:r.hp,deck:mkDeck(),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0},env:null};
  for(const pl of[G.p,G.e])for(let i=0;i<5;i++)pl.hand.push(pl.deck.pop());G.p.hand.forEach(c=>markSeen(c.id));$('dropbox').innerHTML='';
+ if(r.secret){G.p.secret=pickSecret(COLL.unlockedRewards.includes('secret-art-select'),COLL.secretArtSelection);
+  G.e.secret=pickSecret(false,null);
+  if(!COLL.secretArtsSeen.includes(G.p.secret.id))COLL.secretArtsSeen.push(G.p.secret.id);collSave();
+  log('你的奧義：'+G.p.secret.name+'（'+G.p.secret.cost+' 費，獨立奧義牌組）— '+G.p.secret.rules)}
  startTurn(G.p,true);log('新對局：'+$('pool').selectedOptions[0].text+'／'+$('mode').selectedOptions[0].text);render()}
 function log(s){G.log.push(s)}
 function fsm(a,fn){for(const ph of['宣告','目標','回應窗口','結算','狀態檢查','清理']){log('[FSM '+ph+'] '+a);if(ph==='結算')fn()}check()}
 function check(){if(G.e.hp<=0)G.winner='你獲勝！';if(G.p.hp<=0)G.winner='對手獲勝';if(G.winner)settle(G.e.hp<=0)}
 function draw(pl){if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id)}
 function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.units.forEach(u=>{u.sick=false;u.atkd=false});if(!first)draw(pl)}
+function collectDead(pl){pl.units.filter(u=>u.curHp<=0).forEach(u=>pl.grave.push(u));pl.units=pl.units.filter(u=>u.curHp>0)}
 function play(i){const c=G.p.hand[i];if(G.winner)return;
- if(c.cost>G.p.cpu)return alert('CPU 不足');
+ if(effCost(c)>G.p.cpu)return alert('CPU 不足');
  if(kind(c)==='trap'&&G.p.traps.length>=G.r.trap)return alert('陷阱區上限 '+G.r.trap);
  if((kind(c)==='unit'||kind(c)==='junaikey')&&G.p.units.length>=6)return alert('單位區已滿 2×3');
- markSeen(c.id);fsm('打出 '+c.name,()=>{G.p.cpu-=c.cost;G.p.hand.splice(i,1);
+ markSeen(c.id);fsm('打出 '+c.name,()=>{G.p.cpu-=effCost(c);G.p.hand.splice(i,1);delete c.sealed;
   if(kind(c)==='unit'||kind(c)==='junaikey')G.p.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});
-  else if(kind(c)==='trap')G.p.traps.push(c);else if(kind(c)==='environment')G.env=c;else log('結算（簡化，效果文字）：'+c.text)});render()}
+  else if(kind(c)==='trap')G.p.traps.push(c);
+  else if(kind(c)==='environment'){if(G.env)G.p.grave.push(G.env);G.env=c}
+  else{log('結算（簡化，效果文字）：'+c.text);G.p.grave.push(c)}});render()}
 function doAttack(ti){const u=G.p.units[sel];if(!u||u.sick||u.atkd||kind(u)==='junaikey')return alert('先選可攻擊單位');if(ti>=0&&kind(G.e.units[ti])==='junaikey')return alert('JunAiKey 不可被攻擊指定（規則 v2.2.0）');
  fsm(u.name+' 攻擊',()=>{u.atkd=true;
-  if(G.e.traps.length){const t=G.e.traps.shift();markSeen(t.id);u.curHp-=2;log('陷阱觸發：'+t.name)}
-  if(u.curHp>0){if(ti<0)G.e.hp-=u.atk;else{const t=G.e.units[ti];t.curHp-=u.atk;u.curHp-=t.atk}}
-  G.p.units=G.p.units.filter(x=>x.curHp>0);G.e.units=G.e.units.filter(x=>x.curHp>0)});sel=-1;render()}
+  if(G.e.traps.length){const t=G.e.traps.shift();markSeen(t.id);G.e.grave.push(t);u.curHp-=2;log('陷阱觸發：'+t.name)}
+  if(u.curHp>0){if(ti<0)G.e.hp-=effAtk(u);else{const t=G.e.units[ti];t.curHp-=effAtk(u);u.curHp-=effAtk(t)}}
+  collectDead(G.p);collectDead(G.e)});sel=-1;render()}
 function attackBastion(){doAttack(-1)}
-function endTurn(){if(G.winner)return;G.turn++;startTurn(G.e);
+function endTurn(){if(G.winner)return;
+ G.p.units.forEach(u=>u.tempAtk=0);G.p.hand.forEach(c=>delete c.sealed);
+ G.turn++;startTurn(G.e);
  // 簡單 AI：打出可負擔的牌、攻擊
- let guard=0;while(guard++<10){const i=G.e.hand.findIndex(c=>c.cost<=G.e.cpu&&(kind(c)!=='trap'||G.e.traps.length<G.r.trap)&&((kind(c)!=='unit'&&kind(c)!=='junaikey')||G.e.units.length<6));if(i<0)break;
-  const c=G.e.hand[i];if(kind(c)!=='trap')markSeen(c.id);fsm('對手打出 '+c.name,()=>{G.e.cpu-=c.cost;G.e.hand.splice(i,1);
-   if(kind(c)==='unit'||kind(c)==='junaikey')G.e.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});else if(kind(c)==='trap')G.e.traps.push(c);else if(kind(c)==='environment')G.env=c;else log('對手結算（簡化）：'+c.text)})}
+ let guard=0;while(guard++<10){const i=G.e.hand.findIndex(c=>effCost(c)<=G.e.cpu&&(kind(c)!=='trap'||G.e.traps.length<G.r.trap)&&((kind(c)!=='unit'&&kind(c)!=='junaikey')||G.e.units.length<6));if(i<0)break;
+  const c=G.e.hand[i];if(kind(c)!=='trap')markSeen(c.id);fsm('對手打出 '+c.name,()=>{G.e.cpu-=effCost(c);G.e.hand.splice(i,1);delete c.sealed;
+   if(kind(c)==='unit'||kind(c)==='junaikey')G.e.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});else if(kind(c)==='trap')G.e.traps.push(c);else if(kind(c)==='environment'){if(G.env)G.e.grave.push(G.env);G.env=c}else{log('對手結算（簡化）：'+c.text);G.e.grave.push(c)}})}
+ if(secretCond(G.e,G.p).ok)playSecretArt('e');
  for(const u of[...G.e.units]){if(u.sick||G.winner||kind(u)==='junaikey')continue;fsm('對手 '+u.name+' 攻擊主堡',()=>{
-  if(G.p.traps.length){const t=G.p.traps.shift();u.curHp-=2;log('我方陷阱觸發：'+t.name)}
-  if(u.curHp>0)G.p.hp-=u.atk;G.e.units=G.e.units.filter(x=>x.curHp>0)})}
+  if(G.p.traps.length){const t=G.p.traps.shift();G.p.grave.push(t);u.curHp-=2;log('我方陷阱觸發：'+t.name)}
+  if(u.curHp>0)G.p.hp-=effAtk(u);collectDead(G.e)})}
+ G.e.units.forEach(u=>u.tempAtk=0);G.e.hand.forEach(c=>delete c.sealed);
  startTurn(G.p);render()}
-function cardHtml(c,onclick,extra=''){return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}" onclick="${onclick}"><b>${c.name}</b><br>${c.type} 費${c.cost} ${c.atk}/${c.curHp??c.hp} ${c.rarity}<br>${c.kw||''}<br>${(c.text||'').slice(0,40)}</span>`}
+function jkOf(pl){return pl.units.find(u=>kind(u)==='junaikey')}
+function secretCond(pl,foe){const a=pl.secret,jk=jkOf(pl);
+ if(!a)return{ok:false,reason:'本模式無奧義牌組'};
+ if(pl.secretUsed)return{ok:false,reason:'奧義已打出（移出對局）'};
+ if(!jk)return{ok:false,reason:'場上沒有己方 JunAiKey 卡'};
+ if(!(pl.hp<=15||foe.hp<=10))return{ok:false,reason:'須己方主堡生命 15 以下或對手主堡生命 10 以下'};
+ if(pl.cpu<a.cost)return{ok:false,reason:'運算點不足（需 '+a.cost+'，目前 '+pl.cpu+'）'};
+ const units=pl.units.filter(u=>kind(u)==='unit').length;
+ if(a.id==='ART-2'&&units<1)return{ok:false,reason:'二式須場上至少 1 個單位'};
+ if(a.id==='ART-3'&&units<2)return{ok:false,reason:'三式須場上至少 2 個單位'};
+ if(a.id==='ART-4'&&pl.grave.length<2)return{ok:false,reason:'四式須棄牌區至少有 2 張己方卡'};
+ if(a.id==='ART-5'&&pl.hand.length<3)return{ok:false,reason:'五式須手牌至少 3 張'};
+ if(a.id==='ART-6'&&jk.curHp<5)return{ok:false,reason:'六式須 JunAiKey 忠誠度 5 以上'};
+ return{ok:true,reason:''}}
+function playSecretArt(who='p'){if(!G||G.winner)return;
+ const pl=G[who],foe=who==='p'?G.e:G.p,a=pl.secret,chk=secretCond(pl,foe);
+ if(!chk.ok){if(who==='p')alert('奧義不可打出：'+chk.reason);return}
+ fsm((who==='p'?'你':'對手')+'打出奧義 '+a.name,()=>{pl.cpu-=a.cost;pl.secretUsed=true;
+  const jk=jkOf(pl);
+  if(a.id==='ART-1'){const t=[...foe.hand].sort((x,y)=>effCost(y)-effCost(x))[0];
+   if(t){t.sealed=true;if(who==='p')markSeen(t.id);log('真見封緘對手手牌費用最高的一張（費用 +2，1 回合）')}
+   draw(pl,1)}
+  else if(a.id==='ART-2'){pl.hp=Math.min(G.r.hp,pl.hp+6);
+   pl.units.forEach(u=>{if(kind(u)==='unit')u.curHp=Math.min(u.hp,u.curHp+2)});jk.curHp++;jk.hp++}
+  else if(a.id==='ART-3')pl.units.forEach(u=>{if(kind(u)==='unit'){u.tempAtk=(u.tempAtk||0)+2;u.sick=false}});
+  else if(a.id==='ART-4'){const take=pl.grave.splice(pl.grave.length-2,2);
+   take.forEach(c=>{pl.hand.push(c);if(who==='p')markSeen(c.id)});jk.curHp+=2;jk.hp+=2;
+   log('信約取回：'+take.map(c=>c.name).join('、'))}
+  else if(a.id==='ART-5'){draw(pl,3);pl.cpu+=2}
+  else if(a.id==='ART-6'){jk.curHp-=5;
+   foe.units.filter(u=>kind(u)==='unit').forEach(u=>{u.curHp=0});collectDead(foe);foe.hp-=5;
+   if(jk.curHp<=0)collectDead(pl)}
+  log(a.name+'：'+a.rules+'（奧義移出對局）')});
+ if(who==='p'){if(!COLL.secretArtsUsed.includes(a.id))COLL.secretArtsUsed.push(a.id);collSave()}
+ render()}
+function cardHtml(c,onclick,extra=''){return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}" onclick="${onclick}"><b>${c.name}</b><br>${c.type} 費${effCost(c)}${c.sealed?'（封緘+2）':''} ${kind(c)==='junaikey'?'忠誠 '+(c.curHp??c.hp):effAtk(c)+'/'+(c.curHp??c.hp)} ${c.rarity}<br>${c.kw||''}<br>${(c.text||'').slice(0,40)}</span>`}
 function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('edeck').textContent=G.e.deck.length;
  $('ehand').textContent=G.e.hand.length;$('pdeck').textContent=G.p.deck.length;$('cpu').textContent=G.p.cpu+'/'+G.p.cpuMax;
  $('status').textContent=G.winner||('第 '+G.turn+' 回合');
@@ -84,6 +143,9 @@ function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('ede
  $('ptraps').innerHTML='陷阱區 '+G.p.traps.map(c=>c.name).join('、')+' ('+G.p.traps.length+'/'+G.r.trap+')';
  $('env').textContent=G.env?G.env.name:'無';
  $('hand').innerHTML=G.p.hand.map((c,i)=>cardHtml(c,`play(${i})`)).join('');
+ const sc=secretCond(G.p,G.e);
+ $('secretinfo').textContent=G.p.secret?('你的奧義：'+G.p.secret.name+'（'+G.p.secret.cost+' 費）— '+G.p.secret.rules+(G.p.secretUsed?'（已打出，移出對局）':sc.ok?'（可打出）':'（'+sc.reason+'）')):'維度信使模式無奧義牌組（覺醒 4／備牌 6）';
+ $('secretbtn').disabled=!sc.ok||!!G.winner;$('secretbtn').title=sc.ok?G.p.secret.rules:sc.reason;
  $('log').textContent=G.log.slice(-40).join('\n');$('log').scrollTop=1e6}
 /* 收藏冊（移植 COLLECTION-REWARDS 定版；核心邏輯同步 src/collection/collection.mjs） */
 const COLL_KEY='omnicard.collection.v1';
@@ -95,7 +157,9 @@ const REWARDS=[['frame-dawn','晨曦框','frame',{owned:10}],['title-apprentice'
 let COLL,COLL_CORRUPT='';
 function collNew(){return{version:1,owned:{},seen:{},bonusScore:0,unlockedRewards:[],equipped:{frameId:null,titleId:null,cardBackId:null,masterAltArt:false,arenaThemeId:null},secretArtSelection:null,secretArtsSeen:[],secretArtsUsed:[],stats:{wins:0,losses:0,games:0,problemsResolved:0},completedAt:null,updatedAt:new Date().toISOString()}}
 function collLoad(){COLL=collNew();let raw=null;try{raw=localStorage.getItem(COLL_KEY)}catch(e){}
- if(raw){try{const d=JSON.parse(raw);if(d.version!==1)throw 0;COLL=Object.assign(collNew(),d)}catch(e){COLL_CORRUPT=COLL_KEY+'.corrupt-'+Date.now();try{localStorage.setItem(COLL_CORRUPT,raw)}catch(e2){}}}}
+ if(raw){try{const d=JSON.parse(raw);if(d.version!==1)throw 0;COLL=Object.assign(collNew(),d);
+  if(!COLL.secretArtSelection&&d.secretArtChoice)COLL.secretArtSelection=d.secretArtChoice;
+  COLL.secretArtsSeen=COLL.secretArtsSeen||[];COLL.secretArtsUsed=COLL.secretArtsUsed||[]}catch(e){COLL_CORRUPT=COLL_KEY+'.corrupt-'+Date.now();try{localStorage.setItem(COLL_CORRUPT,raw)}catch(e2){}}}}
 function collSave(){COLL.updatedAt=new Date().toISOString();try{localStorage.setItem(COLL_KEY,JSON.stringify(COLL))}catch(e){}}
 function collDerive(){const ids=new Set(CODEX.map(c=>c.id));
  const owned=Object.keys(COLL.owned).filter(id=>ids.has(id)).length;
@@ -138,6 +202,9 @@ function renderCollection(){if(!$('collinfo'))return;const d=collDerive();
  $('mytitle').textContent=d.tier.title?'稱號：'+d.tier.title:'';
  document.body.className=COLL.equipped.frameId||'';
  $('collfilter').disabled=!COLL.unlockedRewards.includes('codex-filter');
+ const ss=$('secretselect'),unlocked=COLL.unlockedRewards.includes('secret-art-select');
+ ss.disabled=!unlocked;ss.value=COLL.secretArtSelection||'';
+ $('secrethint').textContent=unlocked?'已解鎖奧義自選，變更於下一局生效':'擁有 25 張解鎖奧義自選（目前隨機）';
  $('rewards').innerHTML=REWARDS.map(([id,name,kind])=>{const on=COLL.unlockedRewards.includes(id);
   const eq=(kind==='frame'||kind==='title')&&on?` onclick="collEquip('${kind}Id','${id}')" title="點擊裝備"`:'';
   return `<span class="rw${on?' on':''}"${eq}>${on?'✓':'🔒'} ${name}</span>`}).join('');
@@ -155,12 +222,18 @@ function collReset(){if(!confirm('重置收藏前先匯出備份，確定重置�
 collLoad();collRefresh();
 document.addEventListener('change',e=>{
  if(e.target.id==='collfilter')renderCollection();
+ if(e.target.id==='secretselect'){if(!COLL.unlockedRewards.includes('secret-art-select'))return;
+  COLL.secretArtSelection=e.target.value||null;collSave();renderCollection();
+  if(G)log('奧義自選已設定，下一局生效');render()}
  if(e.target.id==='collimport'&&e.target.files[0])e.target.files[0].text().then(t=>{
   try{const data=JSON.parse(t);if(data.version!==1)throw 0;
    for(const[id,o]of Object.entries(data.owned||{})){if(!COLL.owned[id])COLL.owned[id]={copies:o.copies||1,firstOwnedAt:o.firstOwnedAt,source:'import'};else COLL.owned[id].copies=Math.max(COLL.owned[id].copies,o.copies||1)}
    for(const[id,s2]of Object.entries(data.seen||{}))if(!COLL.seen[id])COLL.seen[id]=s2;
    COLL.bonusScore=Math.max(COLL.bonusScore||0,data.bonusScore||0);
    COLL.unlockedRewards=[...new Set([...COLL.unlockedRewards,...(data.unlockedRewards||[])])];
+   COLL.secretArtsSeen=[...new Set([...COLL.secretArtsSeen,...(data.secretArtsSeen||[])])];
+   COLL.secretArtsUsed=[...new Set([...COLL.secretArtsUsed,...(data.secretArtsUsed||[])])];
+   if(!COLL.secretArtSelection&&(data.secretArtSelection||data.secretArtChoice))COLL.secretArtSelection=data.secretArtSelection||data.secretArtChoice;
    collRefresh();renderCollection();alert('匯入完成（聯集合併）');
   }catch(err){alert('匯入失敗：收藏 JSON 格式不符')}})});
 

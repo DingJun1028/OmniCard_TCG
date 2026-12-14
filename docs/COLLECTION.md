@@ -30,3 +30,5 @@
 ## 實作
 - `src/collection/collection.mjs`：純函式核心（derive/refreshUnlocks/markSeen/grant/dropCandidates/settleGame/equip/mergeImport）。
 - `arena/index.html`：單檔離線競技場內嵌同步版（收藏冊區塊、進度條、18 獎勵、掉落結算、匯出匯入）；改規則時兩處須同步，`tests/test-collection.mjs` 檢查 18 獎勵 ID 齊全。
+
+奧義自選已接上六式奧義獨立牌組：未解鎖每局隨機、擁有 ≥25 後可自選（下一局生效），選擇與 seen/used 存於收藏 JSON，見 `docs/SECRET-ARTS.md`。
