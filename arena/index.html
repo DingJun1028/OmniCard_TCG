@@ -4,7 +4,14 @@ body{font-family:system-ui,sans-serif;background:#0a0d1f;color:#eef;margin:0;pad
 button{background:#016dfd;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 .zone{border:1px solid #334;border-radius:10px;padding:8px;margin:8px 0;min-height:64px}
 .card{display:inline-block;background:#16204a;border:1px solid #01eefd;border-radius:8px;padding:6px;margin:4px;width:118px;vertical-align:top;font-size:12px;cursor:pointer}
-.card.sel{outline:2px solid #d4af37}.trap{background:#2a1440}.log{height:130px;overflow:auto;background:#05070f;padding:8px;border-radius:8px;font-size:12px;white-space:pre-wrap}
+.card.sel{outline:2px solid #d4af37}
+body.frame-dawn .card{border-color:#e8a33d}body.frame-prismatic .card{border-color:#7c5cd6}
+body.frame-cosmic .card{border-color:#c9a227;box-shadow:0 0 0 2px #c9a227}
+body.frame-score-50 .card,body.frame-score-100 .card,body.frame-score-200 .card{border-color:#0abab5}
+.collbar{height:12px;background:#223;border-radius:6px;overflow:hidden}.collfill{height:100%;background:linear-gradient(90deg,#01eefd,#9218fb)}
+.acard{display:inline-block;width:118px;margin:4px;padding:6px;border:1px solid #334;border-radius:8px;font-size:12px;vertical-align:top;cursor:pointer}
+.acard.owned{border-color:#d4af37}.acard.seen{opacity:.75}.acard.unseen{opacity:.45}
+.rw{display:inline-block;margin:3px;padding:4px 8px;border:1px solid #334;border-radius:12px;font-size:12px}.rw.on{border-color:#d4af37;color:#ffd76a}.trap{background:#2a1440}.log{height:130px;overflow:auto;background:#05070f;padding:8px;border-radius:8px;font-size:12px;white-space:pre-wrap}
 h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 </style></head><body>
 <h1>萬能卡牌 TCG 競技場</h1>
@@ -15,7 +22,16 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 <div class="zone"><h2>環境</h2><div id="env">無</div></div>
 <div class="zone"><h2>我方 主堡 <span class="hp" id="php"></span> CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
 <div class="zone"><h2>手牌（點選打出；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
-<button onclick="attackBastion()">攻擊主堡</button>
+<button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
+<div class="zone"><h2>收藏冊</h2><div id="collinfo"></div>
+<div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
+<div id="dropbox"></div><div id="rewards"></div>
+<label>稀有度篩選 <select id="collfilter" disabled><option value="">全部</option><option>common</option><option>uncommon</option><option>rare</option><option>epic</option><option>legendary</option><option>mythic</option><option>cosmic</option></select></label>
+<button onclick="collExport()">匯出收藏 JSON</button>
+<label>匯入 <input type="file" id="collimport" accept=".json,application/json"></label>
+<button onclick="collReset()">重置收藏</button>
+<p style="font-size:12px">收藏存於本機瀏覽器（omnicard.collection.v1），清除瀏覽資料會遺失；進度不作為排名／比賽資格依據。分母卡冊 53 張，試玩限定 15 張只記見過。勝利 3 選 1 掉落、敗北保底 1 張；獎勵僅外觀／稱號／便利。</p>
+<div id="album"></div></div>
 <div class="log" id="log"></div>
 <script>
 const COURIER_POOL=[{"id": "DC01-001", "name": "標準特派·荷米斯", "type": "隨從", "cost": 3, "atk": 3, "hp": 3, "rarity": "SSR", "kw": "【速攻】、【先攻】", "text": "進場時，使對手手牌中費用最高的 1 張牌獲得【封緘 1】（下回合費用 +2）。"}, {"id": "DC01-002", "name": "零度潛行·白銀荷米斯", "type": "隨從", "cost": 5, "atk": 5, "hp": 3, "rarity": "SEC", "kw": "【隱匿】、【繞牆】", "text": "攻擊時無視護甲與反擊。此卡在場時，敵方無法觸發【陷阱卡】。"}, {"id": "DC01-003", "name": "耀金神官·使徒荷米斯", "type": "隨從", "cost": 6, "atk": 3, "hp": 7, "rarity": "UR", "kw": "—", "text": "進場：將敵方所有費用 ≤ 2 的隨從洗回牌庫，我方手牌法術費用 -1。回合結束：抽 2 張牌。"}, {"id": "DC01-004", "name": "便服巡行·調查員荷米斯", "type": "隨從", "cost": 4, "atk": 4, "hp": 4, "rarity": "SR", "kw": "—", "text": "進場：檢視對手手牌，複製其中 1 張法術加入手牌。每回合首次受到非致命傷時免疫並橫移 1 格。"}, {"id": "DC01-011", "name": "智略神盾·雅典娜", "type": "隨從", "cost": 5, "atk": 2, "hp": 8, "rarity": "SSR", "kw": "【嘲諷】、【光學偏折】", "text": "友方同排隨從受到的所有傷害 -2。每當敵方攻擊此卡後，對攻擊者造成等同於此卡當前護甲值的反傷。"}, {"id": "DC01-017", "name": "輝耀狙擊·阿波羅", "type": "隨從", "cost": 4, "atk": 6, "hp": 2, "rarity": "SSR", "kw": "【遠程】、【無傷反擊】", "text": "攻擊時不受反擊傷害，並對目標相鄰格位造成 2 點灼燒傷害。"}, {"id": "DC01-026", "name": "死神執行官·塔納托斯", "type": "隨從", "cost": 5, "atk": 5, "hp": 4, "rarity": "SSR", "kw": "【先攻】、【死線處決】", "text": "攻擊生命值 ≤ 3 的隨從時，無視護甲與減傷直接將其消滅。擊殺單位後，自身恢復 2 點生命值。"}, {"id": "DC02-001", "name": "湮滅武裝·阿瑞斯", "type": "隨從", "cost": 5, "atk": 5, "hp": 4, "rarity": "SSR", "kw": "【貫穿】、【破盾專精】", "text": "進場：摧毀敵方前排目標的所有護甲值，並對其造成 2 點傷害。狂戰：每當此卡受到傷害且存活時，永久獲得 +2 攻擊力。"}, {"id": "DC03-001", "name": "深海霸主·波塞頓", "type": "隨從", "cost": 6, "atk": 4, "hp": 7, "rarity": "SSR", "kw": "【潮汐領域】、【威壓】", "text": "進場：使敵方前排最多 2 個格位陷入【淹沒 1】（該格位隨從下回合無法移動且攻擊力 -2）。潮湧：每當我方打出海域法術時，獲得 1 點臨時能量。"}, {"id": "DC03-004", "name": "特里同·潮汐先鋒", "type": "隨從", "cost": 2, "atk": 2, "hp": 3, "rarity": "R", "kw": "【速攻】", "text": "進場：若目標格位處於【淹沒】狀態，獲得 +2/+1 並抽 1 張牌。"}, {"id": "DC04-001", "name": "星穹裁決·宙斯", "type": "隨從", "cost": 7, "atk": 5, "hp": 7, "rarity": "SSR", "kw": "【雷霆連鎖】、【威壓】", "text": "進場：對敵方前排 1 個目標造成 4 點雷電傷害；若擊殺目標，剩餘傷害彈射至相鄰敵方單位。天穹共鳴：我方每回合首次觸發【雙神連攜】時，額外恢復 2 點能量水晶。"}, {"id": "DC04-004", "name": "天穹律法執行官", "type": "隨從", "cost": 3, "atk": 3, "hp": 3, "rarity": "R", "kw": "【速攻】", "text": "進場：若我方場上有其他主神在場，抽 1 張牌並獲得 1 點護甲。"}, {"id": "DC05-001", "name": "聖域守護者·赫斯提亞", "type": "隨從", "cost": 4, "atk": 2, "hp": 6, "rarity": "SSR", "kw": "【治癒光環】、【淨化】", "text": "進場：移除我方全場隨從與手牌的所有負面狀態（含【封緘】），並為我方主堡恢復 4 點生命值。回合結束：為我方受傷最重的隨從恢復 3 點生命值。"}, {"id": "NS01-001", "name": "獨眼智者·量子奧丁", "type": "隨從", "cost": 7, "atk": 5, "hp": 8, "rarity": "SSR", "kw": "【符文超載 2】、【全知視野】", "text": "進場：檢視對手手牌與牌庫頂 3 張牌，放逐其中 1 張卡牌；若我方有被鎖定的超載能量，抽 2 張牌。"}, {"id": "NS01-003", "name": "雷霆重錘·機甲索爾", "type": "隨從", "cost": 5, "atk": 6, "hp": 5, "rarity": "SSR", "kw": "【速攻】、【符文超載 1】", "text": "進場：對敵方前排全體隨從造成 2 點電弧傷害，並摧毀目標的【力場護盾】。"}, {"id": "NS01-004", "name": "女武神機甲·布倫希爾德", "type": "隨從", "cost": 4, "atk": 4, "hp": 3, "rarity": "SR", "kw": "【飛行】、【先攻】", "text": "每當我方隨從陣亡時，從墓地檢索 1 張費用 ≤ 3 的隨從加入手牌並使其費用 -1。"}, {"id": "NS01-005", "name": "詭計駭客·暗影洛基", "type": "隨從", "cost": 3, "atk": 3, "hp": 3, "rarity": "UR", "kw": "【隱匿】、【數據偽裝】", "text": "進場：變身為場上任意 1 個其他隨從的複製體（保留【隱匿】），並使敵方手牌隨機 1 張牌與我方手牌交換 1 回合。"}, {"id": "NS01-006", "name": "極地特派·防寒裝荷米斯", "type": "隨從", "cost": 4, "atk": 4, "hp": 3, "rarity": "UR", "kw": "【超速攻】、【抗寒護盾】", "text": "進場：解除我方所有被「符文超載」鎖定的能量水晶；若成功解除，立即抽 1 張牌並獲得【先攻】。"}, {"id": "DC01-010", "name": "水星全息殘影", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "R", "kw": "【陷阱】", "text": "敵方宣告攻擊我方後排或主堡時觸發：取消攻擊，召喚 0/2【嘲諷】誘餌承受傷害並擊退攻擊者 1 格。"}, {"id": "DC01-016", "name": "幾何彈道反制", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從發動攻擊或施放單體傷害法術時觸發：使該傷害減半，並將剩餘傷害全額反彈給攻擊者／敵方主堡。"}, {"id": "DC01-022", "name": "耀斑致盲陷阱", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從發動遠程攻擊或施放指向性法術時觸發：使該次攻擊落空，並使敵方全場隨從本回合攻擊力 -2。"}, {"id": "DC01-031", "name": "亡靈哀嚎陷阱", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從在單回合內發動第 2 次攻擊或使用回手效果時觸發：直接消滅該隨從，並召喚 1 個 3/3 冥河怨靈。"}, {"id": "DC01-035", "name": "羽翼氣流擾動", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "R", "kw": "【陷阱】", "text": "敵方打出具備【速攻】或【超速攻】的隨從時觸發：剝奪該隨從本回合攻擊權使其陷入休眠 1 回合，且攻擊力永久 -1。"}, {"id": "DC01-036", "name": "機密解密阻斷", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方施放費用 ≥ 4 的法術或指令卡時觸發：無效化該卡牌並將其洗回對手牌庫，對敵方主堡造成 3 點真實傷害。"}, {"id": "DC02-006", "name": "烈焰反衝地雷", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "R", "kw": "【陷阱】", "text": "敵方隨從在格位間發生移動或橫移時觸發：對其造成 3 點火焰傷害並使其本回合無法攻擊。"}, {"id": "DC03-007", "name": "深淵漩渦陷阱", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從在【淹沒】格位發動攻擊或啟動技能時觸發：無效化該次行動，並將其拖入水底（暫時放逐 1 回合）。"}];
@@ -29,30 +45,30 @@ function mkDeck(){let d=[];while(d.length<30)d.push({...POOL[Math.floor(Math.ran
 function kind(c){return c.type.includes('陷阱')?'trap':c.type==='環境'?'environment':c.type==='JunAiKey'?'junaikey':(c.type==='單位'||c.type==='隨從')?'unit':'spell'}
 function newGame(){POOL=POOLS[$('pool').value];const r=RULES[$('mode').value];
  G={r,turn:1,winner:null,log:[],p:{hp:r.hp,deck:mkDeck(),hand:[],units:[],traps:[],cpu:0,cpuMax:0},e:{hp:r.hp,deck:mkDeck(),hand:[],units:[],traps:[],cpu:0,cpuMax:0},env:null};
- for(const pl of[G.p,G.e])for(let i=0;i<5;i++)pl.hand.push(pl.deck.pop());
+ for(const pl of[G.p,G.e])for(let i=0;i<5;i++)pl.hand.push(pl.deck.pop());G.p.hand.forEach(c=>markSeen(c.id));$('dropbox').innerHTML='';
  startTurn(G.p,true);log('新對局：'+$('pool').selectedOptions[0].text+'／'+$('mode').selectedOptions[0].text);render()}
 function log(s){G.log.push(s)}
 function fsm(a,fn){for(const ph of['宣告','目標','回應窗口','結算','狀態檢查','清理']){log('[FSM '+ph+'] '+a);if(ph==='結算')fn()}check()}
-function check(){if(G.e.hp<=0)G.winner='你獲勝！';if(G.p.hp<=0)G.winner='對手獲勝'}
-function draw(pl){if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';return}pl.hand.push(pl.deck.pop())}
+function check(){if(G.e.hp<=0)G.winner='你獲勝！';if(G.p.hp<=0)G.winner='對手獲勝';if(G.winner)settle(G.e.hp<=0)}
+function draw(pl){if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id)}
 function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.units.forEach(u=>{u.sick=false;u.atkd=false});if(!first)draw(pl)}
 function play(i){const c=G.p.hand[i];if(G.winner)return;
  if(c.cost>G.p.cpu)return alert('CPU 不足');
  if(kind(c)==='trap'&&G.p.traps.length>=G.r.trap)return alert('陷阱區上限 '+G.r.trap);
  if((kind(c)==='unit'||kind(c)==='junaikey')&&G.p.units.length>=6)return alert('單位區已滿 2×3');
- fsm('打出 '+c.name,()=>{G.p.cpu-=c.cost;G.p.hand.splice(i,1);
+ markSeen(c.id);fsm('打出 '+c.name,()=>{G.p.cpu-=c.cost;G.p.hand.splice(i,1);
   if(kind(c)==='unit'||kind(c)==='junaikey')G.p.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});
   else if(kind(c)==='trap')G.p.traps.push(c);else if(kind(c)==='environment')G.env=c;else log('結算（簡化，效果文字）：'+c.text)});render()}
 function doAttack(ti){const u=G.p.units[sel];if(!u||u.sick||u.atkd||kind(u)==='junaikey')return alert('先選可攻擊單位');if(ti>=0&&kind(G.e.units[ti])==='junaikey')return alert('JunAiKey 不可被攻擊指定（規則 v2.2.0）');
  fsm(u.name+' 攻擊',()=>{u.atkd=true;
-  if(G.e.traps.length){const t=G.e.traps.shift();u.curHp-=2;log('陷阱觸發：'+t.name)}
+  if(G.e.traps.length){const t=G.e.traps.shift();markSeen(t.id);u.curHp-=2;log('陷阱觸發：'+t.name)}
   if(u.curHp>0){if(ti<0)G.e.hp-=u.atk;else{const t=G.e.units[ti];t.curHp-=u.atk;u.curHp-=t.atk}}
   G.p.units=G.p.units.filter(x=>x.curHp>0);G.e.units=G.e.units.filter(x=>x.curHp>0)});sel=-1;render()}
 function attackBastion(){doAttack(-1)}
 function endTurn(){if(G.winner)return;G.turn++;startTurn(G.e);
  // 簡單 AI：打出可負擔的牌、攻擊
  let guard=0;while(guard++<10){const i=G.e.hand.findIndex(c=>c.cost<=G.e.cpu&&(kind(c)!=='trap'||G.e.traps.length<G.r.trap)&&((kind(c)!=='unit'&&kind(c)!=='junaikey')||G.e.units.length<6));if(i<0)break;
-  const c=G.e.hand[i];fsm('對手打出 '+c.name,()=>{G.e.cpu-=c.cost;G.e.hand.splice(i,1);
+  const c=G.e.hand[i];if(kind(c)!=='trap')markSeen(c.id);fsm('對手打出 '+c.name,()=>{G.e.cpu-=c.cost;G.e.hand.splice(i,1);
    if(kind(c)==='unit'||kind(c)==='junaikey')G.e.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});else if(kind(c)==='trap')G.e.traps.push(c);else if(kind(c)==='environment')G.env=c;else log('對手結算（簡化）：'+c.text)})}
  for(const u of[...G.e.units]){if(u.sick||G.winner||kind(u)==='junaikey')continue;fsm('對手 '+u.name+' 攻擊主堡',()=>{
   if(G.p.traps.length){const t=G.p.traps.shift();u.curHp-=2;log('我方陷阱觸發：'+t.name)}
@@ -69,5 +85,85 @@ function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('ede
  $('env').textContent=G.env?G.env.name:'無';
  $('hand').innerHTML=G.p.hand.map((c,i)=>cardHtml(c,`play(${i})`)).join('');
  $('log').textContent=G.log.slice(-40).join('\n');$('log').scrollTop=1e6}
+/* 收藏冊（移植 COLLECTION-REWARDS 定版；核心邏輯同步 src/collection/collection.mjs） */
+const COLL_KEY='omnicard.collection.v1';
+const TRIAL=new Set([...Array(10)].map((_,i)=>'DC01-'+String(11+i).padStart(3,'0')).concat([...Array(5)].map((_,i)=>'DC01-'+String(61+i).padStart(3,'0'))));
+const CODEX=OMNI68_POOL.filter(c=>!TRIAL.has(c.id));
+const RSCORE={common:1,uncommon:2,rare:3,epic:5,legendary:8,mythic:12,cosmic:20};
+const TIERS=[{at:0,name:'起步',title:''},{at:10,name:'一階',title:'維度信使・見習'},{at:25,name:'二階',title:'維度信使'},{at:40,name:'三階',title:'萬能收藏家'},{at:53,name:'滿冊',title:'第一建築師之友',complete:1}];
+const REWARDS=[['frame-dawn','晨曦框','frame',{owned:10}],['title-apprentice','稱號・維度信使・見習','title',{owned:10}],['codex-filter','卡冊篩選／排序','feature',{owned:10}],['title-messenger','稱號・維度信使','title',{owned:25}],['secret-art-select','奧義自選','feature',{owned:25}],['cardback-messenger','信使紋卡背','cardback',{owned:25}],['frame-prismatic','稜鏡框','frame',{owned:40}],['title-collector','稱號・萬能收藏家','title',{owned:40}],['master-alt-art','母牌異圖','feature',{owned:40}],['arena-theme-dimension','競技場背景「維度之間」','theme',{owned:40}],['frame-cosmic','宇宙框','frame',{complete:1}],['title-architect-friend','稱號・第一建築師之友','title',{complete:1}],['master-alt-art-final','母牌異圖・終始版','feature',{complete:1}],['secret-art-frames','六式奧義全異圖框','frame',{complete:1}],['badge-complete','滿冊徽章＋日期戳','badge',{complete:1}],['frame-score-50','真見框','frame',{score:50}],['frame-score-100','信約框','frame',{score:100}],['frame-score-200','終始框','frame',{score:200}]];
+let COLL,COLL_CORRUPT='';
+function collNew(){return{version:1,owned:{},seen:{},bonusScore:0,unlockedRewards:[],equipped:{frameId:null,titleId:null,cardBackId:null,masterAltArt:false,arenaThemeId:null},secretArtSelection:null,secretArtsSeen:[],secretArtsUsed:[],stats:{wins:0,losses:0,games:0,problemsResolved:0},completedAt:null,updatedAt:new Date().toISOString()}}
+function collLoad(){COLL=collNew();let raw=null;try{raw=localStorage.getItem(COLL_KEY)}catch(e){}
+ if(raw){try{const d=JSON.parse(raw);if(d.version!==1)throw 0;COLL=Object.assign(collNew(),d)}catch(e){COLL_CORRUPT=COLL_KEY+'.corrupt-'+Date.now();try{localStorage.setItem(COLL_CORRUPT,raw)}catch(e2){}}}}
+function collSave(){COLL.updatedAt=new Date().toISOString();try{localStorage.setItem(COLL_KEY,JSON.stringify(COLL))}catch(e){}}
+function collDerive(){const ids=new Set(CODEX.map(c=>c.id));
+ const owned=Object.keys(COLL.owned).filter(id=>ids.has(id)).length;
+ const seen=Object.keys(COLL.seen).filter(id=>ids.has(id)&&!COLL.seen[id].trial).length;
+ const score=CODEX.filter(c=>COLL.owned[c.id]).reduce((s,c)=>s+(RSCORE[c.rarity]||0),0)+(COLL.bonusScore||0);
+ const complete=owned>=CODEX.length;let tier=TIERS[0];
+ for(const t of TIERS)if(t.complete?complete:owned>=t.at)tier=t;
+ const next=TIERS.find(t=>t.complete?!complete:owned<t.at);
+ return{owned,seen,score,complete,tier,nextGap:next?(next.complete?CODEX.length:next.at)-owned:0}}
+function collRefresh(){const d=collDerive(),fresh=[];
+ for(const[id,name,kind,need]of REWARDS){const ok=need.complete?d.complete:need.owned!=null?d.owned>=need.owned:d.score>=need.score;
+  if(ok&&!COLL.unlockedRewards.includes(id)){COLL.unlockedRewards.push(id);fresh.push(name)}}
+ if(d.complete&&!COLL.completedAt)COLL.completedAt=new Date().toISOString();
+ if(fresh.length&&typeof G!=='undefined'&&G)log('收藏獎勵解鎖：'+fresh.join('、'));
+ collSave();return fresh}
+function markSeen(id){const t=new Date().toISOString(),s=COLL.seen[id];
+ if(s){s.lastSeenAt=t;s.seenCount=(s.seenCount||1)+1}else COLL.seen[id]={firstSeenAt:t,lastSeenAt:t,seenCount:1,trial:TRIAL.has(id)};
+ collSave()}
+function collGrant(id){const t=new Date().toISOString();
+ if(COLL.owned[id])COLL.owned[id].copies++;else COLL.owned[id]={copies:1,firstOwnedAt:t,source:'drop'};
+ if(!COLL.seen[id])COLL.seen[id]={firstSeenAt:t,lastSeenAt:t,seenCount:1,trial:TRIAL.has(id)};
+ collRefresh();renderCollection()}
+function settle(win){if(!G||G.settled)return;G.settled=true;
+ COLL.stats.games++;if(win)COLL.stats.wins++;else COLL.stats.losses++;
+ const unowned=CODEX.filter(c=>!COLL.owned[c.id]);
+ const sh2=a=>a.sort(()=>Math.random()-.5);
+ let cand;
+ if(!unowned.length)cand=[...CODEX].sort((a,b)=>(RSCORE[b.rarity]||0)-(RSCORE[a.rarity]||0)).slice(0,win?3:1);
+ else cand=[...sh2(unowned.filter(c=>COLL.seen[c.id])),...sh2(unowned.filter(c=>!COLL.seen[c.id]))].slice(0,win?3:1);
+ collSave();
+ $('dropbox').innerHTML='<b>對局結算掉落</b> — '+(win?'勝利 3 選 1，點一張加入收藏：':'敗北保底 1 張，點選領取：')+'<br>'+cand.map(c=>`<span class="card" onclick="claimDrop('${c.id}')"><b>${c.name}</b><br>${c.id} ${c.rarity}</span>`).join('');
+ renderCollection()}
+function claimDrop(id){$('dropbox').innerHTML='';collGrant(id);log('收藏取得：'+id+'，擁有 '+collDerive().owned+' / '+CODEX.length)}
+function collEquip(slot,id){const r=REWARDS.find(x=>x[0]===id);
+ if(!r||!COLL.unlockedRewards.includes(id))return alert('尚未解鎖');
+ COLL.equipped[slot]=id;collSave();renderCollection()}
+function renderCollection(){if(!$('collinfo'))return;const d=collDerive();
+ $('collinfo').textContent='擁有 '+d.owned+' / '+CODEX.length+'（'+Math.round(d.owned/CODEX.length*1000)/10+'%）· 見過 '+d.seen+' · 收藏分 '+d.score+' / 261 · '+d.tier.name+(d.tier.title?'・'+d.tier.title:'')+(d.nextGap?' · 距下一階 '+d.nextGap+' 張':'')+' · 勝 '+COLL.stats.wins+' 敗 '+COLL.stats.losses+(COLL.completedAt?' · 滿冊 '+COLL.completedAt.slice(0,10):'')+(COLL_CORRUPT?' · ⚠ 損壞存檔已備份至 '+COLL_CORRUPT:'');
+ $('collfill').style.width=(d.owned/CODEX.length*100)+'%';
+ $('mytitle').textContent=d.tier.title?'稱號：'+d.tier.title:'';
+ document.body.className=COLL.equipped.frameId||'';
+ $('collfilter').disabled=!COLL.unlockedRewards.includes('codex-filter');
+ $('rewards').innerHTML=REWARDS.map(([id,name,kind])=>{const on=COLL.unlockedRewards.includes(id);
+  const eq=(kind==='frame'||kind==='title')&&on?` onclick="collEquip('${kind}Id','${id}')" title="點擊裝備"`:'';
+  return `<span class="rw${on?' on':''}"${eq}>${on?'✓':'🔒'} ${name}</span>`}).join('');
+ const f=$('collfilter').value;
+ $('album').innerHTML=CODEX.filter(c=>!f||c.rarity===f).map(c=>{
+  const st=COLL.owned[c.id]?'owned':COLL.seen[c.id]?'seen':'unseen';
+  const label=st==='owned'?'擁有 ×'+COLL.owned[c.id].copies:st==='seen'?'見過':'未見';
+  return `<span class="acard ${st}" onclick="markSeen('${c.id}');renderCollection()"><b>${st==='unseen'?'？？？':c.name}</b><br>${c.id} ${c.rarity}<br>${label}</span>`}).join('')}
+function collExport(){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({...COLL,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}));
+ a.download='omnicard-collection.json';a.click()}
+function collReset(){if(!confirm('重置收藏前先匯出備份，確定重置？'))return;collExport();
+ if(!confirm('再次確認：收藏進度將回到 0 張，無法復原。'))return;
+ COLL=collNew();collSave();$('dropbox').innerHTML='';renderCollection()}
+collLoad();collRefresh();
+document.addEventListener('change',e=>{
+ if(e.target.id==='collfilter')renderCollection();
+ if(e.target.id==='collimport'&&e.target.files[0])e.target.files[0].text().then(t=>{
+  try{const data=JSON.parse(t);if(data.version!==1)throw 0;
+   for(const[id,o]of Object.entries(data.owned||{})){if(!COLL.owned[id])COLL.owned[id]={copies:o.copies||1,firstOwnedAt:o.firstOwnedAt,source:'import'};else COLL.owned[id].copies=Math.max(COLL.owned[id].copies,o.copies||1)}
+   for(const[id,s2]of Object.entries(data.seen||{}))if(!COLL.seen[id])COLL.seen[id]=s2;
+   COLL.bonusScore=Math.max(COLL.bonusScore||0,data.bonusScore||0);
+   COLL.unlockedRewards=[...new Set([...COLL.unlockedRewards,...(data.unlockedRewards||[])])];
+   collRefresh();renderCollection();alert('匯入完成（聯集合併）');
+  }catch(err){alert('匯入失敗：收藏 JSON 格式不符')}})});
+
+renderCollection();
 newGame();
 </script></body></html>
