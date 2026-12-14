@@ -13,7 +13,7 @@
 | 單位區 | 2×3 = 6 格 | 2×3 = 6 格 |
 | 勝負 | 主堡 ≤0 或空抽即敗 | 同左 |
 
-正典用字：JunAiKey（不用鵬洛客/Planeswalker）、主堡（不用主將）、奉獻 Devotion（不用犧牲）；萬用元鑰核心 OMNI-CORE-01 忠誠 3、費用 4+1。
+正典用字：JunAiKey（不用鵬洛客/Planeswalker）、主堡（不用主將）、奉獻 Devotion（不用犧牲）；萬能元鑰核心 OMNI-CORE-01 忠誠 3、費用 4+1。
 
 ## 戰場區域（每位玩家）
 `bastion` 主堡（生命）｜`deck` 牌組｜`hand` 手牌｜`units` 單位區 2×3｜`traps` 陷阱區（面朝下，上限依軌）｜`environment` 環境（≤1，雙方共用判定各自上限）｜`awakening` 覺醒/奧義獨立牌組｜`graveyard` 墓地。

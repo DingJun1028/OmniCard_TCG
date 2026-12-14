@@ -16,7 +16,7 @@ export interface FaceCard {
   version: string;
 }
 export const MASTER_CARD: FaceCard = {
-  cardId: "OMNI-CORE-01", name: "萬用元鑰核心", type: "junaikey",
+  cardId: "OMNI-CORE-01", name: "萬能元鑰核心", type: "junaikey",
   rarity: "legendary", element: "spirit", costCpu: 4, costDataThreads: 1,
   loyalty: 3, keywords: ["shroud"],
   rulesText: "[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。",
