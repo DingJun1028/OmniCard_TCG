@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 創世中樞">
+  <title>陣營信物・創世中樞</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C4046"/><stop offset="1" stop-color="#07262C"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="7"/><circle cx="24" cy="24" r="12" stroke-width="1.4"/><circle cx="24" cy="24" r="3.2" fill="#F0D68C" stroke="none"/><circle cx="35" cy="15" r="2.2" fill="#78E6DC" stroke="none"/></g>
+</svg>

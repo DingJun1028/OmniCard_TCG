@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 海域">
+  <title>陣營信物・海域</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#084A5C"/><stop offset="1" stop-color="#052C3A"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 19 Q18 15 24 19 T35 19 M13 26 Q18 22 24 26 T35 26 M13 33 Q18 29 24 33 T35 33"/></g>
+</svg>

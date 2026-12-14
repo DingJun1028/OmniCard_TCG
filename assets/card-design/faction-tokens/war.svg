@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 戰火">
+  <title>陣營信物・戰火</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#741E1E"/><stop offset="1" stop-color="#461010"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M24 11 L30 21 L31 29 L27 36 L21 36 L17 29 L18 21 Z" fill="#F0963C" stroke="none"/><path d="M24 22 L27 28 L25 34 L23 34 L21 28 Z" fill="#FAD26E" stroke="none"/></g>
+</svg>

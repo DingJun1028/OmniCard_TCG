@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 日光">
+  <title>陣營信物・日光</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A480A"/><stop offset="1" stop-color="#462806"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><path d="M32.5 24.0 L36.5 24.0"/><path d="M30.0 30.0 L32.8 32.8"/><path d="M24.0 32.5 L24.0 36.5"/><path d="M18.0 30.0 L15.2 32.8"/><path d="M15.5 24.0 L11.5 24.0"/><path d="M18.0 18.0 L15.2 15.2"/><path d="M24.0 15.5 L24.0 11.5"/><path d="M30.0 18.0 L32.8 15.2"/></g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 冥界">
+  <title>陣營信物・冥界</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#261840"/><stop offset="1" stop-color="#120C24"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M24 11 L29 20 L31 27 L28 33 L24 35 L20 33 L17 27 L19 20 Z" fill="#78E6DC" stroke="none"/><ellipse cx="24" cy="36" rx="9" ry="3"/></g>
+</svg>
