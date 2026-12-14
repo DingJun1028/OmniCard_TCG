@@ -57,6 +57,22 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 #bottomnav button.on{color:#ffd76a;box-shadow:inset 0 2px 0 #d4af37}
 #log{height:auto;min-height:60vh}
 @media (min-width:700px){body{border-left:1px solid #223;border-right:1px solid #223}}
+
+#rpgmap{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:350px;margin:8px auto}
+#rpgmap .cell{aspect-ratio:1;border:1px solid #334;border-radius:8px;background:#10162e;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+#rpgmap .cell.enc{background:#3a2a10;border-color:#d4af37}
+#rpgmap .cell.obs{background:#05070f;color:#445}
+#rpgmap .cell.here{outline:2px solid #ffd76a;background:#1d2a52}
+#joystick{width:110px;height:110px;border:2px solid #445;border-radius:50%;margin:8px auto;position:relative;touch-action:none;background:rgba(20,26,52,.7)}
+#joystick .knob{width:44px;height:44px;border-radius:50%;background:#d4af37;position:absolute;left:33px;top:33px}
+.xpbar{height:10px;background:#222;border-radius:6px;overflow:hidden}.xpfill{height:100%;background:linear-gradient(90deg,#0abab5,#ffd76a)}
+#avgOverlay{display:none;position:fixed;inset:0;z-index:30;background:rgba(3,5,12,.92);align-items:flex-end;justify-content:center}
+#avgOverlay.open{display:flex}
+#avgBox{width:100%;max-width:480px;padding:14px;box-sizing:border-box}
+#avgPortrait{text-align:center}#avgPortrait img{width:150px;aspect-ratio:5/7;object-fit:contain;border-radius:12px;border:2px solid #d4af37}
+#avgText{background:rgba(10,14,32,.96);border:1px solid #d4af37;border-radius:14px;padding:14px;min-height:96px}
+#avgChoices button{display:block;width:100%;margin:6px 0;text-align:left}
+.building{display:flex;justify-content:space-between;gap:8px;border:1px solid #334;border-radius:10px;padding:8px;margin:6px 0}
 </style></head><body>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
 <main id="battlefield">
@@ -84,7 +100,38 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 <p id="collnote" style="font-size:12px">收藏存於本機瀏覽器（omnicard.collection.v1），清除瀏覽資料會遺失；進度不作為排名／比賽資格依據。分母卡冊 53 張，試玩限定 15 張只記見過。勝利 3 選 1 掉落、敗北保底 1 張；獎勵僅外觀／稱號／便利。</p>
 <div id="album"></div></div>
 </section>
-<section class="panel" id="panel-log"><div class="log" id="log"></div></section>
+
+<section class="panel" id="panel-rpg">
+<div class="zone"><h2>信使養成 RPG</h2><div id="rpginfo"></div><div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+<div id="rpgquests"></div><div id="rpgmastery" style="font-size:12px"></div>
+<button onclick="openPackUI()">開卡包（3 張）</button> <span id="packresult"></span>
+<div id="gachaRates" style="font-size:12px">抽卡機率公開：common 40%・uncommon 25%・rare 16%・epic 9%・legendary 5%・mythic 3%・cosmic 2%；保底：每 10 包至少 1 張 epic 以上（pity）。<span id="pityinfo"></span></div>
+<div id="exchangebox"></div><br>
+<label>碎片合成 <select id="craftsel"></select></label> <button onclick="craftUI()">合成</button></div>
+<div class="zone"><h2>ARPG 地圖・維度之間</h2><p style="font-size:12px">點選格子移動，或用搖桿／方向鍵。踩到 ⚔ 遭遇節點觸發對戰。</p>
+<div id="rpgmap" aria-label="ARPG 地圖"></div><div id="joystick" aria-label="虛擬搖桿"><div class="knob"></div></div>
+<div style="text-align:center"><button onclick="moveHermes(0,-1)">↑</button><br><button onclick="moveHermes(-1,0)">←</button> <button onclick="moveHermes(1,0)">→</button><br><button onclick="moveHermes(0,1)">↓</button></div>
+<div id="encinfo" style="font-size:12px"></div></div>
+<div class="zone"><h2>SLG 據點經營</h2><div id="slginfo"></div><div id="buildings"></div>
+<label>同盟陣營 <select id="factionsel" onchange="setFactionUI(this.value)"></select></label>
+<button onclick="claimProductionUI()">領取建築產出</button></div>
+<div class="zone"><h2>放置・派遣信使</h2><div id="idleinfo"></div>
+<button onclick="startDispatchUI('short')">短程派送 30 分</button>
+<button onclick="startDispatchUI('standard')">標準特派 4 小時</button>
+<button onclick="startDispatchUI('long')">跨維度遠征 12 小時</button><br>
+<label><input type="checkbox" id="autodispatch" onchange="toggleAutoDispatch(this.checked)"> 自動派遣（領取後自動再出發）</label><br>
+<button onclick="claimOfflineUI()">定時領取（離線收益＋派遣）</button> <span id="idleresult"></span></div>
+</section>
+<div id="avgOverlay" role="dialog" aria-modal="true"><div id="avgBox">
+<div id="avgPortrait"></div><div id="avgText"><b id="avgSpeaker"></b><p id="avgLine"></p>
+<div id="avgChoices"></div><button id="avgNext" onclick="avgAdvance()">繼續 ▶</button>
+<button onclick="avgSkip()">跳過劇情</button></div></div></div>
+<section class="panel" id="panel-log"><div class="zone"><h2>對戰回放</h2>
+<div id="replayinfo">尚無回放（對局中自動記錄每步）</div><div id="replayview" style="white-space:pre-wrap;font-size:13px"></div>
+<button onclick="replayPlay()">▶ 播放</button> <button onclick="replayPause()">⏸ 暫停</button>
+<button onclick="replayFast()">⏩ 快轉</button> <button onclick="shareReplay()">分享回放</button>
+<input type="range" id="replayslider" min="0" max="0" value="0" oninput="replaySeek(this.value)" style="width:100%"></div>
+<div class="log" id="log"></div></section>
 <section class="panel" id="panel-settings"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
 <label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池（sets/omnicard-68）</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池（sets/dimension-courier-124）</option></select></label>
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
@@ -97,11 +144,12 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 <button onclick="showPanel('panel-campaign',this)">關卡</button>
 <button onclick="showPanel('panel-arts',this)">奧義・覺醒</button>
 <button onclick="showPanel('panel-collection',this)">收藏</button>
+<button onclick="showPanel('panel-rpg',this)">信使</button>
 <button onclick="showPanel('panel-log',this)">紀錄</button>
 <button onclick="showPanel('panel-settings',this)">設定</button>
 </div></nav>
 <script>
-function showPanel(id,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('open',p.id===id));document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('on',b===btn))}
+function showPanel(id,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('open',p.id===id));document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('on',b===btn));if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg()}
 </script>
 
 <script src="card-thumbs.js"></script>
@@ -417,7 +465,7 @@ function collGrant(id){const t=new Date().toISOString();
  if(COLL.owned[id])COLL.owned[id].copies++;else COLL.owned[id]={copies:1,firstOwnedAt:t,source:'drop'};
  if(!COLL.seen[id])COLL.seen[id]={firstSeenAt:t,lastSeenAt:t,seenCount:1,trial:TRIAL.has(id)};
  collRefresh();renderCollection()}
-function settle(win){if(!G||G.settled)return;G.settled=true;campaignOnEnd(win);
+function settle(win){if(!G||G.settled)return;G.settled=true;const _camp=!!CAMP_STAGE;campaignOnEnd(win);rpgOnSettle(win,_camp);
  COLL.stats.games++;if(win)COLL.stats.wins++;else COLL.stats.losses++;
  const unowned=CODEX.filter(c=>!COLL.owned[c.id]);
  const sh2=a=>a.sort(()=>Math.random()-.5);
@@ -427,7 +475,7 @@ function settle(win){if(!G||G.settled)return;G.settled=true;campaignOnEnd(win);
  collSave();
  $('dropbox').innerHTML='<b>'+tr('對局結算掉落',COLLECTION_UI_EN.dropHeading)+'</b> — '+(win?tr('勝利 3 選 1，點一張加入收藏：',COLLECTION_UI_EN.dropWin):tr('敗北保底 1 張，點選領取：',COLLECTION_UI_EN.dropLoss))+'<div class="cards">'+cand.map(c=>`<span class="card" onclick="claimDrop('${c.id}')">${cardImg(c)}<b>${dispName(c)}</b><br>${c.id} ${c.rarity}</span>`).join('')+'</div>';
  renderCollection()}
-function claimDrop(id){$('dropbox').innerHTML='';collGrant(id);log('收藏取得：'+id+'，擁有 '+collDerive().owned+' / '+CODEX.length,'Collection acquired: '+id+', owned '+collDerive().owned+' / '+CODEX.length)}
+function claimDrop(id){$('dropbox').innerHTML='';if(COLL.owned[id]){RPG.shards+=SHARD_VALUE[(CODEX.find(c=>c.id===id)||{}).rarity]||10;rpgSave()}collGrant(id);log('收藏取得：'+id+'，擁有 '+collDerive().owned+' / '+CODEX.length,'Collection acquired: '+id+', owned '+collDerive().owned+' / '+CODEX.length)}
 function collEquip(slot,id){const r=REWARDS.find(x=>x[0]===id);
  if(!r||!COLL.unlockedRewards.includes(id))return alertB('尚未解鎖',ALERT_EN.notUnlocked);
  COLL.equipped[slot]=id;collSave();renderCollection()}
@@ -511,16 +559,243 @@ function renderCampaign(){const sel=$('campaign');if(!sel)return;const cur=sel.v
  const nxt=CAMPAIGN_STAGES.find(s=>!CAMP.cleared.includes(s.id));sel.value=cur&&CAMPAIGN_STAGES.some(s=>s.id===cur)?cur:(nxt?nxt.id:CAMPAIGN_STAGES[33].id);
  $('campinfo').textContent=LANG==='en'?('Cleared '+CAMP.cleared.length+' / 34'+(nxt?' · Next: '+stageTitle(nxt):' · All cleared!')):('已通關 '+CAMP.cleared.length+' / 34'+(nxt?'・下一關：'+nxt.title:'・全通關！'));campObj()}
 function campObj(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;$('campobj').textContent=LANG==='en'?('Objective: '+stageObjText(s)+' | Reward: Unlock the next stage + collection drop (settled as usual) | Source: '+(s.source.startsWith('docs/')?s.source:'Novel Complete Collection, Part 6 (25 installments, Google Docs, 2026-12-14)')):('目標：'+s.objective+'｜獎勵：'+s.reward+'｜來源：'+s.source)}
-function startCampaign(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;
+function startCampaign(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;startDialogue(s,'pre',true,()=>beginCampaign(s))}
+function beginCampaign(s){
  $('pool').value=s.pool;$('mode').value=s.mode;$('deck').value=s.deck||'';CAMP_STAGE=s;newGame();
  G.e.hp=s.enemyHp;log('【關卡 '+s.order+'/34】'+s.title+' — '+s.objective,'[Stage '+s.order+'/34] '+STAGE_EN[s.id].title+' — '+STAGE_EN[s.id].objective);render()}
 function campaignOnEnd(win){if(!CAMP_STAGE)return;const s=CAMP_STAGE;CAMP_STAGE=null;
  CAMP.attempts[s.id]=(CAMP.attempts[s.id]||0)+1;
  if(win&&!CAMP.cleared.includes(s.id)){CAMP.cleared.push(s.id);log('🎉 關卡通關：'+s.title+'（'+CAMP.cleared.length+'/34）','🎉 Stage cleared: '+STAGE_EN[s.id].title+' ('+CAMP.cleared.length+'/34)')}
  else if(!win)log('關卡未通關：'+s.title+'，可重試','Stage not cleared: '+STAGE_EN[s.id].title+'; retry available');
- campSave();renderCampaign()}
+ campSave();renderCampaign();startDialogue(s,'post',win,null)}
 
 $('campaign').onchange=campObj;renderCampaign();
+/* RPG/ARPG/AVG/SLG/放置（同步 src/rpg/rpg.mjs；存 omnicard.rpg.v1，相容收藏，不改平衡） */
+const RPG_KEY='omnicard.rpg.v1';
+const SHARD_VALUE={common:5,uncommon:10,rare:20,epic:40,legendary:80,mythic:120,cosmic:200};
+const CRAFT_COST={common:40,uncommon:80,rare:160,epic:320,legendary:640,mythic:960,cosmic:1600};
+const QUESTS=[{id:'daily-play3',period:'daily',name:'每日・完成 3 場對局',goal:3,reward:{shards:30}},{id:'daily-win1',period:'daily',name:'每日・贏得 1 場勝利',goal:1,reward:{pack:1}},{id:'weekly-win5',period:'weekly',name:'每週・贏得 5 場勝利',goal:5,reward:{pack:2,xp:100}},{id:'weekly-stage2',period:'weekly',name:'每週・通關 2 個關卡',goal:2,reward:{shards:120}}];
+const BUILDINGS=[{id:'postoffice',name:'維度郵局',desc:'產郵資；Lv2 解鎖 124 卡包池',max:3},{id:'workshop',name:'卡牌工坊',desc:'產建材',max:3},{id:'embassy',name:'陣營使館',desc:'陣營聲望；Lv2 解鎖陣營卡包池',max:3},{id:'archive',name:'萬能檔案館',desc:'產聲望；Lv2 專屬池／Lv3 全池卡包',max:3}];
+const FACTIONS=['奧林匹斯','阿斯嘉','太陽城','高天原','維度信使'];
+const DISPATCHES=[{id:'short',name:'短程派送',minutes:30,reward:{postage:20,shards:10,xp:15}},{id:'standard',name:'標準特派',minutes:240,reward:{postage:80,material:40,shards:30,xp:60}},{id:'long',name:'跨維度遠征',minutes:720,reward:{postage:200,material:100,renown:30,pack:1,xp:150}}];
+const ENCOUNTERS=[{id:'enc-courier',x:3,y:6,name:'封緘巡邏',pool:'courier',mode:'courier',deck:''},{id:'enc-dc01',x:1,y:4,name:'奧林匹斯試煉',pool:'dc01',mode:'courier',deck:'aegis-express'},{id:'enc-124',x:5,y:4,name:'維度裂縫',pool:'courier124',mode:'courier',deck:''},{id:'enc-omni',x:3,y:1,name:'萬能元鑰守望',pool:'omnicard68',mode:'omnicard',deck:''}];
+const OBSTACLES=[[1,2],[5,2],[3,4],[1,6],[5,6]];
+function rpgNew(){return{version:1,xp:0,shards:0,packs:1,mastery:{},quests:{},storyChoices:{},affinity:{},map:{x:3,y:8},encountersWon:0,
+ slg:{resources:{postage:50,material:30,renown:0},buildings:{postoffice:1,workshop:1,embassy:1,archive:1},faction:'維度信使',reputation:{},lastClaimAt:null},
+ idle:{dispatch:null,lastSeenAt:null,autoDispatch:false}}}
+let RPG=rpgNew();
+try{const d=JSON.parse(localStorage.getItem(RPG_KEY));if(d&&d.version===1)RPG=Object.assign(rpgNew(),d)}catch(e){}
+if(!RPG.slg)RPG.slg=rpgNew().slg; if(!RPG.idle)RPG.idle=rpgNew().idle;
+function rpgSave(){RPG.updatedAt=new Date().toISOString();try{localStorage.setItem(RPG_KEY,JSON.stringify(RPG))}catch(e){}}
+function levelFromXp(xp){let lv=1,rest=Math.max(0,xp|0);while(rest>=100*lv){rest-=100*lv;lv++}
+ const titles=[[30,'第一建築師之友'],[20,'耀金神官'],[10,'特派信使'],[5,'維度信使'],[1,'見習信使']];
+ return{level:lv,into:rest,need:100*lv,title:titles.find(t=>lv>=t[0])[1]}}
+const masteryLevel=xp=>xp>=400?5:xp>=250?4:xp>=140?3:xp>=60?2:xp>0?1:0;
+function periodKey(period){const t=new Date();t.setHours(0,0,0,0);if(period==='daily')return t.toISOString().slice(0,10);t.setDate(t.getDate()-((t.getDay()+6)%7));return'W'+t.toISOString().slice(0,10)}
+function ensureQuests(){for(const q of QUESTS){const k=periodKey(q.period);if(!RPG.quests[q.id]||RPG.quests[q.id].period!==k)RPG.quests[q.id]={period:k,progress:0,claimed:false}}}
+function rpgOnSettle(win,campaign){
+ ensureQuests();RPG.xp+=win?60:25;if(campaign&&win)RPG.xp+=40;
+ if(win)RPG.packs++;else RPG.shards+=10;
+ const ids=[...new Set([...G.p.hand,...G.p.units,...G.p.grave].map(c=>c.id))];
+ for(const id of ids)RPG.mastery[id]=(RPG.mastery[id]||0)+(win?12:6);
+ const bump=id=>{const q=RPG.quests[id];if(q&&!q.claimed)q.progress++};
+ bump('daily-play3');if(win){bump('daily-win1');bump('weekly-win5');RPG.slg.reputation[RPG.slg.faction]=(RPG.slg.reputation[RPG.slg.faction]||0)+1;RPG.slg.resources.renown++}
+ if(campaign&&win)bump('weekly-stage2');
+ rpgSave();log('信使經驗 +'+(win?60:25)+(campaign&&win?'（含關卡 +40）':'')+'；Lv.'+levelFromXp(RPG.xp).level,'Courier XP gained; Lv.'+levelFromXp(RPG.xp).level);renderRpg()}
+function claimQuestUI(id){ensureQuests();const q=QUESTS.find(x=>x.id===id),cur=RPG.quests[id];
+ if(!q||cur.claimed||cur.progress<q.goal)return;cur.claimed=true;
+ RPG.shards+=q.reward.shards||0;RPG.packs+=q.reward.pack||0;RPG.xp+=q.reward.xp||0;rpgSave();renderRpg()}
+function unlockedPackPools(){const b=RPG.slg.buildings,pools=['codex53'];
+ if(b.postoffice>=2)pools.push('courier124');if(b.embassy>=2)pools.push('faction');
+ if(b.archive>=2)pools.push('stage76');if(b.archive>=3)pools.push('all192');return pools}
+function packPoolCards(){const u=unlockedPackPools();
+ if(u.includes('all192'))return[...OMNI68_POOL,...COURIER124_POOL];
+ if(u.includes('courier124'))return[...CODEX,...COURIER124_POOL];
+ return CODEX}
+function openPackUI(){if(RPG.packs<=0){$('packresult').textContent='沒有卡包，先贏一場或完成任務。';return}
+ RPG.packs--;if(!RPG.gacha)RPG.gacha={packsOpened:0,sinceEpic:0};RPG.gacha.packsOpened++;
+ const pity=RPG.gacha.sinceEpic>=9;const pool=packPoolCards(),out=[];
+ const w=c=>({common:40,uncommon:25,rare:16,epic:9,legendary:5,mythic:3,cosmic:2}[c.rarity]||10);
+ for(let i=0;i<3;i++){const from=(i===0&&pity)?pool.filter(c=>['epic','legendary','mythic','cosmic'].includes(c.rarity)):pool;
+  let r=Math.random()*from.reduce((s,c)=>s+w(c),0),card=from[from.length-1];
+  for(const c of from){r-=w(c);if(r<=0){card=c;break}}
+  if(['epic','legendary','mythic','cosmic'].includes(card.rarity))RPG.gacha.sinceEpic=-1;
+  if(COLL.owned[card.id]){const sh=SHARD_VALUE[card.rarity]||10;RPG.shards+=sh;out.push(card.name+'（重複→碎片+'+sh+'）')}
+  else{collGrant(card.id);out.push(card.name+' ★新卡')}}
+ RPG.gacha.sinceEpic++;rpgSave();$('packresult').textContent='開包'+(pity?'（保底）':'')+'：'+out.join('、');renderRpg()}
+function craftUI(){const id=$('craftsel').value,card=CODEX.find(c=>c.id===id);if(!card)return;
+ const cost=CRAFT_COST[card.rarity]??160;
+ if(COLL.owned[id]||RPG.shards<cost){alertB('碎片不足或已擁有','Not enough shards or already owned');return}
+ RPG.shards-=cost;collGrant(id);rpgSave();renderRpg()}
+function upgradeBuildingUI(id){const b=BUILDINGS.find(x=>x.id===id),lv=RPG.slg.buildings[id];
+ if(lv>=b.max)return;const cost={postage:40*lv,material:30*lv,renown:10*(lv-1)};
+ if(Object.entries(cost).some(([k,v])=>RPG.slg.resources[k]<v)){alertB('資源不足','Not enough resources');return}
+ for(const[k,v]of Object.entries(cost))RPG.slg.resources[k]-=v;
+ RPG.slg.buildings[id]++;rpgSave();renderRpg()}
+function productionPerHour(){const b=RPG.slg.buildings;return{postage:6*b.postoffice,material:4*b.workshop,renown:2*b.archive+b.embassy}}
+function claimProductionUI(){const now=new Date(),slg=RPG.slg;
+ if(!slg.lastClaimAt){slg.lastClaimAt=now.toISOString();rpgSave();renderRpg();return}
+ const hours=Math.min(24,Math.max(0,(now-new Date(slg.lastClaimAt))/3600000)),per=productionPerHour(),got=[];
+ for(const k of Object.keys(per)){const v=Math.floor(per[k]*hours);slg.resources[k]+=v;got.push(k+'+'+v)}
+ slg.lastClaimAt=now.toISOString();rpgSave();$('idleresult').textContent='產出領取：'+got.join(' ');renderRpg()}
+function setFactionUI(f){if(FACTIONS.includes(f)){RPG.slg.faction=f;rpgSave();renderRpg()}}
+function startDispatchUI(id){if(RPG.idle.dispatch)return;const d=DISPATCHES.find(x=>x.id===id),now=new Date();
+ RPG.idle.dispatch={id,startedAt:now.toISOString(),readyAt:new Date(now.getTime()+d.minutes*60000).toISOString()};rpgSave();renderRpg()}
+function toggleAutoDispatch(v){RPG.idle.autoDispatch=!!v;rpgSave()}
+function claimOfflineUI(){claimProductionUI();const d=RPG.idle.dispatch,now=new Date();
+ if(d&&now>=new Date(d.readyAt)){const r=DISPATCHES.find(x=>x.id===d.id).reward;
+  RPG.slg.resources.postage+=r.postage||0;RPG.slg.resources.material+=r.material||0;RPG.slg.resources.renown+=r.renown||0;
+  RPG.shards+=r.shards||0;RPG.packs+=r.pack||0;RPG.xp+=r.xp||0;RPG.idle.dispatch=null;
+  $('idleresult').textContent+=' 派遣完成：'+JSON.stringify(r);
+  if(RPG.idle.autoDispatch)startDispatchUI(d.id)}
+ else if(d)$('idleresult').textContent+=' 派遣未到期：'+new Date(d.readyAt).toLocaleString();
+ RPG.idle.lastSeenAt=now.toISOString();rpgSave();renderRpg()}
+function exchangeUI(rarity){let need=3;
+ for(const c of CODEX.filter(c=>c.rarity===rarity&&(COLL.owned[c.id]?.copies||0)>1)){
+  const take=Math.min(need,COLL.owned[c.id].copies-1);COLL.owned[c.id].copies-=take;need-=take;if(!need)break}
+ if(need)return;
+ const targets=CODEX.filter(c=>c.rarity===rarity&&!COLL.owned[c.id]);
+ if(!targets.length)return;
+ const card=targets[Math.floor(Math.random()*targets.length)];
+ collSave();collGrant(card.id);$('packresult').textContent='集換交換取得：'+card.name;renderRpg()}
+function recycleUI(id){const card=CODEX.find(c=>c.id===id);
+ if(!card||(COLL.owned[id]?.copies||0)<=1)return;
+ COLL.owned[id].copies--;const shards=Math.round((SHARD_VALUE[card.rarity]||10)*1.5);
+ RPG.shards+=shards;collSave();rpgSave();$('packresult').textContent='回收重複 '+card.name+' → 碎片+'+shards;renderRpg()}
+let lastEncounter=null,moveTimer=null;
+function moveHermes(dx,dy){const x=Math.min(6,Math.max(0,RPG.map.x+Math.sign(dx))),y=Math.min(8,Math.max(0,RPG.map.y+Math.sign(dy)));
+ if(OBSTACLES.some(o=>o[0]===x&&o[1]===y))return;
+ RPG.map={x,y};rpgSave();renderRpg();
+ const enc=ENCOUNTERS.find(e=>e.x===x&&e.y===y);
+ if(enc&&lastEncounter!==enc.id){lastEncounter=enc.id;triggerEncounter(enc)}
+ if(!enc)lastEncounter=null}
+function moveToCell(tx,ty){clearInterval(moveTimer);moveTimer=setInterval(()=>{
+ if(RPG.map.x===tx&&RPG.map.y===ty){clearInterval(moveTimer);return}
+ const dx=Math.sign(tx-RPG.map.x),dy=dx?0:Math.sign(ty-RPG.map.y),before={...RPG.map};
+ moveHermes(dx,dy);if(RPG.map.x===before.x&&RPG.map.y===before.y)clearInterval(moveTimer)},220)}
+function triggerEncounter(enc){$('encinfo').textContent='⚔ 遭遇：'+enc.name+'，進入對戰！';
+ $('pool').value=enc.pool;$('mode').value=enc.mode;$('deck').value=enc.deck||'';CAMP_STAGE=null;
+ showPanel(null,document.querySelector('#bottomnav button'));newGame();
+ log('⚔ ARPG 遭遇：'+enc.name,'⚔ ARPG encounter: '+enc.name);render()}
+function renderRpg(){if(!$('rpginfo'))return;ensureQuests();const L=levelFromXp(RPG.xp);
+ $('rpginfo').textContent='Lv.'+L.level+' '+L.title+'・XP '+L.into+'/'+L.need+'・碎片 '+RPG.shards+'・卡包 '+RPG.packs+'・好感 '+JSON.stringify(RPG.affinity);
+ $('xpfill').style.width=(L.into/L.need*100)+'%';
+ $('rpgquests').innerHTML=QUESTS.map(q=>{const c=RPG.quests[q.id];
+  return `<div>${q.name} ${Math.min(c.progress,q.goal)}/${q.goal} ${c.claimed?'✓已領':`<button ${c.progress<q.goal?'disabled':''} onclick="claimQuestUI('${q.id}')">領取</button>`}</div>`}).join('');
+ const top=Object.entries(RPG.mastery).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ $('rpgmastery').textContent='卡牌熟練度：'+(top.length?top.map(([id,xp])=>id+' Lv.'+masteryLevel(xp)+(masteryLevel(xp)>=3?'✨閃卡':'')+(masteryLevel(xp)>=5?'・異圖資格':'')).join('、'):'尚無，出戰累積');
+ $('craftsel').innerHTML=CODEX.filter(c=>!COLL.owned[c.id]).map(c=>`<option value="${c.id}">${c.name}（${CRAFT_COST[c.rarity]??160} 碎片）</option>`).join('')||'<option value="">已滿冊</option>';
+ if($('pityinfo'))$('pityinfo').textContent=' 距保底 '+(10-((RPG.gacha&&RPG.gacha.sinceEpic)||0))+' 包。';
+ const dupByRarity={};for(const c of CODEX){const cp=COLL.owned[c.id]?.copies||0;if(cp>1)dupByRarity[c.rarity]=(dupByRarity[c.rarity]||0)+(cp-1)}
+ $('exchangebox').innerHTML='<b>集換交換</b>（3 張同稀有度重複 → 1 張同稀有度未擁有）：'+
+  (Object.entries(dupByRarity).map(([r,n])=>`${r} 重複 ${n} <button ${n<3||!CODEX.some(c=>c.rarity===r&&!COLL.owned[c.id])?'disabled':''} onclick="exchangeUI('${r}')">交換</button>`).join(' ')||'尚無重複卡')+
+  '<br>'+CODEX.filter(c=>(COLL.owned[c.id]?.copies||0)>1).slice(0,6).map(c=>`<button onclick="recycleUI('${c.id}')">回收 ${c.name} x${COLL.owned[c.id].copies-1}</button>`).join(' ');
+ $('rpgmap').innerHTML=Array.from({length:63},(_,i)=>{const x=i%7,y=(i/7)|0;
+  const enc=ENCOUNTERS.find(e=>e.x===x&&e.y===y),obs=OBSTACLES.some(o=>o[0]===x&&o[1]===y),here=RPG.map.x===x&&RPG.map.y===y;
+  return `<div class="cell ${enc?'enc':''} ${obs?'obs':''} ${here?'here':''}" onclick="moveToCell(${x},${y})" title="${enc?enc.name:''}">${here?'🪽':enc?'⚔':obs?'▦':''}</div>`}).join('');
+ const r=RPG.slg.resources;
+ $('slginfo').textContent='郵資 '+r.postage+'・建材 '+r.material+'・聲望 '+r.renown+'・同盟 '+RPG.slg.faction+'（聲望 '+(RPG.slg.reputation[RPG.slg.faction]||0)+'）・已解鎖卡包池：'+unlockedPackPools().join('、');
+ $('buildings').innerHTML=BUILDINGS.map(b=>{const lv=RPG.slg.buildings[b.id];
+  return `<div class="building"><span><b>${b.name} Lv.${lv}</b><br><small>${b.desc}</small></span><button ${lv>=b.max?'disabled':''} onclick="upgradeBuildingUI('${b.id}')">${lv>=b.max?'滿級':'升級（郵資'+40*lv+'/建材'+30*lv+'/聲望'+10*(lv-1)+'）'}</button></div>`}).join('');
+ $('factionsel').innerHTML=FACTIONS.map(f=>`<option ${f===RPG.slg.faction?'selected':''}>${f}</option>`).join('');
+ const d=RPG.idle.dispatch;
+ $('idleinfo').textContent=d?('派遣中：'+DISPATCHES.find(x=>x.id===d.id).name+'，到期 '+new Date(d.readyAt).toLocaleString()):'無派遣。離線產出上限 24 小時，定時領取。';
+ $('autodispatch').checked=!!RPG.idle.autoDispatch}
+/* AVG 劇情對話 */
+const CAST={hermes:{name:'荷米斯',cardId:'DC01-001'},athena:{name:'雅典娜',cardId:'DC01-011'},apollo:{name:'阿波羅',cardId:'DC01-017'},hades:{name:'黑帝斯',cardId:'DC01-024'},key:{name:'萬能元鑰核心',cardId:'OMNI-CORE-01'}};
+function castForStage(stage){const t=stage.title+stage.mechanic;
+ return t.includes('雅典娜')||t.includes('鐵壁')?'athena':t.includes('阿波羅')||t.includes('日珥')?'apollo':t.includes('黑帝斯')||t.includes('冥河')?'hades':'hermes'}
+function buildDialogue(stage,phase,win){const ally=castForStage(stage),A=CAST[ally],H=CAST.hermes;
+ if(phase==='pre')return[
+  {speaker:H.name,cardId:H.cardId,text:'「'+stage.title+'」——信件已封緘，前方就是戰場。目標：'+stage.objective},
+  {speaker:A.name,cardId:A.cardId,text:'本章機制：'+stage.mechanic+'。信使，你打算怎麼送達？',choices:[
+   {label:'正面突破（好感＋1）',next:2,effect:{affinity:ally,xp:10}},
+   {label:'先偵查再行動（碎片＋15）',next:3,effect:{shards:15}},
+   {label:'奉獻換取神器（XP＋20）',next:4,effect:{xp:20}}]},
+  {speaker:A.name,cardId:A.cardId,text:'好氣魄。主堡在你身後，別讓封緘得逞。',end:true},
+  {speaker:H.name,cardId:H.cardId,text:'偵查完畢，敵方佈陣已標記。準備開戰。',end:true},
+  {speaker:CAST.key.name,cardId:CAST.key.cardId,text:'奉獻已受理。神器之光與你同行。',end:true}];
+ return win?[
+  {speaker:A.name,cardId:A.cardId,text:'送達完成。「'+stage.title+'」的封緘已解除。'},
+  {speaker:H.name,cardId:H.cardId,text:'下一封信已經在路上了。要先整理收藏，還是繼續前進？',choices:[
+   {label:'整理收藏（碎片＋20）',next:2,effect:{shards:20}},
+   {label:'繼續前進（XP＋30）',next:3,effect:{xp:30}}]},
+  {speaker:H.name,cardId:H.cardId,text:'收藏冊又厚了一頁。',end:true},
+  {speaker:A.name,cardId:A.cardId,text:'維度之間，下一站見。',end:true}]:[
+  {speaker:H.name,cardId:H.cardId,text:'信件被退回了……但信使不會停下。'},
+  {speaker:A.name,cardId:A.cardId,text:'復盤剛才的對局，調整牌組再來。',choices:[
+   {label:'復盤學習（XP＋15）',next:2,effect:{xp:15}},
+   {label:'立刻重試',next:3,effect:{}}]},
+  {speaker:A.name,cardId:A.cardId,text:'每一次退回，都是下一次送達的座標。',end:true},
+  {speaker:H.name,cardId:H.cardId,text:'好，再送一次！',end:true}]}
+let AVG=null;
+function portraitCard(cardId){return[...DC01_POOL,...OMNI68_POOL,...COURIER_POOL].find(c=>c.id===cardId)||{id:cardId,name:cardId}}
+function startDialogue(stage,phase,win,onDone){AVG={stage,phase,nodes:buildDialogue(stage,phase,win),idx:0,onDone};
+ $('avgOverlay').classList.add('open');renderAvg()}
+function renderAvg(){const node=AVG.nodes[AVG.idx];if(!node)return avgFinish();
+ $('avgSpeaker').textContent=node.speaker;$('avgLine').textContent=node.text;
+ $('avgPortrait').innerHTML=cardImg(portraitCard(node.cardId));
+ $('avgChoices').innerHTML=(node.choices||[]).map((c,i)=>`<button onclick="avgChoose(${i})">${c.label}</button>`).join('');
+ $('avgNext').style.display=node.choices?'none':''}
+function avgChoose(i){const node=AVG.nodes[AVG.idx],choice=node.choices[i],e=choice.effect||{};
+ RPG.xp+=e.xp||0;RPG.shards+=e.shards||0;
+ if(e.affinity)RPG.affinity[e.affinity]=(RPG.affinity[e.affinity]||0)+1;
+ RPG.storyChoices[AVG.stage.id+':'+AVG.phase]=choice.label;rpgSave();
+ AVG.idx=choice.next;renderAvg()}
+function avgAdvance(){const node=AVG.nodes[AVG.idx];if(node.end||AVG.idx>=AVG.nodes.length-1)return avgFinish();AVG.idx++;renderAvg()}
+function avgSkip(){avgFinish()}
+function avgFinish(){$('avgOverlay').classList.remove('open');const cb=AVG&&AVG.onDone;AVG=null;if(cb)cb()}
+/* 搖桿 + 方向鍵 */
+(function(){const joy=$('joystick');if(!joy)return;let timer=null;
+ const stop=()=>{clearInterval(timer);timer=null;joy.querySelector('.knob').style.transform=''};
+ joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);
+  const rect=joy.getBoundingClientRect(),cx=rect.left+55,cy=rect.top+55;
+  const step=ev=>{const dx=ev.clientX-cx,dy=ev.clientY-cy;
+   joy.querySelector('.knob').style.transform=`translate(${Math.max(-32,Math.min(32,dx))}px,${Math.max(-32,Math.min(32,dy))}px)`;
+   clearInterval(timer);
+   if(Math.hypot(dx,dy)>18){const mx=Math.abs(dx)>Math.abs(dy)?Math.sign(dx):0,my=mx?0:Math.sign(dy);
+    moveHermes(mx,my);timer=setInterval(()=>moveHermes(mx,my),280)}};
+  step(e);joy.onpointermove=step;joy.onpointerup=joy.onpointercancel=()=>{joy.onpointermove=null;stop()}});
+ document.addEventListener('keydown',e=>{if(!$('panel-rpg').classList.contains('open'))return;
+  const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(m){e.preventDefault();moveHermes(m[0],m[1])}})})();
+renderRpg();
+
+/* 對戰回放（記錄每步/播放/暫停/快轉/分享；存 omnicard.replay.v1） */
+let REPLAY=[],replayIdx=0,replayTimer=null,replaySpeed=900;
+try{const d=JSON.parse(localStorage.getItem('omnicard.replay.v1'));if(Array.isArray(d))REPLAY=d}catch(e){}
+if(location.hash.startsWith('#replay=')){try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/')))));if(Array.isArray(d))REPLAY=d}catch(e){}}
+function recordStep(){if(!G)return;
+ const units=u=>u.map(c=>({name:c.name,atk:c.atk,hp:c.curHp??c.hp}));
+ const step={turn:G.turn,php:G.p.hp,ehp:G.e.hp,cpu:G.p.cpu+'/'+G.p.cpuMax,pUnits:units(G.p.units),eUnits:units(G.e.units),hand:G.p.hand.length,log:G.log.length?(LANG==='en'?G.log[G.log.length-1].en:G.log[G.log.length-1].zh):''};
+ if(REPLAY.length&&JSON.stringify(REPLAY[REPLAY.length-1])===JSON.stringify(step))return;
+ REPLAY.push(step);if(REPLAY.length>500)REPLAY.splice(0,REPLAY.length-500);
+ try{localStorage.setItem('omnicard.replay.v1',JSON.stringify(REPLAY))}catch(e){}
+ renderReplay()}
+function renderReplay(){if(!$('replayinfo'))return;
+ $('replayinfo').textContent=REPLAY.length?('共 '+REPLAY.length+' 步・第 '+(replayIdx+1)+' 步'):'尚無回放（對局中自動記錄每步）';
+ const sl=$('replayslider');sl.max=Math.max(0,REPLAY.length-1);sl.value=replayIdx;
+ const st=REPLAY[replayIdx];
+ $('replayview').textContent=st?('第 '+st.turn+' 回合・主堡 我方 '+st.php+' / 對手 '+st.ehp+'・CPU '+st.cpu+'・手牌 '+st.hand+
+  '\n敵單位：'+(st.eUnits.map(u=>u.name+' '+u.atk+'/'+u.hp).join('、')||'無')+
+  '\n我單位：'+(st.pUnits.map(u=>u.name+' '+u.atk+'/'+u.hp).join('、')||'無')+'\n'+st.log):''}
+function replaySeek(v){replayIdx=+v;renderReplay()}
+function replayPlay(){replayPause();if(replayIdx>=REPLAY.length-1)replayIdx=0;
+ replayTimer=setInterval(()=>{if(replayIdx>=REPLAY.length-1)return replayPause();replayIdx++;renderReplay()},replaySpeed)}
+function replayPause(){clearInterval(replayTimer);replayTimer=null}
+function replayFast(){replaySpeed=replaySpeed>250?250:900;if(replayTimer)replayPlay();
+ $('replayinfo').textContent+='（速度 '+(replaySpeed===250?'快轉':'正常')+'）'}
+function shareReplay(){if(!REPLAY.length)return;
+ const enc=btoa(unescape(encodeURIComponent(JSON.stringify(REPLAY)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const url=location.origin+location.pathname+'#replay='+enc;
+ const text='萬能卡牌 TCG 對戰回放（'+REPLAY.length+' 步）：'+url;
+ if(navigator.share)navigator.share({title:'萬能卡牌 TCG 回放',text,url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('replayinfo').textContent='回放連結已複製（'+REPLAY.length+' 步）'});
+ else prompt('複製回放連結',url)}
+const _renderOrig=render;render=function(){_renderOrig();recordStep()};
+const _newGameOrig=newGame;newGame=function(){REPLAY=[];replayIdx=0;_newGameOrig();recordStep()};
+renderReplay();
+
 applyLang();
 newGame();
 </script></body></html>
