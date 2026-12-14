@@ -28,7 +28,7 @@
 | 低階稀有度曲線 | `sets/dimension-courier-124/` | UR35/SSR31/SR26/SEC17/R14/C1，補 C/U |
 | Artwork 欄缺失 | ShuffleKit 管線 | 124/124 缺圖檔綁定 |
 | 陷阱完整觸發條件 | `docs/BATTLEFIELD.md`、`arena/` | 現簡化為第一張 2 傷 |
-| 覺醒打出／姿態切換結算 | `src/decks/`、`arena/` | DC01 覺醒區 4 張 |
+| 覺醒打出／姿態切換結算 | `src/awakening/`、`arena/` | ✅ 2026-12-14 已接（`docs/AWAKENING.md`）；保留生命算法待裁決 |
 | 備牌換入（BO3） | `docs/DC01-DECKS.md` | 備牌 6 張 |
 | DC01 與 68 軌 ID 碰撞 | `src/collection/` | 同名卡號收藏 ID |
 | 母牌 [+1] 檢索奧義 | `docs/SECRET-ARTS.md` | 奧義開局即揭示，尚未接 |

@@ -25,6 +25,7 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 <div class="zone"><h2>手牌（點選打出；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
 <button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
 <div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
+<div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
 <div class="zone"><h2>收藏冊</h2><div id="collinfo"></div>
 <div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
 <div id="dropbox"></div><div id="rewards"></div>
@@ -56,6 +57,48 @@ const SECRET_ARTS=[
 const effCost=c=>c.cost+(c.sealed?2:0), effAtk=u=>u.atk+(u.tempAtk||0);
 function pickSecret(unlocked,selection){const a=unlocked&&SECRET_ARTS.find(x=>x.id===selection);
  return a||SECRET_ARTS[Math.floor(Math.random()*SECRET_ARTS.length)]}
+/* 覺醒打出／姿態切換（同步 src/awakening/awakening.mjs；docs/AWAKENING.md） */
+const AWAKENING_BASES={'DC01-005':['DC01-001','DC01-002','DC01-003','DC01-004'],'DC01-012':['DC01-011'],'DC01-018':['DC01-017'],'DC01-025':['DC01-024']};
+const HERMES_FORMS=['DC01-001','DC01-002','DC01-003','DC01-004'];
+function damageUnit(u,dmg){const ab=Math.min(u.armor||0,dmg);u.armor=(u.armor||0)-ab;u.curHp-=(dmg-ab);return dmg-ab}
+function postureSwitch(pl,idx,form){const old=pl.units[idx];if(!old||!form)return null;
+ const taken=Math.max(0,old.hp-(old.curHp??old.hp));
+ const next={...form,curHp:Math.max(1,form.hp-taken),tempAtk:old.tempAtk||0,armor:old.armor||0,atkd:!!old.atkd,
+  sick:old.sick&&!String(form.kw||'').includes('速攻'),awakened:!!form.awakened,baseUnder:old.baseUnder||null,posture:form.id};
+ pl.units[idx]=next;return next}
+function awakeningCond(pl,card){if(!(card.id in AWAKENING_BASES))return{ok:false,reason:'非覺醒卡'};
+ if(!pl.awakening||!pl.awakening.some(c=>c.id===card.id))return{ok:false,reason:'不在覺醒區'};
+ if(pl.postureLock)return{ok:false,reason:'姿態切換被封鎖'};
+ if(pl.units.findIndex(u=>AWAKENING_BASES[card.id].includes(u.id)&&!u.awakened)<0)
+  return{ok:false,reason:'場上沒有對應本體（'+AWAKENING_BASES[card.id].join('／')+'）'};
+ if(pl.cpu<card.cost)return{ok:false,reason:'CPU 不足（需 '+card.cost+'，目前 '+pl.cpu+'）'};
+ return{ok:true,reason:''}}
+function applyAwakening(pl,foe,card){const chk=awakeningCond(pl,card);if(!chk.ok)return chk;
+ const idx=pl.units.findIndex(u=>AWAKENING_BASES[card.id].includes(u.id)&&!u.awakened),base=pl.units[idx];
+ pl.cpu-=card.cost;pl.awakening=pl.awakening.filter(c=>c.id!==card.id);
+ const unit=postureSwitch(pl,idx,{...card,awakened:true});unit.baseUnder=base;unit.awakened=true;
+ if(card.id==='DC01-005'){unit.attacksLeft=2;log('超速攻・雙重打擊：本回合可攻擊 2 次，第二次無視嘲諷')}
+ if(card.id==='DC01-012'){pl.units.forEach(u=>{u.armor=(u.armor||0)+3});
+  log('神盾共鳴：我方全場護甲 +3；檢視敵方暗置陷阱 '+foe.traps.length+' 張'+(foe.traps.length?'（'+foe.traps.map(t=>t.name).join('、')+'）':''))}
+ if(card.id==='DC01-018'){const ts=foe.units.filter(u=>u.sealedUnit||(u.tempAtk||0)<0);
+  ts.forEach(u=>damageUnit(u,4));collectDead(foe);
+  log('日冕裁決：對 '+ts.length+' 個被封緘／負面狀態敵方單位造成 4 點神聖傷害')}
+ if(card.id==='DC01-025'){[...pl.units,...foe.units].forEach(u=>{u.armor=0});
+  foe.hand.forEach(c=>{c.sealed=true});foe.cursedDraw=true;foe.curseUsedThisTurn=false;
+  log('冥河領域：消滅雙方護甲，敵方手牌全數封緘（費用 +2）；敵方每回合首次抽牌改受 2 點真實傷害')}
+ log('覺醒・姿態切換：'+base.name+' → '+card.name+'（保留已受傷害，生命 '+unit.curHp+'/'+unit.hp+'）');
+ return{ok:true,unit}}
+function playAwakening(id,who='p'){if(!G||G.winner)return;const pl=G[who],foe=who==='p'?G.e:G.p;
+ const card=(pl.awakening||[]).find(c=>c.id===id);if(!card)return;
+ const chk=awakeningCond(pl,card);if(!chk.ok){if(who==='p')alert('覺醒不可打出：'+chk.reason);return}
+ if(who==='p')markSeen(id);
+ fsm((who==='p'?'你':'對手')+'覺醒 '+card.name,()=>applyAwakening(pl,foe,card));render()}
+function protocolOverride(pl){const idx=pl.units.findIndex(u=>HERMES_FORMS.includes(u.id)&&!u.awakened);
+ if(idx<0)return{ok:false,reason:'場上沒有荷米斯形態'};const cur=pl.units[idx];
+ const form=DC01_POOL.find(c=>c.id===HERMES_FORMS[(HERMES_FORMS.indexOf(cur.id)+1)%HERMES_FORMS.length]);
+ const unit=postureSwitch(pl,idx,form);
+ log('協議覆寫・四維同調：'+cur.name+' → '+form.name+'（保留生命 '+unit.curHp+'/'+unit.hp+' 與裝備欄位）');
+ return{ok:true,unit}}
 let G,sel=-1;
 const $=id=>document.getElementById(id), sh=a=>a.sort(()=>Math.random()-.5);
 function mkDeck(preset){if(preset){const byId=Object.fromEntries(DC01_POOL.map(c=>[c.id,c]));
@@ -66,8 +109,8 @@ function newGame(){const preset=DC01_DECKS.find(x=>x.id===$('deck').value);
  if(preset){$('pool').value='dc01';$('mode').value='courier'}
  POOL=POOLS[$('pool').value];const r=RULES[$('mode').value];
  const foeDeck=preset?(preset.id==='olympus-triad'?DC01_DECKS[1]:DC01_DECKS[0]):null;
- G={r,turn:1,winner:null,log:[],p:{hp:r.hp,deck:mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0},e:{hp:r.hp,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0},env:null};
- if(preset)log('預組：'+preset.name+'（主牌組 30）／對手預組：'+foeDeck.name+'；覺醒區 4：'+preset.awakening.join('、')+'；備牌 6：'+preset.side.join('、')+'（覺醒/備牌不進主牌組，結算待裁決）');
+ G={r,turn:1,winner:null,log:[],p:{hp:r.hp,deck:mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...DC01_POOL.find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...DC01_POOL.find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null};
+ if(preset)log('預組：'+preset.name+'（主牌組 30）／對手預組：'+foeDeck.name+'；覺醒區 4：'+preset.awakening.join('、')+'；備牌 6：'+preset.side.join('、')+'（覺醒區可打出：本體在場＋付費姿態切換；備牌換入 BO3 待裁決）');
  for(const pl of[G.p,G.e])for(let i=0;i<5;i++)pl.hand.push(pl.deck.pop());G.p.hand.forEach(c=>markSeen(c.id));$('dropbox').innerHTML='';
  if(r.secret){G.p.secret=pickSecret(COLL.unlockedRewards.includes('secret-art-select'),COLL.secretArtSelection);
   G.e.secret=pickSecret(false,null);
@@ -77,9 +120,10 @@ function newGame(){const preset=DC01_DECKS.find(x=>x.id===$('deck').value);
 function log(s){G.log.push(s)}
 function fsm(a,fn){for(const ph of['宣告','目標','回應窗口','結算','狀態檢查','清理']){log('[FSM '+ph+'] '+a);if(ph==='結算')fn()}check()}
 function check(){if(G.e.hp<=0)G.winner='你獲勝！';if(G.p.hp<=0)G.winner='對手獲勝';if(G.winner)settle(G.e.hp<=0)}
-function draw(pl){if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id)}
-function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.units.forEach(u=>{u.sick=false;u.atkd=false});if(!first)draw(pl)}
-function collectDead(pl){pl.units.filter(u=>u.curHp<=0).forEach(u=>pl.grave.push(u));pl.units=pl.units.filter(u=>u.curHp>0)}
+function draw(pl){if(pl.cursedDraw&&!pl.curseUsedThisTurn){pl.curseUsedThisTurn=true;pl.hp-=2;log('冥河領域：首次抽牌改受 2 點真實傷害（主堡 '+pl.hp+'）');check();return}
+ if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id)}
+function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.curseUsedThisTurn=false;pl.postureLock=false;pl.units.forEach(u=>{u.sick=false;u.atkd=false;u.attacksLeft=u.id==='DC01-005'?2:1});if(!first)draw(pl)}
+function collectDead(pl){pl.units.filter(u=>u.curHp<=0).forEach(u=>{pl.grave.push(u);if(u.baseUnder)pl.grave.push(u.baseUnder)});pl.units=pl.units.filter(u=>u.curHp>0)}
 function play(i){const c=G.p.hand[i];if(G.winner)return;
  if(effCost(c)>G.p.cpu)return alert('CPU 不足');
  if(kind(c)==='trap'&&G.p.traps.length>=G.r.trap)return alert('陷阱區上限 '+G.r.trap);
@@ -88,11 +132,15 @@ function play(i){const c=G.p.hand[i];if(G.winner)return;
   if(kind(c)==='unit'||kind(c)==='junaikey')G.p.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});
   else if(kind(c)==='trap')G.p.traps.push(c);
   else if(kind(c)==='environment'){if(G.env)G.p.grave.push(G.env);G.env=c}
-  else{log('結算（簡化，效果文字）：'+c.text);G.p.grave.push(c)}});render()}
+  else if(c.id==='DC01-008'){const r2=protocolOverride(G.p);if(!r2.ok)log('協議覆寫無效：'+r2.reason);G.p.grave.push(c)}
+   else if(c.id==='DC01-029'){G.e.postureLock=true;log('斯提克斯暗網封鎖：對手本回合無法姿態切換／覺醒');G.p.grave.push(c)}
+   else{log('結算（簡化，效果文字）：'+c.text);G.p.grave.push(c)}});render()}
 function doAttack(ti){const u=G.p.units[sel];if(!u||u.sick||u.atkd||kind(u)==='junaikey')return alert('先選可攻擊單位');if(ti>=0&&kind(G.e.units[ti])==='junaikey')return alert('JunAiKey 不可被攻擊指定（規則 v2.2.0）');
- fsm(u.name+' 攻擊',()=>{u.atkd=true;
-  if(G.e.traps.length){const t=G.e.traps.shift();markSeen(t.id);G.e.grave.push(t);u.curHp-=2;log('陷阱觸發：'+t.name)}
-  if(u.curHp>0){if(ti<0)G.e.hp-=effAtk(u);else{const t=G.e.units[ti];t.curHp-=effAtk(u);u.curHp-=effAtk(t)}}
+ fsm(u.name+' 攻擊',()=>{u.attacksLeft=(u.attacksLeft??1)-1;u.atkd=u.attacksLeft<=0;
+  if(G.e.traps.length){const t=G.e.traps.shift();markSeen(t.id);G.e.grave.push(t);damageUnit(u,2);log('陷阱觸發：'+t.name)}
+  if(u.curHp>0){if(ti<0)G.e.hp-=effAtk(u);else{const t=G.e.units[ti],killed=effAtk(u)>=(t.armor||0)+t.curHp;
+   damageUnit(t,effAtk(u));damageUnit(u,effAtk(t));
+   if(killed&&u.id==='DC01-005'&&G.p.units.length<6){G.p.units.push({id:'HOLO',name:'全息分身',type:'隨從',cost:0,atk:2,hp:2,curHp:2,rarity:'token',kw:'',text:'',sick:true});log('光速使徒擊殺：原地召喚 2/2 全息分身')}}}
   collectDead(G.p);collectDead(G.e)});sel=-1;render()}
 function attackBastion(){doAttack(-1)}
 function endTurn(){if(G.winner)return;
@@ -101,10 +149,11 @@ function endTurn(){if(G.winner)return;
  // 簡單 AI：打出可負擔的牌、攻擊
  let guard=0;while(guard++<10){const i=G.e.hand.findIndex(c=>effCost(c)<=G.e.cpu&&(kind(c)!=='trap'||G.e.traps.length<G.r.trap)&&((kind(c)!=='unit'&&kind(c)!=='junaikey')||G.e.units.length<6));if(i<0)break;
   const c=G.e.hand[i];if(kind(c)!=='trap')markSeen(c.id);fsm('對手打出 '+c.name,()=>{G.e.cpu-=effCost(c);G.e.hand.splice(i,1);delete c.sealed;
-   if(kind(c)==='unit'||kind(c)==='junaikey')G.e.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});else if(kind(c)==='trap')G.e.traps.push(c);else if(kind(c)==='environment'){if(G.env)G.e.grave.push(G.env);G.env=c}else{log('對手結算（簡化）：'+c.text);G.e.grave.push(c)}})}
+   if(kind(c)==='unit'||kind(c)==='junaikey')G.e.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});else if(kind(c)==='trap')G.e.traps.push(c);else if(kind(c)==='environment'){if(G.env)G.e.grave.push(G.env);G.env=c}else if(c.id==='DC01-008'){protocolOverride(G.e);G.e.grave.push(c)}else if(c.id==='DC01-029'){G.p.postureLock=true;log('對手斯提克斯暗網封鎖：你本回合無法姿態切換／覺醒');G.e.grave.push(c)}else{log('對手結算（簡化）：'+c.text);G.e.grave.push(c)}})}
+ for(const a of[...(G.e.awakening||[])])if(awakeningCond(G.e,a).ok){playAwakening(a.id,'e');break}
  if(secretCond(G.e,G.p).ok)playSecretArt('e');
  for(const u of[...G.e.units]){if(u.sick||G.winner||kind(u)==='junaikey')continue;fsm('對手 '+u.name+' 攻擊主堡',()=>{
-  if(G.p.traps.length){const t=G.p.traps.shift();G.p.grave.push(t);u.curHp-=2;log('我方陷阱觸發：'+t.name)}
+  if(G.p.traps.length){const t=G.p.traps.shift();G.p.grave.push(t);damageUnit(u,2);log('我方陷阱觸發：'+t.name)}
   if(u.curHp>0)G.p.hp-=effAtk(u);collectDead(G.e)})}
  G.e.units.forEach(u=>u.tempAtk=0);G.e.hand.forEach(c=>delete c.sealed);
  startTurn(G.p);render()}
@@ -143,7 +192,7 @@ function playSecretArt(who='p'){if(!G||G.winner)return;
   log(a.name+'：'+a.rules+'（奧義移出對局）')});
  if(who==='p'){if(!COLL.secretArtsUsed.includes(a.id))COLL.secretArtsUsed.push(a.id);collSave()}
  render()}
-function cardHtml(c,onclick,extra=''){return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}" onclick="${onclick}"><b>${c.name}</b><br>${c.type} 費${effCost(c)}${c.sealed?'（封緘+2）':''} ${kind(c)==='junaikey'?'忠誠 '+(c.curHp??c.hp):effAtk(c)+'/'+(c.curHp??c.hp)} ${c.rarity}<br>${c.kw||''}<br>${(c.text||'').slice(0,40)}</span>`}
+function cardHtml(c,onclick,extra=''){return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}" onclick="${onclick}"><b>${c.name}</b><br>${c.type} 費${effCost(c)}${c.sealed?'（封緘+2）':''} ${kind(c)==='junaikey'?'忠誠 '+(c.curHp??c.hp):effAtk(c)+'/'+(c.curHp??c.hp)}${c.armor?' 護甲'+c.armor:''}${c.awakened?' 覺醒':''} ${c.rarity}<br>${c.kw||''}<br>${(c.text||'').slice(0,40)}</span>`}
 function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('edeck').textContent=G.e.deck.length;
  $('ehand').textContent=G.e.hand.length;$('pdeck').textContent=G.p.deck.length;$('cpu').textContent=G.p.cpu+'/'+G.p.cpuMax;
  $('status').textContent=G.winner||('第 '+G.turn+' 回合');
@@ -156,6 +205,10 @@ function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('ede
  const sc=secretCond(G.p,G.e);
  $('secretinfo').textContent=G.p.secret?('你的奧義：'+G.p.secret.name+'（'+G.p.secret.cost+' 費）— '+G.p.secret.rules+(G.p.secretUsed?'（已打出，移出對局）':sc.ok?'（可打出）':'（'+sc.reason+'）')):'維度信使模式無奧義牌組（覺醒 4／備牌 6）';
  $('secretbtn').disabled=!sc.ok||!!G.winner;$('secretbtn').title=sc.ok?G.p.secret.rules:sc.reason;
+ const awk=G.p.awakening||[];
+ $('awakeninfo').textContent=awk.length||G.e.awakening?.length?('你的覺醒區 '+awk.length+' 張／對手覺醒區 '+(G.e.awakening||[]).length+' 張'+(G.p.postureLock?'（姿態切換被封鎖）':'')):'本模式無覺醒區（選 DC01 預組啟用覺醒 4）';
+ $('awakenbtns').innerHTML=awk.map(c=>{const ac=awakeningCond(G.p,c);
+  return `<button ${ac.ok&&!G.winner?'':'disabled'} title="${ac.ok?c.text:ac.reason}" onclick="playAwakening('${c.id}')">${c.name}（${c.cost} 費 ${c.atk}/${c.hp}）${ac.ok?'':' — '+ac.reason}</button>`}).join(' ');
  $('log').textContent=G.log.slice(-40).join('\n');$('log').scrollTop=1e6}
 /* 收藏冊（移植 COLLECTION-REWARDS 定版；核心邏輯同步 src/collection/collection.mjs） */
 const COLL_KEY='omnicard.collection.v1';
