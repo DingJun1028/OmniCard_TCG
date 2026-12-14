@@ -1,0 +1,14 @@
+import assert from 'node:assert';
+import {CAMPAIGN_STAGES,campaignNew,isUnlocked,recordResult,nextStage} from '../src/campaign/campaign.mjs';
+assert.equal(CAMPAIGN_STAGES.length,34);
+assert.equal(CAMPAIGN_STAGES.filter(s=>s.arc==='正傳').length,9);
+assert.equal(new Set(CAMPAIGN_STAGES.map(s=>s.id)).size,34);
+assert.ok(CAMPAIGN_STAGES.every((s,i)=>s.order===i+1&&s.enemyHp>=20&&s.title&&s.objective));
+let p=campaignNew();
+assert.ok(isUnlocked(p,CAMPAIGN_STAGES[0]));assert.ok(!isUnlocked(p,CAMPAIGN_STAGES[1]));
+recordResult(p,CAMPAIGN_STAGES[0].id,false);assert.ok(!isUnlocked(p,CAMPAIGN_STAGES[1]));
+recordResult(p,CAMPAIGN_STAGES[0].id,true);assert.ok(isUnlocked(p,CAMPAIGN_STAGES[1]));
+assert.equal(nextStage(p).id,CAMPAIGN_STAGES[1].id);
+for(const s of CAMPAIGN_STAGES)recordResult(p,s.id,true);
+assert.equal(nextStage(p),null);
+console.log('campaign ok 34 stages');
