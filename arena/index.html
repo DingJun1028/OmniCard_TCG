@@ -73,12 +73,36 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 #avgText{background:rgba(10,14,32,.96);border:1px solid #d4af37;border-radius:14px;padding:14px;min-height:96px}
 #avgChoices button{display:block;width:100%;margin:6px 0;text-align:left}
 .building{display:flex;justify-content:space-between;gap:8px;border:1px solid #334;border-radius:10px;padding:8px;margin:6px 0}
+
+/* QA fixes 2026-12-15: opaque panels, nav nowrap, compact battlefield, aligned buttons */
+.panel{background:#05070f}
+.panel .zone{background:#0a0f24}
+#bottomnav button{white-space:nowrap;font-size:12px;padding:12px 1px}
+#eunits,#punits{min-height:72px;align-content:flex-start}
+#hand{min-height:118px;padding-top:8px}
+#envzone{margin:0 4px;border-radius:8px}
+.building{align-items:center}
+.building button{flex:0 0 auto;max-width:46%;text-align:center;line-height:1.35}
+#rpgquests>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #223}
+#rpgquests button{flex:0 0 auto}
+#exchangebox button{margin:2px}
+.hp{flex:none}
+
+/* Music/FX/Animation 2026-12-15 */
+#bgmbtn{background:transparent;border:1px solid #445;border-radius:999px;padding:6px 10px;font-size:12px}
+#fxlayer{position:fixed;inset:0;pointer-events:none;z-index:40;display:flex;align-items:center;justify-content:center}
+.fxpop{font-size:34px;font-weight:900;color:#ffd76a;text-shadow:0 0 18px rgba(212,175,55,.8),0 2px 4px #000;animation:fxpop .9s ease-out forwards}
+@keyframes fxpop{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:scale(1) translateY(-46px);opacity:0}}
+@keyframes fxshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fxhit{animation:fxshake .35s ease-in-out}
+.fxflash{box-shadow:inset 0 0 0 999px rgba(220,38,38,.28)!important;transition:box-shadow .1s}
+@media (prefers-reduced-motion:reduce){.fxpop,.fxhit{animation:none}}
 </style></head><body>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
 <main id="battlefield">
-<div class="zone"><h2>對手 主堡 <span class="hp" id="ehp"></span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
+<div class="zone"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
 <div class="zone" id="envzone"><h2>環境</h2><div id="env">無</div></div>
-<div class="zone"><h2>我方 主堡 <span class="hp" id="php"></span> CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
+<div class="zone"><h2>我方 主堡 <span class="hp" id="php" aria-label="我方主堡生命">30</span> CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
 <div class="zone"><h2>手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
 
 <div id="attackrow"><button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
@@ -678,7 +702,7 @@ function triggerEncounter(enc){$('encinfo').textContent='⚔ 遭遇：'+enc.name
  showPanel(null,document.querySelector('#bottomnav button'));newGame();
  log('⚔ ARPG 遭遇：'+enc.name,'⚔ ARPG encounter: '+enc.name);render()}
 function renderRpg(){if(!$('rpginfo'))return;ensureQuests();const L=levelFromXp(RPG.xp);
- $('rpginfo').textContent='Lv.'+L.level+' '+L.title+'・XP '+L.into+'/'+L.need+'・碎片 '+RPG.shards+'・卡包 '+RPG.packs+'・好感 '+JSON.stringify(RPG.affinity);
+ $('rpginfo').textContent='Lv.'+L.level+' '+L.title+'・XP '+L.into+'/'+L.need+'・碎片 '+RPG.shards+'・卡包 '+RPG.packs+'・好感 '+(Object.entries(RPG.affinity).map(([k,v])=>k+' '+v).join('、')||'尚無');
  $('xpfill').style.width=(L.into/L.need*100)+'%';
  $('rpgquests').innerHTML=QUESTS.map(q=>{const c=RPG.quests[q.id];
   return `<div>${q.name} ${Math.min(c.progress,q.goal)}/${q.goal} ${c.claimed?'✓已領':`<button ${c.progress<q.goal?'disabled':''} onclick="claimQuestUI('${q.id}')">領取</button>`}</div>`}).join('');
@@ -687,7 +711,7 @@ function renderRpg(){if(!$('rpginfo'))return;ensureQuests();const L=levelFromXp(
  $('craftsel').innerHTML=CODEX.filter(c=>!COLL.owned[c.id]).map(c=>`<option value="${c.id}">${c.name}（${CRAFT_COST[c.rarity]??160} 碎片）</option>`).join('')||'<option value="">已滿冊</option>';
  if($('pityinfo'))$('pityinfo').textContent=' 距保底 '+(10-((RPG.gacha&&RPG.gacha.sinceEpic)||0))+' 包。';
  const dupByRarity={};for(const c of CODEX){const cp=COLL.owned[c.id]?.copies||0;if(cp>1)dupByRarity[c.rarity]=(dupByRarity[c.rarity]||0)+(cp-1)}
- $('exchangebox').innerHTML='<b>集換交換</b>（3 張同稀有度重複 → 1 張同稀有度未擁有）：'+
+ $('exchangebox').innerHTML='<b>集換交換</b><br><small>3 張同稀有度重複 → 1 張同稀有度未擁有</small><br>'+
   (Object.entries(dupByRarity).map(([r,n])=>`${r} 重複 ${n} <button ${n<3||!CODEX.some(c=>c.rarity===r&&!COLL.owned[c.id])?'disabled':''} onclick="exchangeUI('${r}')">交換</button>`).join(' ')||'尚無重複卡')+
   '<br>'+CODEX.filter(c=>(COLL.owned[c.id]?.copies||0)>1).slice(0,6).map(c=>`<button onclick="recycleUI('${c.id}')">回收 ${c.name} x${COLL.owned[c.id].copies-1}</button>`).join(' ');
  $('rpgmap').innerHTML=Array.from({length:63},(_,i)=>{const x=i%7,y=(i/7)|0;
@@ -798,4 +822,45 @@ renderReplay();
 
 applyLang();
 newGame();
-</script></body></html>
+</script>
+<script>
+/* === 遊戲音樂/特效/動畫：WebAudio 程序生成，零外部檔案 === */
+const FX={ctx:null,bgm:null,track:localStorage.getItem('omnicard.bgm')||'off',timer:null,step:0};
+const BGM_TRACKS={off:{label:'🔇 音樂關',notes:[]},
+ battle:{label:'🎵 戰場',notes:[220,261.63,329.63,440,329.63,261.63],tempo:260,type:'triangle'},
+ courier:{label:'🎶 信使',notes:[293.66,369.99,440,587.33,440,369.99],tempo:340,type:'sine'}};
+function fxAudio(){if(!FX.ctx)FX.ctx=new (window.AudioContext||window.webkitAudioContext)();if(FX.ctx.state==='suspended')FX.ctx.resume();return FX.ctx}
+function fxTone(freq,dur=0.15,type='sine',gain=0.08,when=0){try{const c=fxAudio(),o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+when;
+ o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+ o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur)}catch(e){}}
+function fxSfx(kind){const seq={attack:[180,90],hit:[120,70],draw:[523.25,659.25],gacha:[523.25,659.25,783.99,1046.5],levelup:[392,523.25,659.25,783.99],win:[523.25,659.25,783.99]}[kind]||[440];
+ seq.forEach((f,i)=>fxTone(f,0.16,kind==='hit'||kind==='attack'?'sawtooth':'triangle',0.07,i*0.09))}
+function fxPop(text){let layer=document.getElementById('fxlayer');
+ if(!layer){layer=document.createElement('div');layer.id='fxlayer';document.body.appendChild(layer)}
+ const el=document.createElement('div');el.className='fxpop';el.textContent=text;layer.appendChild(el);
+ setTimeout(()=>el.remove(),950)}
+function fxShake(el){if(!el)return;el.classList.remove('fxhit','fxflash');void el.offsetWidth;el.classList.add('fxhit','fxflash');
+ setTimeout(()=>el.classList.remove('fxhit','fxflash'),380)}
+function bgmStop(){if(FX.timer){clearInterval(FX.timer);FX.timer=null}}
+function bgmPlay(){bgmStop();const tr=BGM_TRACKS[FX.track];if(!tr||!tr.notes.length)return;
+ FX.timer=setInterval(()=>{fxTone(tr.notes[FX.step++%tr.notes.length],0.32,tr.type,0.035)},tr.tempo)}
+function bgmCycle(){const order=['off','battle','courier'];
+ FX.track=order[(order.indexOf(FX.track)+1)%order.length];
+ localStorage.setItem('omnicard.bgm',FX.track);
+ const b=document.getElementById('bgmbtn');if(b)b.textContent=BGM_TRACKS[FX.track].label;
+ if(FX.track==='off')bgmStop();else bgmPlay()}
+(function(){const bar=document.getElementById('topbar');if(!bar)return;
+ const b=document.createElement('button');b.id='bgmbtn';b.type='button';
+ b.textContent=BGM_TRACKS[FX.track]?BGM_TRACKS[FX.track].label:'🔇 音樂關';
+ b.setAttribute('aria-label','切換背景音樂');b.onclick=bgmCycle;bar.appendChild(b);
+ if(FX.track!=='off')document.addEventListener('pointerdown',function once(){bgmPlay();document.removeEventListener('pointerdown',once)},{once:true})})();
+/* 特效掛鉤：攻擊/受擊/抽卡/升級（包裝原函式，不改規則） */
+const _doAttackFx=doAttack;doAttack=function(ti){fxSfx('attack');fxPop('⚔');_doAttackFx(ti);
+ fxShake(document.getElementById(ti>=0?'eunits':'battlefield'));fxSfx('hit')};
+const _openPackFx=openPackUI;openPackUI=function(){const before=RPG.packs;_openPackFx();
+ if(RPG.packs<before){fxSfx('gacha');fxPop('✨ 抽卡 ✨')}};
+const _rpgSettleFx=rpgOnSettle;rpgOnSettle=function(win,campaign){const lv=levelFromXp(RPG.xp).level;
+ _rpgSettleFx(win,campaign);const nl=levelFromXp(RPG.xp).level;
+ if(nl>lv){fxSfx('levelup');fxPop('⬆ Lv.'+nl)}else if(win){fxSfx('win');fxPop('🏆 勝利')}};
+</script>
+</body></html>
