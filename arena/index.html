@@ -97,6 +97,30 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 .fxhit{animation:fxshake .35s ease-in-out}
 .fxflash{box-shadow:inset 0 0 0 999px rgba(220,38,38,.28)!important;transition:box-shadow .1s}
 @media (prefers-reduced-motion:reduce){.fxpop,.fxhit{animation:none}}
+
+/* QA2 2026-12-15: blank convergence, disabled-select contrast, line breaks */
+/* 面板依內容收斂高度（長面板捲動），不再全高留白 */
+.panel{inset:0 0 auto 0;max-height:calc(100dvh - 56px);border-bottom:2px solid #d4af37;border-radius:0 0 16px 16px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.panel .zone{margin:6px 0}
+#log{min-height:160px;max-height:46dvh}
+#log:empty::after{content:'尚無紀錄 / No log yet';color:#94a3b8}
+/* 戰場撐滿視高：單位區均分剩餘空間，手牌/攻擊列貼底，不再懸空 */
+#battlefield{display:flex;flex-direction:column;min-height:calc(100dvh - 132px)}
+#battlefield>.zone:nth-child(1),#battlefield>.zone:nth-child(3){flex:1;display:flex;flex-direction:column;justify-content:center}
+#eunits,#punits{min-height:64px}
+#eunits:empty::after,#punits:empty::after{content:'— 空場 —';color:#64748b;font-size:12px;align-self:center}
+#hand{min-height:104px}
+#hand:empty::after{content:'尚未開局：到「設定」按新對局，或從「關卡」開始 / No game yet — start in Settings or Stages';color:#94a3b8;font-size:13px;align-self:center;text-align:center;padding:0 16px;line-height:1.6}
+/* 下拉選單對比：停用狀態仍可讀（收藏奧義自選/稀有度篩選） */
+select{background:#16204a;color:#eef;border:1px solid #445;border-radius:8px;padding:6px 8px}
+select:disabled{background:#24304f;color:#dbe4ff;opacity:1;-webkit-text-fill-color:#dbe4ff;border-color:#5b6b94}
+button:disabled{opacity:.75}
+/* 斷行：關卡開始鈕/進度各自成行，奧義說明行高與任意斷行 */
+#panel-campaign .zone>button{display:block;margin:8px 0}
+#campinfo{display:block;margin:6px 0;color:#ffd76a}
+#campobj,#secretinfo,#awakeninfo{line-height:1.55;overflow-wrap:anywhere;margin:6px 0}
+#secretbtn{margin-top:6px}
+.building button{overflow-wrap:anywhere}
 </style></head><body>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
 <main id="battlefield">
