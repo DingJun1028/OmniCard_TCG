@@ -14,11 +14,12 @@
 - `src/cards/` 卡面參數與型別
 - `sets/omnicard-68/` OmniCard 68 卡池（v2.2.0 遷移）
 - `sets/dimension-courier-124/` 維度信使 124 卡池（雙軌）
-- `arena/` 競技場（卡池可切換：OmniCard 68／維度信使 26 試玩／DC01 31 張 MVP／關卡專屬池／維度信使 124 全池；含收藏冊、六式奧義與 DC01 三神預組，見 `docs/DC01-DECKS.md`）
+- `arena/` 競技場（https://dingjun1028.github.io/OmniCard_TCG/arena/ ；卡池可切換：OmniCard 68／維度信使 26 試玩／DC01 31 張 MVP／關卡專屬池／維度信使 124 全池；含收藏冊、六式奧義、DC01 三神預組與 192 張卡面縮圖，見 `docs/DC01-DECKS.md`）
+- `gallery/` 卡面圖鑑 192 張（https://dingjun1028.github.io/OmniCard_TCG/gallery/ ；搜尋／群組篩選／點卡放大）
 - `src/secret-arts/` 六式奧義定義與施放條件（獨立牌組、奧義自選，見 `docs/SECRET-ARTS.md`）
 - `src/decks/` DC01 31 張 MVP 與三神預組（主30/覺醒4/備牌6，旗艦平均 2.67 費）
 - `src/awakening/` 覺醒打出／姿態切換結算（本體在場＋付費、保留已受傷害，見 `docs/AWAKENING.md`）
-- `src/i18n/` 英文卡面（68＋DC01 31＋維度信使試玩 26＋六式奧義，競技場雙語切換，見 `docs/ENGLISH-CARD-FACES.md`）
+- `src/i18n/` 英文卡面與雙語介面（`CARD_EN` 216 筆：68＋DC01 31＋試玩 26＋專屬池 76＋124 全池＋六式奧義；戰鬥 log／34 關標題／收藏獎勵牆／alert 雙語，見 `docs/ENGLISH-CARD-FACES.md`）
 - `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
 - `src/pools/` 維度信使 124 全池競技場資料（`courier124`，英文來源池對照）
 - `src/campaign/` 正傳小說遊戲關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖；DC02–DC05／NS01／EG01／TK01 關卡專屬卡池 76 張逐關換池，見 `docs/CAMPAIGN.md`、`sets/stage-pools/`）
@@ -30,4 +31,4 @@
 - `tests/` 斷言測試
 
 ## 路線
-M1 骨架與正典文件 → M2 68 卡池遷移＋平衡掃描 → M3 競技場移植＋Pages → M4 試玩回饋（目標 30）→ M5 英文卡面/itch.io。
+M1 骨架與正典文件 → M2 68 卡池遷移＋平衡掃描 → M3 競技場移植＋Pages → M4 試玩回饋（目標 30，進行中）→ M5 英文卡面（已完成）/itch.io（未做）。192 張 Artwork 與卡面圖鑑已上線（2026-12-14）。

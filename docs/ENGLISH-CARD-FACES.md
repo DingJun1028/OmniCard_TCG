@@ -14,7 +14,7 @@
 | 六式奧義 | 6 | 英文定版名＋規則 |
 | 維度信使 124 全池（`courier124`） | 124 | 全池英文卡名＋規則（見下節） |
 
-鍵值為 `${pool}:${id}`：同 ID 跨池為不同卡（如 `DC01-001` 在 68 池為「迅捷神使·荷米斯」、在 DC01 為「標準特派·荷米斯」），不可只用 ID 對照。競技場組牌時以 `_pool` 標記來源（只寫第一次、正典池優先，避免 DC01 基礎卡被專屬池覆寫而查不到譯文）。專屬池 76 張於 2026-12-14 補齊，競技場可玩池共 201 筆全覆蓋。
+鍵值為 `${pool}:${id}`：同 ID 跨池為不同卡（如 `DC01-001` 在 68 池為「迅捷神使·荷米斯」、在 DC01 為「標準特派·荷米斯」），不可只用 ID 對照。競技場組牌時以 `_pool` 標記來源（只寫第一次、正典池優先，避免 DC01 基礎卡被專屬池覆寫而查不到譯文）。專屬池 76 張於 2026-12-14 補齊，競技場可玩池全覆蓋；124 全池補齊後 `CARD_EN` 共 216 筆（見末節）。
 
 ## 正典用字（英文）
 
@@ -26,14 +26,13 @@
 ## 待裁決
 
 - 封緘英文名：暫用 **Seal**（vs Embargo），定版後全域替換。
-- 戰鬥 log、收藏冊獎勵牆與部分 UI 標籤仍為中文；卡面（卡名／類型／關鍵字／規則）與主要按鈕已雙語。
+- （已完成 2026-12-14）戰鬥 log、34 關標題、收藏獎勵牆與 alert 皆已雙語，見下節；124 全池英文見末節（`CARD_EN` 216 筆）。
 - itch.io 上架（M5 後段）未做。
 
 ## 戰鬥 log 雙語（2026-12-14）
 
-log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換，切換語言即重繪既有 log（不需重開對局）。覆蓋：FSM 六步（Declare／Target／Response Window／Resolve／State Check／Cleanup）、打出／攻擊／裝備（四槽 Weapon／Relic／Treasure／Armor）／陷阱觸發／覺醒姿態切換／協議覆寫／六式奧義（定版名＋規則）／收藏獎勵（18）與取得／奧義自選／關卡開始・通關・未通關／預組（4 套英文名）／新對局。卡名與效果文字取既有 201 筆英譯（`enName`／`enText`），正典用字 Core Bastion／Devotion／Seal（暫用，待裁決 Seal vs Embargo）。`src/i18n/en.mjs` 同步匯出 `FSM_PHASE_EN`／`SLOT_EN`／`REWARD_EN`／`DECK_EN`。
+log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換，切換語言即重繪既有 log（不需重開對局）。覆蓋：FSM 六步（Declare／Target／Response Window／Resolve／State Check／Cleanup）、打出／攻擊／裝備（四槽 Weapon／Relic／Treasure／Armor）／陷阱觸發／覺醒姿態切換／協議覆寫／六式奧義（定版名＋規則）／收藏獎勵（18）與取得／奧義自選／關卡開始・通關・未通關／預組（4 套英文名）／新對局。卡名與效果文字取既有英譯（現 `CARD_EN` 216 筆）（`enName`／`enText`），正典用字 Core Bastion／Devotion／Seal（暫用，待裁決 Seal vs Embargo）。`src/i18n/en.mjs` 同步匯出 `FSM_PHASE_EN`／`SLOT_EN`／`REWARD_EN`／`DECK_EN`。
 
-未雙語（待裁決）：收藏獎勵牆與圖鑑介面、alert 提示。
 
 ## 關卡標題雙語（2026-12-14）
 
@@ -43,7 +42,7 @@ log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換�
 
 英文模式下收藏冊全介面顯示英文：標題 Collection Album、進度（Owned／Seen／Collection Score／Tier／Title／Wins・Losses）、18 獎勵牆（REWARD_EN 名稱＋Click to equip）、圖鑑三態（Owned ×n／Seen／Unseen）、奧義自選與稀有度篩選標籤、匯入標籤、收藏說明、對局結算掉落（Match Drop）。稱號定版：Dimension Courier Apprentice／Dimension Courier／Omni Collector／Friend of the First Architect；階級 Getting Started／Tier I–III／Complete Codex。`src/i18n/en.mjs` 匯出 `TIER_EN`／`TITLE_EN`／`COLLECTION_UI_EN`／`ALERT_EN`，競技場內嵌同步版，切換語言即重繪（`applyLang` → `renderCollection`）。
 
-alert／confirm 全雙語：覺醒／奧義不可打出（含原因英譯 `reasonEn`）、CPU 不足、裝備限制、陷阱／單位區上限、先選可攻擊單位、JunAiKey 不可被攻擊指定、尚未解鎖、匯入完成／失敗、重置收藏二次確認。未雙語（待裁決）：封緘 Seal vs Embargo。
+alert／confirm 全雙語（收藏獎勵牆與圖鑑介面亦已雙語，見上段）：覺醒／奧義不可打出（含原因英譯 `reasonEn`）、CPU 不足、裝備限制、陷阱／單位區上限、先選可攻擊單位、JunAiKey 不可被攻擊指定、尚未解鎖、匯入完成／失敗、重置收藏二次確認。待裁決：封緘 Seal vs Embargo。
 
 ## 維度信使 124 全池英文（2026-12-14）
 
