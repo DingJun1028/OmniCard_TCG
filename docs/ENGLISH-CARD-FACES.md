@@ -38,3 +38,9 @@ log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換�
 ## 關卡標題雙語（2026-12-14）
 
 34 關（序章＋八章＋「繼續」25 篇）標題與目標全譯，鍵值為關卡 `id`（`src/i18n/en.mjs` 匯出 `STAGE_EN`，競技場內嵌同步版）；篇章標籤另以 `STAGE_ARC_EN` 對照中文 arc。英文模式下關卡選單（篇章／標題／敵主堡）、已通關進度與下一關、目標／獎勵／來源行、關卡開始・通關・未通關 log 皆顯示英文，切換語言即重繪（`applyLang` → `renderCampaign`），不需重開對局。譯名沿用卡面定版（Annihilation Armament · Ares、Deep Sea Overlord · Poseidon、Celestial Judgment · Zeus、Gilded Priest、Ironwall Express、Prominence Beacon、Styx Ferry、Olympus Triad Synergy）；正典用字 Core Bastion／Seal（暫用，待裁決 Seal vs Embargo）。註：continue-21 中文 arc 標「繼續・第3季」而標題為第四季，英文照原文對照、未擅改，待裁決是否修正中文 arc。
+
+## 收藏獎勵牆與 alert 雙語（2026-12-14）
+
+英文模式下收藏冊全介面顯示英文：標題 Collection Album、進度（Owned／Seen／Collection Score／Tier／Title／Wins・Losses）、18 獎勵牆（REWARD_EN 名稱＋Click to equip）、圖鑑三態（Owned ×n／Seen／Unseen）、奧義自選與稀有度篩選標籤、匯入標籤、收藏說明、對局結算掉落（Match Drop）。稱號定版：Dimension Courier Apprentice／Dimension Courier／Omni Collector／Friend of the First Architect；階級 Getting Started／Tier I–III／Complete Codex。`src/i18n/en.mjs` 匯出 `TIER_EN`／`TITLE_EN`／`COLLECTION_UI_EN`／`ALERT_EN`，競技場內嵌同步版，切換語言即重繪（`applyLang` → `renderCollection`）。
+
+alert／confirm 全雙語：覺醒／奧義不可打出（含原因英譯 `reasonEn`）、CPU 不足、裝備限制、陷阱／單位區上限、先選可攻擊單位、JunAiKey 不可被攻擊指定、尚未解鎖、匯入完成／失敗、重置收藏二次確認。未雙語（待裁決）：124 池未進競技場卡英譯、封緘 Seal vs Embargo。
