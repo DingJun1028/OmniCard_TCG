@@ -1,4 +1,6 @@
-# OmniCard_TCG 萬能卡牌 TCG
+# 萬能卡牌・維度信使 — OmniCard_TCG 正傳
+
+正傳總綱：[`docs/MAIN-STORY.md`](docs/MAIN-STORY.md)（世界觀／124卡／戰場／ShuffleKit 管線／路線）。
 
 新的萬能卡牌 TCG 專屬倉庫（2026-12-14 建立）。與既有 `DingJun1028/OmniCard`（@junaikey/soul-archive + 競技場 v2.2.0、68 卡池、收藏冊）的關係：本倉為 TCG 產品正典，OmniCard 保留 Soul Archive 與既有 Pages 競技場；卡面 v2 參數、規則 v2.2.0、68 卡池逐步遷移至此，遷移完成前以 OmniCard 線上版為準。
 
