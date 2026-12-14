@@ -1,0 +1,66 @@
+// RPG 經驗收藏 + ARPG 移動 + AVG 對話
+import { readFileSync } from 'node:fs';
+import { levelFromXp, masteryLevel, newRpg, applyMatch, claimQuest, openPack, craft, moveOnMap, encounterAt, buildDialogue, applyChoice, RPG_KEY } from '../src/rpg/rpg.mjs';
+let n = 0; const ok = (c, m) => { if (!c) throw new Error(m); n++; };
+ok(levelFromXp(0).level === 1 && levelFromXp(100).level === 2 && levelFromXp(300).level === 3, 'xp curve');
+ok(masteryLevel(0) === 0 && masteryLevel(140) === 3 && masteryLevel(400) === 5, 'mastery');
+const s = newRpg(); ok(s.packs === 1 && s.map.x === 3, 'new state');
+const g = applyMatch(s, { win: true, campaign: true, cardIds: ['A', 'A', 'B'] });
+ok(g.xp === 100 && s.packs === 2 && s.mastery.A === 12, 'match rewards dedup mastery');
+ok(claimQuest(s, 'daily-win1')?.pack === 1 && claimQuest(s, 'daily-win1') === null, 'quest claim once');
+const pool = [{ id: 'A', rarity: 'common' }, { id: 'B', rarity: 'legendary' }];
+const opened = openPack(s, pool, { A: { copies: 1 } }, () => 0);
+ok(opened.length === 3 && opened.every(o => o.duplicate && o.shards === 5) && s.shards >= 15, 'pack duplicates to shards');
+s.shards = 1000; ok(craft(s, { id: 'C', rarity: 'rare' }, {})?.cost === 160 && craft(s, { id: 'C', rarity: 'rare' }, { C: 1 }) === null, 'craft');
+const m = newRpg(); m.map = { x: 3, y: 7 };
+ok(moveOnMap(m, 0, -1).encounter?.id === 'enc-courier', 'encounter trigger');
+m.map = { x: 3, y: 5 }; ok(moveOnMap(m, 0, -1).moved === false, 'obstacle blocks');
+ok(encounterAt(3, 1)?.pool === 'omnicard68', 'encounter config');
+const stage = { id: 'main-ch3', title: '第三章・鐵壁特快（荷米斯＋雅典娜）', mechanic: '雙神連攜', objective: '擊破敵方主堡' };
+const pre = buildDialogue(stage, 'pre'), post = buildDialogue(stage, 'post', false);
+ok(pre[1].choices.length === 3 && pre[1].cardId === 'DC01-011', 'avg pre choices + portrait');
+ok(post.length === 4 && post[1].choices[0].effect.xp === 15, 'avg post lose branch');
+applyChoice(s, stage.id, 'pre', pre[1].choices[0]);
+ok(s.affinity.athena === 1 && s.storyChoices['main-ch3:pre'], 'choice recorded');
+const html = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf8');
+for (const marker of ['panel-rpg', RPG_KEY, 'omnicard.collection.v1', 'rpgOnSettle', 'avgOverlay', 'startDialogue', 'joystick', 'moveHermes', 'openPackUI', 'claimQuestUI', 'upgradeBuildingUI', 'claimProductionUI', 'setFactionUI', 'unlockedPackPools', 'startDispatchUI', 'claimOfflineUI', 'autoDispatch', 'gachaRates', 'exchangeUI', 'recycleUI', 'pity'])
+  ok(html.includes(marker), 'arena ' + marker);
+ok(html.includes("showPanel('panel-rpg',this)"), 'nav rpg');
+console.log(`test-rpg-arpg-avg: ${n} assertions passed`);
+// SLG
+import { ensureSlg, upgradeBuilding, unlockedPackPools, claimProduction, setFaction, gainReputation } from '../src/rpg/rpg.mjs';
+const slgState = newRpg(); ensureSlg(slgState);
+ok(unlockedPackPools(slgState).join() === 'codex53', 'slg initial pool');
+slgState.slg.resources = { postage: 999, material: 999, renown: 999 };
+ok(upgradeBuilding(slgState, 'postoffice').level === 2 && unlockedPackPools(slgState).includes('courier124'), 'building unlocks pool');
+upgradeBuilding(slgState, 'archive'); upgradeBuilding(slgState, 'archive');
+ok(unlockedPackPools(slgState).includes('all192'), 'archive3 all pool');
+slgState.slg.lastClaimAt = new Date(Date.now() - 2 * 3600000).toISOString();
+ok(claimProduction(slgState).postage > 0, 'production claim');
+ok(setFaction(slgState, '奧林匹斯') && gainReputation(slgState, 3) === 3, 'faction reputation');
+console.log('test-slg: assertions passed');
+// 放置
+import { startDispatch, dispatchReady, claimDispatch, offlineSummary, claimOffline, ensureIdle } from '../src/rpg/rpg.mjs';
+const idleState = newRpg(); ensureIdle(idleState); idleState.idle.autoDispatch = true;
+const t0 = new Date('2026-12-15T00:00:00+08:00');
+ok(startDispatch(idleState, 'short', t0) && !dispatchReady(idleState, t0), 'dispatch start');
+ok(startDispatch(idleState, 'short', t0) === null, 'one dispatch at a time');
+const t1 = new Date(t0.getTime() + 31 * 60000);
+ok(dispatchReady(idleState, t1) && claimDispatch(idleState, t1).shards === 10, 'timed claim');
+ok(idleState.idle.dispatch?.id === 'short', 'auto dispatch restarts');
+idleState.slg.lastClaimAt = new Date(t1.getTime() - 48 * 3600000).toISOString();
+ok(offlineSummary(idleState, t1).hours === 24, 'offline cap 24h');
+ok(claimOffline(idleState, t1).claimed.postage > 0, 'offline claim');
+console.log('test-idle: assertions passed');
+// 抽卡保底/集換
+import { openPackPity, exchange, recycleDuplicate, GACHA_RATES, PITY_PACKS } from '../src/rpg/rpg.mjs';
+ok(Object.values(GACHA_RATES).reduce((a, b) => a + b, 0) === 100, 'rates sum 100');
+const gState = newRpg(); gState.packs = 1; gState.gacha = { packsOpened: 9, sinceEpic: PITY_PACKS - 1 };
+const pityOut = openPackPity(gState, pool, {}, () => 0.99);
+ok(pityOut[0].pity && pityOut[0].card.rarity === 'legendary' && gState.gacha.sinceEpic === 0, 'pity epic+');
+const owned2 = { A: { copies: 4 } };
+const exPool = [{ id: 'A', rarity: 'common' }, { id: 'B', rarity: 'common' }];
+ok(exchange(newRpg(), owned2, exPool, 'common', () => 0).card.id === 'B' && owned2.A.copies === 1, 'exchange 3 dupes');
+owned2.A.copies = 2;
+ok(recycleDuplicate(gState, { id: 'A', rarity: 'common' }, owned2).shards === 8, 'recycle duplicate');
+console.log('test-gacha: assertions passed');
