@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1050" width="750" height="1050" preserveAspectRatio="xMidYMid meet" role="img" aria-label="主牌庫卡背・信使紋">
+  <title>主牌庫卡背・信使紋</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/>
+    </radialGradient>
+    <clipPath id="trim"><rect x="36" y="36" width="678" height="978" rx="42"/></clipPath>
+  </defs>
+  <rect width="750" height="1050" fill="url(#bg)"/>
+  <g clip-path="url(#trim)">
+    <circle cx="375" cy="470" r="210" fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.35" stroke-dasharray="4 10"/>
+<circle cx="375" cy="470" r="168" fill="none" stroke="#D4AF37" stroke-width="3" opacity="0.55" stroke-dasharray=""/>
+<circle cx="375" cy="470" r="128" fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.4" stroke-dasharray="14 8"/>
+    
+    <ellipse cx="201.2" cy="406.7" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(290.0 201.2 406.7)"/>
+<ellipse cx="237.5" cy="346.2" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(312.0 237.5 346.2)"/>
+<ellipse cx="293.9" cy="303.7" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(334.0 293.9 303.7)"/>
+<ellipse cx="362.1" cy="285.5" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(356.0 362.1 285.5)"/>
+<ellipse cx="432.2" cy="294.1" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(378.0 432.2 294.1)"/>
+<ellipse cx="493.9" cy="328.3" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(400.0 493.9 328.3)"/>
+<ellipse cx="538.3" cy="383.1" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(422.0 538.3 383.1)"/>
+<ellipse cx="548.8" cy="406.7" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(70.0 548.8 406.7)"/>
+<ellipse cx="512.5" cy="346.2" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(48.0 512.5 346.2)"/>
+<ellipse cx="456.1" cy="303.7" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(26.0 456.1 303.7)"/>
+<ellipse cx="387.9" cy="285.5" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(4.0 387.9 285.5)"/>
+<ellipse cx="317.8" cy="294.1" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(-18.0 317.8 294.1)"/>
+<ellipse cx="256.1" cy="328.3" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(-40.0 256.1 328.3)"/>
+<ellipse cx="211.7" cy="383.1" rx="10" ry="26" fill="#D4AF37" opacity="0.75" transform="rotate(-62.0 211.7 383.1)"/>
+    <path d="M345.0 398.0 Q225.0 360.0 170.0 412.0" fill="none" stroke="#D4AF37" stroke-width="7" stroke-linecap="round" opacity="1.00"/>
+<path d="M345.0 414.0 Q239.0 394.0 190.0 442.0" fill="none" stroke="#D4AF37" stroke-width="6" stroke-linecap="round" opacity="0.88"/>
+<path d="M345.0 430.0 Q253.0 428.0 210.0 472.0" fill="none" stroke="#D4AF37" stroke-width="5" stroke-linecap="round" opacity="0.76"/>
+<path d="M345.0 446.0 Q267.0 462.0 230.0 502.0" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linecap="round" opacity="0.64"/>
+<path d="M345.0 462.0 Q281.0 496.0 250.0 532.0" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" opacity="0.52"/>
+<path d="M405.0 398.0 Q525.0 360.0 580.0 412.0" fill="none" stroke="#D4AF37" stroke-width="7" stroke-linecap="round" opacity="1.00"/>
+<path d="M405.0 414.0 Q511.0 394.0 560.0 442.0" fill="none" stroke="#D4AF37" stroke-width="6" stroke-linecap="round" opacity="0.88"/>
+<path d="M405.0 430.0 Q497.0 428.0 540.0 472.0" fill="none" stroke="#D4AF37" stroke-width="5" stroke-linecap="round" opacity="0.76"/>
+<path d="M405.0 446.0 Q483.0 462.0 520.0 502.0" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linecap="round" opacity="0.64"/>
+<path d="M405.0 462.0 Q469.0 496.0 500.0 532.0" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" opacity="0.52"/>
+    
+  <circle cx="375" cy="412" r="52" fill="none" stroke="#D4AF37" stroke-width="14"/>
+  <circle cx="375" cy="412" r="30" fill="none" stroke="#0ABAB5" stroke-width="5"/>
+  <path d="M375 464 V598" stroke="#D4AF37" stroke-width="16" stroke-linecap="round"/>
+  <path d="M375 542 H427 M375 582 H415" stroke="#D4AF37" stroke-width="14" stroke-linecap="round"/>
+  <path d="M375 412 l14 20 l-14 20 l-14 -20 Z" fill="#0ABAB5"/>
+  </g>
+  <rect x="36" y="36" width="678" height="978" rx="42" fill="none" stroke="#D4AF37" stroke-width="5"/>
+  <rect x="56" y="56" width="638" height="938" rx="34" fill="none" stroke="#0ABAB5" stroke-width="2" opacity="0.65"/>
+  <text x="375" y="852" text-anchor="middle" font-family="'Noto Serif TC',serif" font-size="54" letter-spacing="14" fill="#F8FAFC">萬能卡牌</text>
+  <text x="375" y="902" text-anchor="middle" font-family="'Noto Serif TC',serif" font-size="30" letter-spacing="10" fill="#D4AF37">維 度 信 使</text>
+  <text x="375" y="952" text-anchor="middle" font-family="sans-serif" font-size="19" letter-spacing="6" fill="#F8FAFC" opacity="0.75">OMNICARD · DIMENSION COURIER</text>
+</svg>
