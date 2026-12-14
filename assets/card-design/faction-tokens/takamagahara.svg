@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 高天原幕府">
+  <title>陣營信物・高天原幕府</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E241C"/><stop offset="1" stop-color="#421410"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15 L36 15 M15 21 L33 21 M17 15 L17 36 M31 15 L31 36 M24 15 L24 21"/></g>
+</svg>

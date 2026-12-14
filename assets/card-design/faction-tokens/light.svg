@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 光輝">
+  <title>陣營信物・光輝</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A3C40"/><stop offset="1" stop-color="#062028"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="17" width="22" height="15"/><path d="M13 17 L24 26 L35 17 M15 15 L10 10 M33 15 L38 10"/><circle cx="24" cy="27" r="3" fill="#C43031" stroke="none"/></g>
+</svg>

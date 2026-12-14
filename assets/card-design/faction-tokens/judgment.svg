@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet" role="img" aria-label="陣營信物 冥界審判">
+  <title>陣營信物・冥界審判</title>
+  <defs><linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A245C"/><stop offset="1" stop-color="#22143A"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="22" fill="url(#enamel)" stroke="#D4AF37" stroke-width="2"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#F0D68C" stroke-width="0.7"/>
+  <g fill="none" stroke="#F0D68C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12 L24 34 M14 16 L34 16 M17 36 L31 36 M14 16 L9 26 M14 16 L19 26 M8 26 A6 5 0 0 0 20 26 M34 16 L29 26 M34 16 L39 26 M28 26 A6 5 0 0 0 40 26"/></g>
+</svg>
