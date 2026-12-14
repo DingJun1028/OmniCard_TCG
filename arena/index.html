@@ -126,7 +126,12 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 <div id="avgPortrait"></div><div id="avgText"><b id="avgSpeaker"></b><p id="avgLine"></p>
 <div id="avgChoices"></div><button id="avgNext" onclick="avgAdvance()">繼續 ▶</button>
 <button onclick="avgSkip()">跳過劇情</button></div></div></div>
-<section class="panel" id="panel-log"><div class="log" id="log"></div></section>
+<section class="panel" id="panel-log"><div class="zone"><h2>對戰回放</h2>
+<div id="replayinfo">尚無回放（對局中自動記錄每步）</div><div id="replayview" style="white-space:pre-wrap;font-size:13px"></div>
+<button onclick="replayPlay()">▶ 播放</button> <button onclick="replayPause()">⏸ 暫停</button>
+<button onclick="replayFast()">⏩ 快轉</button> <button onclick="shareReplay()">分享回放</button>
+<input type="range" id="replayslider" min="0" max="0" value="0" oninput="replaySeek(this.value)" style="width:100%"></div>
+<div class="log" id="log"></div></section>
 <section class="panel" id="panel-settings"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
 <label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池（sets/omnicard-68）</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池（sets/dimension-courier-124）</option></select></label>
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
@@ -755,6 +760,41 @@ function avgFinish(){$('avgOverlay').classList.remove('open');const cb=AVG&&AVG.
   const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
   if(m){e.preventDefault();moveHermes(m[0],m[1])}})})();
 renderRpg();
+
+/* 對戰回放（記錄每步/播放/暫停/快轉/分享；存 omnicard.replay.v1） */
+let REPLAY=[],replayIdx=0,replayTimer=null,replaySpeed=900;
+try{const d=JSON.parse(localStorage.getItem('omnicard.replay.v1'));if(Array.isArray(d))REPLAY=d}catch(e){}
+if(location.hash.startsWith('#replay=')){try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/')))));if(Array.isArray(d))REPLAY=d}catch(e){}}
+function recordStep(){if(!G)return;
+ const units=u=>u.map(c=>({name:c.name,atk:c.atk,hp:c.curHp??c.hp}));
+ const step={turn:G.turn,php:G.p.hp,ehp:G.e.hp,cpu:G.p.cpu+'/'+G.p.cpuMax,pUnits:units(G.p.units),eUnits:units(G.e.units),hand:G.p.hand.length,log:G.log.length?(LANG==='en'?G.log[G.log.length-1].en:G.log[G.log.length-1].zh):''};
+ if(REPLAY.length&&JSON.stringify(REPLAY[REPLAY.length-1])===JSON.stringify(step))return;
+ REPLAY.push(step);if(REPLAY.length>500)REPLAY.splice(0,REPLAY.length-500);
+ try{localStorage.setItem('omnicard.replay.v1',JSON.stringify(REPLAY))}catch(e){}
+ renderReplay()}
+function renderReplay(){if(!$('replayinfo'))return;
+ $('replayinfo').textContent=REPLAY.length?('共 '+REPLAY.length+' 步・第 '+(replayIdx+1)+' 步'):'尚無回放（對局中自動記錄每步）';
+ const sl=$('replayslider');sl.max=Math.max(0,REPLAY.length-1);sl.value=replayIdx;
+ const st=REPLAY[replayIdx];
+ $('replayview').textContent=st?('第 '+st.turn+' 回合・主堡 我方 '+st.php+' / 對手 '+st.ehp+'・CPU '+st.cpu+'・手牌 '+st.hand+
+  '\n敵單位：'+(st.eUnits.map(u=>u.name+' '+u.atk+'/'+u.hp).join('、')||'無')+
+  '\n我單位：'+(st.pUnits.map(u=>u.name+' '+u.atk+'/'+u.hp).join('、')||'無')+'\n'+st.log):''}
+function replaySeek(v){replayIdx=+v;renderReplay()}
+function replayPlay(){replayPause();if(replayIdx>=REPLAY.length-1)replayIdx=0;
+ replayTimer=setInterval(()=>{if(replayIdx>=REPLAY.length-1)return replayPause();replayIdx++;renderReplay()},replaySpeed)}
+function replayPause(){clearInterval(replayTimer);replayTimer=null}
+function replayFast(){replaySpeed=replaySpeed>250?250:900;if(replayTimer)replayPlay();
+ $('replayinfo').textContent+='（速度 '+(replaySpeed===250?'快轉':'正常')+'）'}
+function shareReplay(){if(!REPLAY.length)return;
+ const enc=btoa(unescape(encodeURIComponent(JSON.stringify(REPLAY)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const url=location.origin+location.pathname+'#replay='+enc;
+ const text='萬能卡牌 TCG 對戰回放（'+REPLAY.length+' 步）：'+url;
+ if(navigator.share)navigator.share({title:'萬能卡牌 TCG 回放',text,url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('replayinfo').textContent='回放連結已複製（'+REPLAY.length+' 步）'});
+ else prompt('複製回放連結',url)}
+const _renderOrig=render;render=function(){_renderOrig();recordStep()};
+const _newGameOrig=newGame;newGame=function(){REPLAY=[];replayIdx=0;_newGameOrig();recordStep()};
+renderReplay();
 
 applyLang();
 newGame();

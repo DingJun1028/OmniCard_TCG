@@ -23,7 +23,7 @@ ok(post.length === 4 && post[1].choices[0].effect.xp === 15, 'avg post lose bran
 applyChoice(s, stage.id, 'pre', pre[1].choices[0]);
 ok(s.affinity.athena === 1 && s.storyChoices['main-ch3:pre'], 'choice recorded');
 const html = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf8');
-for (const marker of ['panel-rpg', RPG_KEY, 'omnicard.collection.v1', 'rpgOnSettle', 'avgOverlay', 'startDialogue', 'joystick', 'moveHermes', 'openPackUI', 'claimQuestUI', 'upgradeBuildingUI', 'claimProductionUI', 'setFactionUI', 'unlockedPackPools', 'startDispatchUI', 'claimOfflineUI', 'autoDispatch', 'gachaRates', 'exchangeUI', 'recycleUI', 'pity'])
+for (const marker of ['panel-rpg', RPG_KEY, 'omnicard.collection.v1', 'rpgOnSettle', 'avgOverlay', 'startDialogue', 'joystick', 'moveHermes', 'openPackUI', 'claimQuestUI', 'upgradeBuildingUI', 'claimProductionUI', 'setFactionUI', 'unlockedPackPools', 'startDispatchUI', 'claimOfflineUI', 'autoDispatch', 'gachaRates', 'exchangeUI', 'recycleUI', 'pity', 'replayPlay', 'replayPause', 'replayFast', 'shareReplay', 'omnicard.replay.v1'])
   ok(html.includes(marker), 'arena ' + marker);
 ok(html.includes("showPanel('panel-rpg',this)"), 'nav rpg');
 console.log(`test-rpg-arpg-avg: ${n} assertions passed`);
@@ -64,3 +64,11 @@ ok(exchange(newRpg(), owned2, exPool, 'common', () => 0).card.id === 'B' && owne
 owned2.A.copies = 2;
 ok(recycleDuplicate(gState, { id: 'A', rarity: 'common' }, owned2).shards === 8, 'recycle duplicate');
 console.log('test-gacha: assertions passed');
+// 回放
+import { makeStep, pushStep, encodeReplay, decodeReplay, replaySummary } from '../src/rpg/rpg.mjs';
+const steps = [];
+const st = { turn: 1, p: { hp: 30, cpu: 1, cpuMax: 1, units: [], hand: [1, 2] }, e: { hp: 30, units: [] } };
+ok(pushStep(steps, makeStep(st, '開局')) && !pushStep(steps, makeStep(st, '開局')), 'replay dedupe');
+st.turn = 2; pushStep(steps, makeStep(st, '第二回合'));
+ok(decodeReplay(encodeReplay(steps)).length === 2 && replaySummary(steps).includes('2 步'), 'replay share codec');
+console.log('test-replay: assertions passed');

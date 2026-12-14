@@ -319,3 +319,30 @@ export function recycleDuplicate(state, card, owned) {
   state.shards += shards;
   return { shards };
 }
+
+// 對戰回放：記錄每步、播放/暫停/快轉/分享
+export const REPLAY_KEY = 'omnicard.replay.v1';
+export function makeStep(state, logTail = '') {
+  const units = u => u.map(c => ({ name: c.name, atk: c.atk, hp: c.curHp ?? c.hp }));
+  return { turn: state.turn, php: state.p.hp, ehp: state.e.hp, cpu: state.p.cpu + '/' + state.p.cpuMax,
+    pUnits: units(state.p.units), eUnits: units(state.e.units), hand: state.p.hand.length, log: logTail };
+}
+export function pushStep(steps, step, cap = 500) {
+  const sig = JSON.stringify(step);
+  if (steps.length && JSON.stringify(steps[steps.length - 1]) === sig) return false;
+  steps.push(step);
+  if (steps.length > cap) steps.splice(0, steps.length - cap);
+  return true;
+}
+export function encodeReplay(steps) {
+  return Buffer.from(JSON.stringify(steps), 'utf8').toString('base64url');
+}
+export function decodeReplay(text) {
+  try { const d = JSON.parse(Buffer.from(text, 'base64url').toString('utf8')); return Array.isArray(d) ? d : null; }
+  catch { return null; }
+}
+export function replaySummary(steps) {
+  if (!steps?.length) return '尚無回放';
+  const last = steps[steps.length - 1];
+  return `共 ${steps.length} 步・${last.turn} 回合・主堡 我方 ${last.php} / 對手 ${last.ehp}`;
+}
