@@ -22,6 +22,8 @@
 - `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
 - `src/pools/` 維度信使 124 全池競技場資料（`courier124`，英文來源池對照）
 - `src/campaign/` 正傳小說遊戲關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖；DC02–DC05／NS01／EG01／TK01 關卡專屬卡池 76 張逐關換池，見 `docs/CAMPAIGN.md`、`sets/stage-pools/`）
+- `assets/card-design/` 卡面範本＋雙卡背（信使紋主牌庫／覺醒月白）SVG 設計稿，見 `docs/CARD-FACE-BACK-DESIGN.md`
+
 - `src/collection/` 收藏冊核心邏輯（分母 53、門檻 10/25/40/53、加權滿分 261，見 `docs/COLLECTION.md`）
 - `docs/` 規則、遷移計畫、卡池、正傳與小說全集（`MAIN-STORY.md`、`MAIN-STORY-CHAPTERS.md`、`NOVEL-COMPLETE-COLLECTION.md`）
 - `tests/` 斷言測試
