@@ -14,7 +14,7 @@
     "cardType": "JunAiKey",
     "bastion": "主堡 Core Bastion",
     "devotion": "奉獻 Devotion",
-    "masterCard": "萬用元鑰核心 OMNI-CORE-01"
+    "masterCard": "萬能元鑰核心 OMNI-CORE-01"
   },
   "rules": {
     "version": "2.2.0",
@@ -37,7 +37,7 @@
   "cards": [
     {
       "cardId": "OMNI-CORE-01",
-      "name": "萬用元鑰核心",
+      "name": "萬能元鑰核心",
       "subtitle": "母牌・第一建築師之鑰",
       "type": "JunAiKey",
       "rarity": "legendary",

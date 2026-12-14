@@ -38,7 +38,7 @@
 - 「小說」「荷米斯」「融合貫通」：Drive 檔名 0 命中（本機融合版為彙整產物，Drive 無同名原件）。
 
 ## 正典用字
-JunAiKey、主堡 Core Bastion、奉獻 Devotion；萬用元鑰核心 OMNI-CORE-01（loyalty 3、費用 4）為母牌。
+JunAiKey、主堡 Core Bastion、奉獻 Devotion；萬能元鑰核心 OMNI-CORE-01（loyalty 3、費用 4）為母牌。
 
 ## 待補／待裁決
 - 聖典後續發展（12/13–14）尚未入典；Drive 重複聖典（v8.0/v4.9 各 2）去重需逐組核准。
