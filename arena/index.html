@@ -21,22 +21,59 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 #carddetail{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 #carddetail .box{background:#16204a;border:1px solid #d4af37;border-radius:12px;max-width:420px;width:100%;max-height:92vh;overflow:auto;padding:14px;box-sizing:border-box}
 #carddetail img{width:100%;height:auto;aspect-ratio:5/7;object-fit:contain;border-radius:8px;display:block}
+
+/* === 直立版競技場 Vertical Arena (LoR/Hearthstone portrait, presentation layer only) === */
+html,body{height:100%}
+body{max-width:480px;margin:0 auto;padding:0 8px 64px;box-sizing:border-box;background:radial-gradient(120% 70% at 50% 0%,#1b2450 0%,#0a0d1f 55%,#05070f 100%);min-height:100dvh}
+h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
+#topbar{display:flex;align-items:center;gap:8px;padding:6px 2px}
+#topbar h1{flex:1}
+#status{font-size:13px;color:#ffd76a;font-weight:700}
+#endturn{background:linear-gradient(180deg,#d4af37,#a9821f);color:#1a1405;font-weight:800;border-radius:999px;padding:10px 18px;box-shadow:0 0 14px rgba(212,175,55,.45)}
+.zone{border:0;background:transparent;margin:2px 0;padding:4px 2px;min-height:0}
+.zone h2{font-size:13px;color:#9fb4ff;text-align:center;margin:2px 0}
+.hp{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b82f6,#1e3a8a);border:2px solid #d4af37;color:#fff;font-size:17px;vertical-align:middle;box-shadow:0 0 12px rgba(1,238,253,.35)}
+#envzone{text-align:center;border-top:1px solid rgba(212,175,55,.5);border-bottom:1px solid rgba(212,175,55,.5);padding:3px 0;font-size:12px;color:#ffd76a}
+#envzone h2{display:inline;font-size:12px;margin-right:8px}
+#eunits,#punits{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:96px;align-content:center}
+#eunits .card,#punits .card{width:74px;flex:0 0 74px;border-radius:12px;padding:4px;font-size:11px;text-align:center;background:linear-gradient(180deg,#1c2a5e,#101736)}
+#eunits .card img.cimg,#punits .card img.cimg{height:58px;object-fit:cover;object-position:top;border-radius:9px}
+#etraps,#ptraps{text-align:center;font-size:11px;color:#b7a6e8}
+#hand{display:flex;justify-content:center;align-items:flex-end;padding:14px 4px 2px;min-height:150px}
+#hand .card{width:92px;flex:0 0 92px;margin-left:-26px;border-radius:10px;transition:transform .15s;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+#hand .card:first-child{margin-left:0}
+#hand .card:hover,#hand .card.sel{transform:translateY(-18px) scale(1.12);z-index:3;position:relative}
+#hand .card img.cimg{object-fit:contain}
+#attackrow{text-align:center;padding:4px}
+#attackrow button{background:linear-gradient(180deg,#b91c1c,#7f1d1d);border-radius:999px;font-weight:800;padding:10px 22px}
+.panel{display:none;position:fixed;inset:0 0 56px 0;max-width:480px;margin:0 auto;background:rgba(5,7,15,.97);z-index:8;overflow:auto;padding:14px 12px 24px;box-sizing:border-box}
+.panel.open{display:block}
+.panel .zone{border:1px solid #334;border-radius:10px;padding:10px;margin:8px 0}
+.panel label{display:block;margin:10px 0}
+.panel select{max-width:100%}
+#bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:rgba(8,10,26,.96);border-top:1px solid #334}
+#bottomnav .inner{display:flex;width:100%;max-width:480px}
+#bottomnav button{flex:1;background:transparent;color:#9fb4ff;border-radius:0;padding:12px 2px;font-size:13px;font-weight:700}
+#bottomnav button.on{color:#ffd76a;box-shadow:inset 0 2px 0 #d4af37}
+#log{height:auto;min-height:60vh}
+@media (min-width:700px){body{border-left:1px solid #223;border-right:1px solid #223}}
 </style></head><body>
-<h1>萬能卡牌 TCG 競技場</h1>
-<label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
-<label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池（sets/omnicard-68）</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池（sets/dimension-courier-124）</option></select></label>
-<label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
-<label>預組 <select id="deck"><option value="">隨機組牌</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option></select></label>
-<button onclick="CAMP_STAGE=null;newGame()">新對局</button> <button onclick="endTurn()">結束回合</button> <span id="status"></span>
-<div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
+<div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
+<main id="battlefield">
 <div class="zone"><h2>對手 主堡 <span class="hp" id="ehp"></span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
-<div class="zone"><h2>環境</h2><div id="env">無</div></div>
+<div class="zone" id="envzone"><h2>環境</h2><div id="env">無</div></div>
 <div class="zone"><h2>我方 主堡 <span class="hp" id="php"></span> CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
 <div class="zone"><h2>手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
-<button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
-<div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
+
+<div id="attackrow"><button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
+</div>
+</main>
+<section class="panel" id="panel-campaign"><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
+</section>
+<section class="panel" id="panel-arts"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
-<div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div>
+</section>
+<section class="panel" id="panel-collection"><div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div>
 <div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
 <div id="dropbox"></div><div id="rewards"></div>
 <label><span id="secretselectlabel">奧義自選</span> <select id="secretselect" disabled><option value="" id="secretselectrandom">隨機（未自選）</option><option value="ART-1">一式・真見（5 費）</option><option value="ART-2">二式・善緣（6 費）</option><option value="ART-3">三式・美詠（6 費）</option><option value="ART-4">四式・信約（7 費）</option><option value="ART-5">五式・通達（7 費）</option><option value="ART-6">六式・終始歸一（8 費）</option></select></label> <span id="secrethint" style="font-size:12px"></span>
@@ -46,8 +83,27 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 <button onclick="collReset()">重置收藏</button>
 <p id="collnote" style="font-size:12px">收藏存於本機瀏覽器（omnicard.collection.v1），清除瀏覽資料會遺失；進度不作為排名／比賽資格依據。分母卡冊 53 張，試玩限定 15 張只記見過。勝利 3 選 1 掉落、敗北保底 1 張；獎勵僅外觀／稱號／便利。</p>
 <div id="album"></div></div>
+</section>
+<section class="panel" id="panel-log"><div class="log" id="log"></div></section>
+<section class="panel" id="panel-settings"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
+<label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池（sets/omnicard-68）</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池（sets/dimension-courier-124）</option></select></label>
+<label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
+<label>預組 <select id="deck"><option value="">隨機組牌</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option></select></label>
+<button onclick="CAMP_STAGE=null;newGame()">新對局</button></div></section>
 <div id="carddetail" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
-<div class="log" id="log"></div>
+
+<nav id="bottomnav"><div class="inner">
+<button class="on" onclick="showPanel(null,this)">戰場</button>
+<button onclick="showPanel('panel-campaign',this)">關卡</button>
+<button onclick="showPanel('panel-arts',this)">奧義・覺醒</button>
+<button onclick="showPanel('panel-collection',this)">收藏</button>
+<button onclick="showPanel('panel-log',this)">紀錄</button>
+<button onclick="showPanel('panel-settings',this)">設定</button>
+</div></nav>
+<script>
+function showPanel(id,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('open',p.id===id));document.querySelectorAll('#bottomnav button').forEach(b=>b.classList.toggle('on',b===btn))}
+</script>
+
 <script src="card-thumbs.js"></script>
 <script>
 const COURIER_POOL=[{"id": "DC01-001", "name": "標準特派·荷米斯", "type": "隨從", "cost": 3, "atk": 3, "hp": 3, "rarity": "SSR", "kw": "【速攻】、【先攻】", "text": "進場時，使對手手牌中費用最高的 1 張牌獲得【封緘 1】（下回合費用 +2）。"}, {"id": "DC01-002", "name": "零度潛行·白銀荷米斯", "type": "隨從", "cost": 5, "atk": 5, "hp": 3, "rarity": "SEC", "kw": "【隱匿】、【繞牆】", "text": "攻擊時無視護甲與反擊。此卡在場時，敵方無法觸發【陷阱卡】。"}, {"id": "DC01-003", "name": "耀金神官·使徒荷米斯", "type": "隨從", "cost": 6, "atk": 3, "hp": 7, "rarity": "UR", "kw": "—", "text": "進場：將敵方所有費用 ≤ 2 的隨從洗回牌庫，我方手牌法術費用 -1。回合結束：抽 2 張牌。"}, {"id": "DC01-004", "name": "便服巡行·調查員荷米斯", "type": "隨從", "cost": 4, "atk": 4, "hp": 4, "rarity": "SR", "kw": "—", "text": "進場：檢視對手手牌，複製其中 1 張法術加入手牌。每回合首次受到非致命傷時免疫並橫移 1 格。"}, {"id": "DC01-011", "name": "智略神盾·雅典娜", "type": "隨從", "cost": 5, "atk": 2, "hp": 8, "rarity": "SSR", "kw": "【嘲諷】、【光學偏折】", "text": "友方同排隨從受到的所有傷害 -2。每當敵方攻擊此卡後，對攻擊者造成等同於此卡當前護甲值的反傷。"}, {"id": "DC01-017", "name": "輝耀狙擊·阿波羅", "type": "隨從", "cost": 4, "atk": 6, "hp": 2, "rarity": "SSR", "kw": "【遠程】、【無傷反擊】", "text": "攻擊時不受反擊傷害，並對目標相鄰格位造成 2 點灼燒傷害。"}, {"id": "DC01-026", "name": "死神執行官·塔納托斯", "type": "隨從", "cost": 5, "atk": 5, "hp": 4, "rarity": "SSR", "kw": "【先攻】、【死線處決】", "text": "攻擊生命值 ≤ 3 的隨從時，無視護甲與減傷直接將其消滅。擊殺單位後，自身恢復 2 點生命值。"}, {"id": "DC02-001", "name": "湮滅武裝·阿瑞斯", "type": "隨從", "cost": 5, "atk": 5, "hp": 4, "rarity": "SSR", "kw": "【貫穿】、【破盾專精】", "text": "進場：摧毀敵方前排目標的所有護甲值，並對其造成 2 點傷害。狂戰：每當此卡受到傷害且存活時，永久獲得 +2 攻擊力。"}, {"id": "DC03-001", "name": "深海霸主·波塞頓", "type": "隨從", "cost": 6, "atk": 4, "hp": 7, "rarity": "SSR", "kw": "【潮汐領域】、【威壓】", "text": "進場：使敵方前排最多 2 個格位陷入【淹沒 1】（該格位隨從下回合無法移動且攻擊力 -2）。潮湧：每當我方打出海域法術時，獲得 1 點臨時能量。"}, {"id": "DC03-004", "name": "特里同·潮汐先鋒", "type": "隨從", "cost": 2, "atk": 2, "hp": 3, "rarity": "R", "kw": "【速攻】", "text": "進場：若目標格位處於【淹沒】狀態，獲得 +2/+1 並抽 1 張牌。"}, {"id": "DC04-001", "name": "星穹裁決·宙斯", "type": "隨從", "cost": 7, "atk": 5, "hp": 7, "rarity": "SSR", "kw": "【雷霆連鎖】、【威壓】", "text": "進場：對敵方前排 1 個目標造成 4 點雷電傷害；若擊殺目標，剩餘傷害彈射至相鄰敵方單位。天穹共鳴：我方每回合首次觸發【雙神連攜】時，額外恢復 2 點能量水晶。"}, {"id": "DC04-004", "name": "天穹律法執行官", "type": "隨從", "cost": 3, "atk": 3, "hp": 3, "rarity": "R", "kw": "【速攻】", "text": "進場：若我方場上有其他主神在場，抽 1 張牌並獲得 1 點護甲。"}, {"id": "DC05-001", "name": "聖域守護者·赫斯提亞", "type": "隨從", "cost": 4, "atk": 2, "hp": 6, "rarity": "SSR", "kw": "【治癒光環】、【淨化】", "text": "進場：移除我方全場隨從與手牌的所有負面狀態（含【封緘】），並為我方主堡恢復 4 點生命值。回合結束：為我方受傷最重的隨從恢復 3 點生命值。"}, {"id": "NS01-001", "name": "獨眼智者·量子奧丁", "type": "隨從", "cost": 7, "atk": 5, "hp": 8, "rarity": "SSR", "kw": "【符文超載 2】、【全知視野】", "text": "進場：檢視對手手牌與牌庫頂 3 張牌，放逐其中 1 張卡牌；若我方有被鎖定的超載能量，抽 2 張牌。"}, {"id": "NS01-003", "name": "雷霆重錘·機甲索爾", "type": "隨從", "cost": 5, "atk": 6, "hp": 5, "rarity": "SSR", "kw": "【速攻】、【符文超載 1】", "text": "進場：對敵方前排全體隨從造成 2 點電弧傷害，並摧毀目標的【力場護盾】。"}, {"id": "NS01-004", "name": "女武神機甲·布倫希爾德", "type": "隨從", "cost": 4, "atk": 4, "hp": 3, "rarity": "SR", "kw": "【飛行】、【先攻】", "text": "每當我方隨從陣亡時，從墓地檢索 1 張費用 ≤ 3 的隨從加入手牌並使其費用 -1。"}, {"id": "NS01-005", "name": "詭計駭客·暗影洛基", "type": "隨從", "cost": 3, "atk": 3, "hp": 3, "rarity": "UR", "kw": "【隱匿】、【數據偽裝】", "text": "進場：變身為場上任意 1 個其他隨從的複製體（保留【隱匿】），並使敵方手牌隨機 1 張牌與我方手牌交換 1 回合。"}, {"id": "NS01-006", "name": "極地特派·防寒裝荷米斯", "type": "隨從", "cost": 4, "atk": 4, "hp": 3, "rarity": "UR", "kw": "【超速攻】、【抗寒護盾】", "text": "進場：解除我方所有被「符文超載」鎖定的能量水晶；若成功解除，立即抽 1 張牌並獲得【先攻】。"}, {"id": "DC01-010", "name": "水星全息殘影", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "R", "kw": "【陷阱】", "text": "敵方宣告攻擊我方後排或主堡時觸發：取消攻擊，召喚 0/2【嘲諷】誘餌承受傷害並擊退攻擊者 1 格。"}, {"id": "DC01-016", "name": "幾何彈道反制", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從發動攻擊或施放單體傷害法術時觸發：使該傷害減半，並將剩餘傷害全額反彈給攻擊者／敵方主堡。"}, {"id": "DC01-022", "name": "耀斑致盲陷阱", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從發動遠程攻擊或施放指向性法術時觸發：使該次攻擊落空，並使敵方全場隨從本回合攻擊力 -2。"}, {"id": "DC01-031", "name": "亡靈哀嚎陷阱", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從在單回合內發動第 2 次攻擊或使用回手效果時觸發：直接消滅該隨從，並召喚 1 個 3/3 冥河怨靈。"}, {"id": "DC01-035", "name": "羽翼氣流擾動", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "R", "kw": "【陷阱】", "text": "敵方打出具備【速攻】或【超速攻】的隨從時觸發：剝奪該隨從本回合攻擊權使其陷入休眠 1 回合，且攻擊力永久 -1。"}, {"id": "DC01-036", "name": "機密解密阻斷", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方施放費用 ≥ 4 的法術或指令卡時觸發：無效化該卡牌並將其洗回對手牌庫，對敵方主堡造成 3 點真實傷害。"}, {"id": "DC02-006", "name": "烈焰反衝地雷", "type": "符文陷阱", "cost": 1, "atk": 0, "hp": 0, "rarity": "R", "kw": "【陷阱】", "text": "敵方隨從在格位間發生移動或橫移時觸發：對其造成 3 點火焰傷害並使其本回合無法攻擊。"}, {"id": "DC03-007", "name": "深淵漩渦陷阱", "type": "符文陷阱", "cost": 2, "atk": 0, "hp": 0, "rarity": "SR", "kw": "【陷阱】", "text": "敵方隨從在【淹沒】格位發動攻擊或啟動技能時觸發：無效化該次行動，並將其拖入水底（暫時放逐 1 回合）。"}];
