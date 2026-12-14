@@ -58,3 +58,17 @@ assert.ok(STAGE_ARC_EN[st.arc] &&!CJK.test(STAGE_ARC_EN[st.arc]), st.arc);
 assert.match(STAGE_EN['main-prologue'].title, /First Letter Between Dimensions/);
 assert.match(STAGE_EN['continue-25'].title, /Genesis Bell Tolls/);
 console.log('test-i18n-en: campaign stage assertions passed (34 stages)');
+
+// collection reward wall + alerts bilingual (2026-12-14)
+import { TIER_EN, TITLE_EN, COLLECTION_UI_EN, ALERT_EN } from '../src/i18n/en.mjs';
+assert.equal(Object.keys(TIER_EN).length, 5);
+assert.equal(Object.keys(TITLE_EN).length, 4);
+assert.equal(TITLE_EN['第一建築師之友'], 'Friend of the First Architect');
+assert.equal(COLLECTION_UI_EN.heading, 'Collection Album');
+assert.match(COLLECTION_UI_EN.note, /53 cards/);
+assert.match(ALERT_EN.junaikeyNotTargetable, /Core Bastion|JunAiKey/);
+for (const v of [...Object.values(TIER_EN), ...Object.values(TITLE_EN), ...Object.values(COLLECTION_UI_EN), ...Object.values(ALERT_EN)]) {
+  assert.ok(!CJK.test(v), v);
+  assert.ok(!/Planeswalker|Sacrifice/i.test(v), v);
+}
+console.log('test-i18n-en: collection reward wall + alert assertions passed');

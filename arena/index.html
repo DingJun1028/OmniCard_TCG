@@ -28,15 +28,15 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 <button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
 <div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
-<div class="zone"><h2>收藏冊</h2><div id="collinfo"></div>
+<div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div>
 <div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
 <div id="dropbox"></div><div id="rewards"></div>
-<label>奧義自選 <select id="secretselect" disabled><option value="">隨機（未自選）</option><option value="ART-1">一式・真見（5 費）</option><option value="ART-2">二式・善緣（6 費）</option><option value="ART-3">三式・美詠（6 費）</option><option value="ART-4">四式・信約（7 費）</option><option value="ART-5">五式・通達（7 費）</option><option value="ART-6">六式・終始歸一（8 費）</option></select></label> <span id="secrethint" style="font-size:12px"></span>
-<label>稀有度篩選 <select id="collfilter" disabled><option value="">全部</option><option>common</option><option>uncommon</option><option>rare</option><option>epic</option><option>legendary</option><option>mythic</option><option>cosmic</option></select></label>
+<label><span id="secretselectlabel">奧義自選</span> <select id="secretselect" disabled><option value="" id="secretselectrandom">隨機（未自選）</option><option value="ART-1">一式・真見（5 費）</option><option value="ART-2">二式・善緣（6 費）</option><option value="ART-3">三式・美詠（6 費）</option><option value="ART-4">四式・信約（7 費）</option><option value="ART-5">五式・通達（7 費）</option><option value="ART-6">六式・終始歸一（8 費）</option></select></label> <span id="secrethint" style="font-size:12px"></span>
+<label><span id="collfilterlabel">稀有度篩選</span> <select id="collfilter" disabled><option value="" id="collfilterall">全部</option><option>common</option><option>uncommon</option><option>rare</option><option>epic</option><option>legendary</option><option>mythic</option><option>cosmic</option></select></label>
 <button onclick="collExport()">匯出收藏 JSON</button>
-<label>匯入 <input type="file" id="collimport" accept=".json,application/json"></label>
+<label><span id="collimportlabel">匯入</span> <input type="file" id="collimport" accept=".json,application/json"></label>
 <button onclick="collReset()">重置收藏</button>
-<p style="font-size:12px">收藏存於本機瀏覽器（omnicard.collection.v1），清除瀏覽資料會遺失；進度不作為排名／比賽資格依據。分母卡冊 53 張，試玩限定 15 張只記見過。勝利 3 選 1 掉落、敗北保底 1 張；獎勵僅外觀／稱號／便利。</p>
+<p id="collnote" style="font-size:12px">收藏存於本機瀏覽器（omnicard.collection.v1），清除瀏覽資料會遺失；進度不作為排名／比賽資格依據。分母卡冊 53 張，試玩限定 15 張只記見過。勝利 3 選 1 掉落、敗北保底 1 張；獎勵僅外觀／稱號／便利。</p>
 <div id="album"></div></div>
 <div class="log" id="log"></div>
 <script>
@@ -64,6 +64,19 @@ function enName(c){const e=CARD_EN[(c._pool||'')+':'+c.id];return e?e.name:c.nam
 function enText(c){const e=CARD_EN[(c._pool||'')+':'+c.id];return e?e.text:(c.text||'')}
 const SLOT_EN={weapon:'Weapon',relic:'Relic',treasure:'Treasure',armor:'Armor'};
 const REWARD_EN={'晨曦框':'Dawn Frame','稱號・維度信使・見習':'Title · Dimension Courier Apprentice','卡冊篩選／排序':'Codex Filter/Sort','稱號・維度信使':'Title · Dimension Courier','奧義自選':'Secret Art Selection','信使紋卡背':'Messenger Sigil Card Back','稜鏡框':'Prismatic Frame','稱號・萬能收藏家':'Title · Omni Collector','母牌異圖':'Master Card Alt Art','競技場背景「維度之間」':'Arena Background “Between Dimensions”','宇宙框':'Cosmic Frame','稱號・第一建築師之友':'Title · Friend of the First Architect','母牌異圖・終始版':'Master Card Alt Art · Unity Edition','六式奧義全異圖框':'All Six Secret Art Alt Frames','滿冊徽章＋日期戳':'Complete Codex Badge + Date Stamp','真見框':'True Sight Frame','信約框':'Covenant Frame','終始框':'Unity Frame'};
+const TIER_EN={'起步':'Getting Started','一階':'Tier I','二階':'Tier II','三階':'Tier III','滿冊':'Complete Codex'};
+const TITLE_EN={'維度信使・見習':'Dimension Courier Apprentice','維度信使':'Dimension Courier','萬能收藏家':'Omni Collector','第一建築師之友':'Friend of the First Architect'};
+const COLLECTION_UI_EN={heading:'Collection Album',progress:'Collection progress',secretArtSelection:'Secret Art Selection',randomUnselected:'Random (not selected)',rarityFilter:'Rarity Filter',all:'All',importLabel:'Import',note:'Collection is stored in this browser (omnicard.collection.v1); clearing browser data will erase it. Progress is not used for rankings or tournament eligibility. The codex denominator is 53 cards; 15 trial-limited cards are recorded as seen only. Victory drops: choose 1 of 3; defeat guarantees 1. Rewards are cosmetic, titles, or convenience only.',owned:'Owned',seen:'Seen',unseen:'Unseen',score:'Collection Score',nextTier:'to next tier',cards:'cards',wins:'Wins',losses:'Losses',complete:'Complete',corruptBackup:'Corrupt save backed up to',title:'Title',clickToEquip:'Click to equip',secretUnlocked:'Secret Art Selection unlocked; changes apply next game',secretLocked:'Own 25 cards to unlock Secret Art Selection (random for now)',dropHeading:'Match Drop',dropWin:'Victory: choose 1 of 3 to add to your collection:',dropLoss:'Defeat guarantee: 1 card, click to claim:'};
+const ALERT_EN={notUnlocked:'Not unlocked yet',notEnoughCpu:'Not enough CPU',equipFriendlyOnly:'Can only equip a friendly unit (JunAiKey cannot be equipped)',noEquipTarget:'No friendly unit to equip on the field; play a unit first',trapFull:'Trap zone is full (limit ',unitFull:'Unit zone is full (2×3)',selectAttacker:'Select a unit that can attack first',junaikeyNotTargetable:'JunAiKey cannot be targeted for attack (Rules v2.2.0)',awakeningCannotPlay:'Awakening cannot be played: ',secretCannotPlay:'Secret Art cannot be played: ',importDone:'Import complete (union merge)',importFailed:'Import failed: invalid collection JSON format',resetConfirm1:'Export a backup before resetting your collection. Reset anyway?',resetConfirm2:'Confirm again: collection progress will return to 0 cards and cannot be restored.'};
+function tr(zh,en){return LANG==='en'?en:zh}
+function alertB(zh,en){alert(tr(zh,en))}
+function reasonEn(r){return String(r||'').replace('場上沒有對應本體（','No matching base form on the field (').replace('CPU 不足（需 ','Not enough CPU (need ').replace('運算點不足（需 ','Not enough CPU (need ').replace('，目前 ',', have ').replace('）',')').replace('／',' / ')
+ .replace('非覺醒卡','Not an Awakening card').replace('不在覺醒區','Not in the Awakening zone').replace('姿態切換被封鎖','Stance shift is blocked').replace('場上沒有荷米斯形態','No Hermes form on the field')
+ .replace('本模式無奧義牌組','No Secret Art deck in this mode').replace('奧義已打出（移出對局）','Secret Art already played (removed from the game)').replace('場上沒有己方 JunAiKey 卡','No friendly JunAiKey card on the field')
+ .replace('須己方主堡生命 15 以下或對手主堡生命 10 以下','Requires your Core Bastion at 15 Health or less, or the enemy Core Bastion at 10 or less')
+ .replace('二式須場上至少 1 個單位','Art II requires at least 1 unit on the field').replace('三式須場上至少 2 個單位','Art III requires at least 2 units on the field')
+ .replace('四式須棄牌區至少有 2 張己方卡','Art IV requires at least 2 friendly cards in the discard pile').replace('五式須手牌至少 3 張','Art V requires at least 3 cards in hand')
+ .replace('六式須 JunAiKey 忠誠度 5 以上','Art VI requires JunAiKey loyalty 5 or more')}
 const DECK_EN={'奧林匹斯三神協同':'Olympus Triad Synergy','鐵壁特快':'Ironwall Express','日珥信標':'Prominence Beacon','冥河引渡':'Styx Ferry'};
 
 let POOL=OMNI68_POOL;
@@ -142,7 +155,7 @@ function applyAwakening(pl,foe,card){const chk=awakeningCond(pl,card);if(!chk.ok
  return{ok:true,unit}}
 function playAwakening(id,who='p'){if(!G||G.winner)return;const pl=G[who],foe=who==='p'?G.e:G.p;
  const card=(pl.awakening||[]).find(c=>c.id===id);if(!card)return;
- const chk=awakeningCond(pl,card);if(!chk.ok){if(who==='p')alert('覺醒不可打出：'+chk.reason);return}
+ const chk=awakeningCond(pl,card);if(!chk.ok){if(who==='p')alertB('覺醒不可打出：'+chk.reason,ALERT_EN.awakeningCannotPlay+reasonEn(chk.reason));return}
  if(who==='p')markSeen(id);
  fsm((who==='p'?'你':'對手')+'覺醒 '+card.name,(who==='p'?'You awaken ':'Opponent awakens ')+enName(card),()=>applyAwakening(pl,foe,card));render()}
 function protocolOverride(pl){const idx=pl.units.findIndex(u=>HERMES_FORMS.includes(u.id)&&!u.awakened);
@@ -182,22 +195,22 @@ function collectDead(pl){const dead=pl.units.filter(u=>u.curHp<=0);pl.units=pl.u
    log('機密公事包：抽 '+eq.deathDraw+' 張，主堡回復 '+eq.deathHeal+'（護盾簡化）','Classified Briefcase [Relic Handover]: draw '+eq.deathDraw+', Core Bastion restored '+eq.deathHeal+' (shield simplified)');
    for(let i=0;i<eq.deathDraw&&!G.winner;i++)draw(pl)}})}
 function equipTo(handIdx,unitIdx){const c=G.p.hand[handIdx],u=G.p.units[unitIdx];
- if(!c||!u||kind(c)!=='equipment')return;if(effCost(c)>G.p.cpu)return alert('CPU 不足');
- if(kind(u)!=='unit')return alert('只能裝備於友方單位（JunAiKey 不可裝備）');
+ if(!c||!u||kind(c)!=='equipment')return;if(effCost(c)>G.p.cpu)return alertB('CPU 不足',ALERT_EN.notEnoughCpu);
+ if(kind(u)!=='unit')return alertB('只能裝備於友方單位（JunAiKey 不可裝備）',ALERT_EN.equipFriendlyOnly);
  markSeen(c.id);fsm('裝備 '+c.name+' → '+u.name,'Equip '+enName(c)+' → '+enName(u),()=>{G.p.cpu-=effCost(c);G.p.hand.splice(handIdx,1);delete c.sealed;
   const r=applyEquipment(u,c);if(r.replaced){G.p.grave.push(r.replaced);log('同槽更換：'+r.replaced.name+' 進墓地','Same-slot replacement: '+enName(r.replaced)+' to graveyard')}
   log(u.name+' 裝上【'+SLOT_ZH[r.slot]+'】'+c.name+'（+'+r.mods.atk+'/+' +r.mods.hp+'，現 '+effAtk(u)+'/'+u.curHp+'）',enName(u)+' equipped ['+SLOT_EN[r.slot]+'] '+enName(c)+' (+'+r.mods.atk+'/+' +r.mods.hp+', now '+effAtk(u)+'/'+u.curHp+')')});
  pendingEquip=null;render()}
 function equipTarget(i){if(pendingEquip!=null)equipTo(pendingEquip,i);else{sel=i;render()}}
 function play(i){const c=G.p.hand[i];if(G.winner)return;
- if(effCost(c)>G.p.cpu)return alert('CPU 不足');
+ if(effCost(c)>G.p.cpu)return alertB('CPU 不足',ALERT_EN.notEnoughCpu);
  if(kind(c)==='equipment'){const targets=G.p.units.map((u,ui)=>ui).filter(ui=>kind(G.p.units[ui])==='unit');
-  if(!targets.length)return alert('場上沒有可裝備的友方單位，先打出單位');
+  if(!targets.length)return alertB('場上沒有可裝備的友方單位，先打出單位',ALERT_EN.noEquipTarget);
   if(pendingEquip===i){pendingEquip=null;render();return}
   if(targets.length===1)return equipTo(i,targets[0]);
   pendingEquip=i;log('選擇裝備目標：點選友方單位裝上 '+c.name+'（再點手牌取消）','Choose equipment target: click a friendly unit to equip '+enName(c)+' (click the hand card again to cancel)');render();return}
- if(kind(c)==='trap'&&G.p.traps.length>=G.r.trap)return alert('陷阱區上限 '+G.r.trap);
- if((kind(c)==='unit'||kind(c)==='junaikey')&&G.p.units.length>=6)return alert('單位區已滿 2×3');
+ if(kind(c)==='trap'&&G.p.traps.length>=G.r.trap)return alertB('陷阱區上限 '+G.r.trap,ALERT_EN.trapFull+G.r.trap+')');
+ if((kind(c)==='unit'||kind(c)==='junaikey')&&G.p.units.length>=6)return alertB('單位區已滿 2×3',ALERT_EN.unitFull);
  markSeen(c.id);fsm('打出 '+c.name,'Play '+enName(c),()=>{G.p.cpu-=effCost(c);G.p.hand.splice(i,1);delete c.sealed;
   if(kind(c)==='unit'||kind(c)==='junaikey')G.p.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});
   else if(kind(c)==='trap')G.p.traps.push(c);
@@ -205,7 +218,7 @@ function play(i){const c=G.p.hand[i];if(G.winner)return;
   else if(c.id==='DC01-008'){const r2=protocolOverride(G.p);if(!r2.ok)log('協議覆寫無效：'+r2.reason,'Protocol Override had no effect: no Hermes form in play');G.p.grave.push(c)}
    else if(c.id==='DC01-029'){G.e.postureLock=true;log('斯提克斯暗網封鎖：對手本回合無法姿態切換／覺醒','Styx Darknet Lockdown: opponent cannot stance-shift/awaken this turn');G.p.grave.push(c)}
    else{log('結算（簡化，效果文字）：'+c.text,'Resolved (simplified, card text): '+enText(c));G.p.grave.push(c)}});render()}
-function doAttack(ti){const u=G.p.units[sel];if(!u||u.sick||u.atkd||kind(u)==='junaikey')return alert('先選可攻擊單位');if(ti>=0&&kind(G.e.units[ti])==='junaikey')return alert('JunAiKey 不可被攻擊指定（規則 v2.2.0）');
+function doAttack(ti){const u=G.p.units[sel];if(!u||u.sick||u.atkd||kind(u)==='junaikey')return alertB('先選可攻擊單位',ALERT_EN.selectAttacker);if(ti>=0&&kind(G.e.units[ti])==='junaikey')return alertB('JunAiKey 不可被攻擊指定（規則 v2.2.0）',ALERT_EN.junaikeyNotTargetable);
  const prof=attackModifiers(u,ti>=0?G.e.units[ti]:null,G.e.units,ti,G.p.units.length===G.e.units.length);
  fsm(u.name+' 攻擊',enName(u)+' attacks',()=>{u.attacksLeft=(u.attacksLeft??1)-1;u.atkd=u.attacksLeft<=0;
   if(G.e.traps.length&&!prof.skipTrap){const t=G.e.traps.shift();markSeen(t.id);G.e.grave.push(t);damageUnit(u,2);log('陷阱觸發：'+t.name,'Trap triggered: '+enName(t))}
@@ -253,7 +266,7 @@ function secretCond(pl,foe){const a=pl.secret,jk=jkOf(pl);
  return{ok:true,reason:''}}
 function playSecretArt(who='p'){if(!G||G.winner)return;
  const pl=G[who],foe=who==='p'?G.e:G.p,a=pl.secret,chk=secretCond(pl,foe);
- if(!chk.ok){if(who==='p')alert('奧義不可打出：'+chk.reason);return}
+ if(!chk.ok){if(who==='p')alertB('奧義不可打出：'+chk.reason,ALERT_EN.secretCannotPlay+reasonEn(chk.reason));return}
  fsm((who==='p'?'你':'對手')+'打出奧義 '+a.name,(who==='p'?'You play Secret Art ':'Opponent plays Secret Art ')+SECRET_ART_EN[a.id].name,()=>{pl.cpu-=a.cost;pl.secretUsed=true;
   const jk=jkOf(pl);
   if(a.id==='ART-1'){const t=[...foe.hand].sort((x,y)=>effCost(y)-effCost(x))[0];
@@ -339,34 +352,34 @@ function settle(win){if(!G||G.settled)return;G.settled=true;campaignOnEnd(win);
  if(!unowned.length)cand=[...CODEX].sort((a,b)=>(RSCORE[b.rarity]||0)-(RSCORE[a.rarity]||0)).slice(0,win?3:1);
  else cand=[...sh2(unowned.filter(c=>COLL.seen[c.id])),...sh2(unowned.filter(c=>!COLL.seen[c.id]))].slice(0,win?3:1);
  collSave();
- $('dropbox').innerHTML='<b>對局結算掉落</b> — '+(win?'勝利 3 選 1，點一張加入收藏：':'敗北保底 1 張，點選領取：')+'<br>'+cand.map(c=>`<span class="card" onclick="claimDrop('${c.id}')"><b>${dispName(c)}</b><br>${c.id} ${c.rarity}</span>`).join('');
+ $('dropbox').innerHTML='<b>'+tr('對局結算掉落',COLLECTION_UI_EN.dropHeading)+'</b> — '+(win?tr('勝利 3 選 1，點一張加入收藏：',COLLECTION_UI_EN.dropWin):tr('敗北保底 1 張，點選領取：',COLLECTION_UI_EN.dropLoss))+'<br>'+cand.map(c=>`<span class="card" onclick="claimDrop('${c.id}')"><b>${dispName(c)}</b><br>${c.id} ${c.rarity}</span>`).join('');
  renderCollection()}
 function claimDrop(id){$('dropbox').innerHTML='';collGrant(id);log('收藏取得：'+id+'，擁有 '+collDerive().owned+' / '+CODEX.length,'Collection acquired: '+id+', owned '+collDerive().owned+' / '+CODEX.length)}
 function collEquip(slot,id){const r=REWARDS.find(x=>x[0]===id);
- if(!r||!COLL.unlockedRewards.includes(id))return alert('尚未解鎖');
+ if(!r||!COLL.unlockedRewards.includes(id))return alertB('尚未解鎖',ALERT_EN.notUnlocked);
  COLL.equipped[slot]=id;collSave();renderCollection()}
 function renderCollection(){if(!$('collinfo'))return;const d=collDerive();
- $('collinfo').textContent='擁有 '+d.owned+' / '+CODEX.length+'（'+Math.round(d.owned/CODEX.length*1000)/10+'%）· 見過 '+d.seen+' · 收藏分 '+d.score+' / 261 · '+d.tier.name+(d.tier.title?'・'+d.tier.title:'')+(d.nextGap?' · 距下一階 '+d.nextGap+' 張':'')+' · 勝 '+COLL.stats.wins+' 敗 '+COLL.stats.losses+(COLL.completedAt?' · 滿冊 '+COLL.completedAt.slice(0,10):'')+(COLL_CORRUPT?' · ⚠ 損壞存檔已備份至 '+COLL_CORRUPT:'');
+ $('collinfo').textContent=LANG==='en'?('Owned '+d.owned+' / '+CODEX.length+' ('+Math.round(d.owned/CODEX.length*1000)/10+'%) · Seen '+d.seen+' · Collection Score '+d.score+' / 261 · '+(TIER_EN[d.tier.name]||d.tier.name)+(d.tier.title?' · '+(TITLE_EN[d.tier.title]||d.tier.title):'')+(d.nextGap?' · '+d.nextGap+' cards to next tier':'')+' · Wins '+COLL.stats.wins+' Losses '+COLL.stats.losses+(COLL.completedAt?' · Complete '+COLL.completedAt.slice(0,10):'')+(COLL_CORRUPT?' · ⚠ Corrupt save backed up to '+COLL_CORRUPT:'')):('擁有 '+d.owned+' / '+CODEX.length+'（'+Math.round(d.owned/CODEX.length*1000)/10+'%）· 見過 '+d.seen+' · 收藏分 '+d.score+' / 261 · '+d.tier.name+(d.tier.title?'・'+d.tier.title:'')+(d.nextGap?' · 距下一階 '+d.nextGap+' 張':'')+' · 勝 '+COLL.stats.wins+' 敗 '+COLL.stats.losses+(COLL.completedAt?' · 滿冊 '+COLL.completedAt.slice(0,10):'')+(COLL_CORRUPT?' · ⚠ 損壞存檔已備份至 '+COLL_CORRUPT:''));
  $('collfill').style.width=(d.owned/CODEX.length*100)+'%';
- $('mytitle').textContent=d.tier.title?'稱號：'+d.tier.title:'';
+ $('mytitle').textContent=d.tier.title?(LANG==='en'?'Title: '+(TITLE_EN[d.tier.title]||d.tier.title):'稱號：'+d.tier.title):'';
  document.body.className=COLL.equipped.frameId||'';
  $('collfilter').disabled=!COLL.unlockedRewards.includes('codex-filter');
  const ss=$('secretselect'),unlocked=COLL.unlockedRewards.includes('secret-art-select');
  ss.disabled=!unlocked;ss.value=COLL.secretArtSelection||'';
- $('secrethint').textContent=unlocked?'已解鎖奧義自選，變更於下一局生效':'擁有 25 張解鎖奧義自選（目前隨機）';
+ $('secrethint').textContent=unlocked?tr('已解鎖奧義自選，變更於下一局生效',COLLECTION_UI_EN.secretUnlocked):tr('擁有 25 張解鎖奧義自選（目前隨機）',COLLECTION_UI_EN.secretLocked);
  $('rewards').innerHTML=REWARDS.map(([id,name,kind])=>{const on=COLL.unlockedRewards.includes(id);
-  const eq=(kind==='frame'||kind==='title')&&on?` onclick="collEquip('${kind}Id','${id}')" title="點擊裝備"`:'';
-  return `<span class="rw${on?' on':''}"${eq}>${on?'✓':'🔒'} ${name}</span>`}).join('');
+  const eq=(kind==='frame'||kind==='title')&&on?` onclick="collEquip('${kind}Id','${id}')" title="${tr('點擊裝備',COLLECTION_UI_EN.clickToEquip)}"`:'';
+  return `<span class="rw${on?' on':''}"${eq}>${on?'✓':'🔒'} ${LANG==='en'?(REWARD_EN[name]||name):name}</span>`}).join('');
  const f=$('collfilter').value;
  $('album').innerHTML=CODEX.filter(c=>!f||c.rarity===f).map(c=>{
   const st=COLL.owned[c.id]?'owned':COLL.seen[c.id]?'seen':'unseen';
-  const label=st==='owned'?'擁有 ×'+COLL.owned[c.id].copies:st==='seen'?'見過':'未見';
+  const label=st==='owned'?tr('擁有',COLLECTION_UI_EN.owned)+' ×'+COLL.owned[c.id].copies:st==='seen'?tr('見過',COLLECTION_UI_EN.seen):tr('未見',COLLECTION_UI_EN.unseen);
   return `<span class="acard ${st}" onclick="markSeen('${c.id}');renderCollection()"><b>${st==='unseen'?'？？？':dispName(c)}</b><br>${c.id} ${c.rarity}<br>${label}</span>`}).join('')}
 function collExport(){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify({...COLL,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}));
  a.download='omnicard-collection.json';a.click()}
-function collReset(){if(!confirm('重置收藏前先匯出備份，確定重置？'))return;collExport();
- if(!confirm('再次確認：收藏進度將回到 0 張，無法復原。'))return;
+function collReset(){if(!confirm(tr('重置收藏前先匯出備份，確定重置？',ALERT_EN.resetConfirm1)))return;collExport();
+ if(!confirm(tr('再次確認：收藏進度將回到 0 張，無法復原。',ALERT_EN.resetConfirm2)))return;
  COLL=collNew();collSave();$('dropbox').innerHTML='';renderCollection()}
 collLoad();collRefresh();
 document.addEventListener('change',e=>{
@@ -383,8 +396,8 @@ document.addEventListener('change',e=>{
    COLL.secretArtsSeen=[...new Set([...COLL.secretArtsSeen,...(data.secretArtsSeen||[])])];
    COLL.secretArtsUsed=[...new Set([...COLL.secretArtsUsed,...(data.secretArtsUsed||[])])];
    if(!COLL.secretArtSelection&&(data.secretArtSelection||data.secretArtChoice))COLL.secretArtSelection=data.secretArtSelection||data.secretArtChoice;
-   collRefresh();renderCollection();alert('匯入完成（聯集合併）');
-  }catch(err){alert('匯入失敗：收藏 JSON 格式不符')}})});
+   collRefresh();renderCollection();alertB('匯入完成（聯集合併）',ALERT_EN.importDone);
+  }catch(err){alertB('匯入失敗：收藏 JSON 格式不符',ALERT_EN.importFailed)}})});
 
 renderCollection();
 
@@ -394,6 +407,10 @@ function applyLang(){document.documentElement.lang=LANG==='en'?'en':'zh-TW';
  document.querySelectorAll('h1,button').forEach(el=>{const t=el.textContent.trim();
   if(LANG==='en'&&map[t]){el.dataset.zh=t;el.textContent=map[t]}
   else if(LANG!=='en'&&el.dataset.zh){el.textContent=el.dataset.zh}});
+ const setT=(id,zh,en)=>{const el=$(id);if(el)el.textContent=tr(zh,en)};
+ setT('collheading','收藏冊',COLLECTION_UI_EN.heading);setT('secretselectlabel','奧義自選',COLLECTION_UI_EN.secretArtSelection);setT('secretselectrandom','隨機（未自選）',COLLECTION_UI_EN.randomUnselected);setT('collfilterlabel','稀有度篩選',COLLECTION_UI_EN.rarityFilter);setT('collfilterall','全部',COLLECTION_UI_EN.all);setT('collimportlabel','匯入',COLLECTION_UI_EN.importLabel);
+ const note=$('collnote');if(note){if(!note.dataset.zh)note.dataset.zh=note.textContent;note.textContent=LANG==='en'?COLLECTION_UI_EN.note:note.dataset.zh}
+ const bar=document.querySelector('.collbar');if(bar)bar.setAttribute('aria-label',tr('收藏進度',COLLECTION_UI_EN.progress));
  if(typeof G!=='undefined'&&G)render(); if(typeof renderCollection==='function')renderCollection(); try{renderCampaign()}catch(e){}}
 $('lang').value=LANG;$('lang').onchange=()=>{LANG=$('lang').value;localStorage.setItem('omnicard.lang',LANG);applyLang()};
 /* 關卡標題/目標雙語（同步 src/i18n/en.mjs STAGE_EN/STAGE_ARC_EN） */
