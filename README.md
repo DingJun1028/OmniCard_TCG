@@ -1,6 +1,7 @@
 # 萬能卡牌・維度信使 — OmniCard_TCG 正傳
 
 正傳總綱：[`docs/MAIN-STORY.md`](docs/MAIN-STORY.md)（世界觀／124卡／戰場／ShuffleKit 管線／路線）。
+小說全集：[`docs/NOVEL-COMPLETE-COLLECTION.md`](docs/NOVEL-COMPLETE-COLLECTION.md)（正傳本文／聖典譜系／Drive 對照）；今日「繼續」整合：[`docs/TODAY-CONTINUE-2026-12-14.md`](docs/TODAY-CONTINUE-2026-12-14.md)。
 
 新的萬能卡牌 TCG 專屬倉庫（2026-12-14 建立）。與既有 `DingJun1028/OmniCard`（@junaikey/soul-archive + 競技場 v2.2.0、68 卡池、收藏冊）的關係：本倉為 TCG 產品正典，OmniCard 保留 Soul Archive 與既有 Pages 競技場；卡面 v2 參數、規則 v2.2.0、68 卡池逐步遷移至此，遷移完成前以 OmniCard 線上版為準。
 
@@ -17,7 +18,7 @@
 - `src/secret-arts/` 六式奧義定義與施放條件（獨立牌組、奧義自選，見 `docs/SECRET-ARTS.md`）
 - `src/decks/` DC01 31 張 MVP 與三神預組（主30/覺醒4/備牌6，旗艦平均 2.67 費）
 - `src/collection/` 收藏冊核心邏輯（分母 53、門檻 10/25/40/53、加權滿分 261，見 `docs/COLLECTION.md`）
-- `docs/` 規則、遷移計畫、卡池
+- `docs/` 規則、遷移計畫、卡池、正傳與小說全集（`MAIN-STORY.md`、`MAIN-STORY-CHAPTERS.md`、`NOVEL-COMPLETE-COLLECTION.md`）
 - `tests/` 斷言測試
 
 ## 路線
