@@ -9,6 +9,9 @@
 
 ## 結構
 - `src/cards/` 卡面參數與型別
+- `sets/omnicard-68/` OmniCard 68 卡池（v2.2.0 遷移）
+- `sets/dimension-courier-124/` 維度信使 124 卡池（雙軌）
+- `arena/` 競技場（卡池可切換：OmniCard 68／維度信使 26 試玩）
 - `docs/` 規則、遷移計畫、卡池
 - `tests/` 斷言測試
 
