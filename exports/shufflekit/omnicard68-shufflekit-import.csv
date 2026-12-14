@@ -1,0 +1,69 @@
+﻿Unique_ID,Pool,Card_ID,Card_Name,Card_Type,Subtype,Faction,Mana_Cost,Attack,Health,Rarity,Theme_Style,Keywords,Rules_Text,Flavor_Text,Artwork,Quantity
+omnicard68:OMNI-CORE-01,OmniCard68,OMNI-CORE-01,萬能元鑰核心,JunAiKey,母牌・第一建築師之鑰,JunAiKey 萬能代理,4,,,L,Platinum_Teal,【帷幕】,[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。,以神聖代碼契約鑄造永恆架構，在熵增的混沌中開闢秩序之路。,OMNI-CORE-01-萬能元鑰核心.png,1
+omnicard68:DC01-001,OmniCard68,DC01-001,迅捷神使·荷米斯,單位,風,檔案主義者,3,3,3,SSR,Urban_Green,【速攻】、【先攻】,進場：封緘對手費用最高的 1 張手牌 1 回合，該牌費用 +2。,信使所到之處，機密無所遁形。,DC01-001-迅捷神使-荷米斯.png,1
+omnicard68:DC01-002,OmniCard68,DC01-002,智略神盾·雅典娜,單位,光,奧林帕斯,5,2,6,SSR,Solar_Amber,【嘲諷】,進場時提供嘲諷與全體減傷，立起絕對屏障，使敵方速攻單位失去先攻優勢。（競技場簡化：進場時友方單位生命 +1）,屏障立起之處，即是絕對防線。,DC01-002-智略神盾-雅典娜.png,1
+omnicard68:DC01-003,OmniCard68,DC01-003,輝耀狙擊·阿波羅,單位,光,奧林帕斯,4,3,2,SSR,Solar_Amber,【先攻】、【貫穿】,後排遠程狙擊，可點名擊殺目標；日珥引爆，穿透護甲直擊核心。攻擊時：若目標生命 ≤2，直接消滅之。,日光之下，沒有影子能藏住謊言。,DC01-003-輝耀狙擊-阿波羅.png,1
+omnicard68:DC01-004,OmniCard68,DC01-004,湮滅武裝·阿瑞斯,單位,火,奧林帕斯,5,5,4,SSR,Ares_Crimson,【貫穿】,破盾碎甲，踐踏貫穿；受傷後進入狂戰狀態。,戰神所至，盾碎甲裂。,DC01-004-湮滅武裝-阿瑞斯.png,1
+omnicard68:DC01-005,OmniCard68,DC01-005,深淵智略·黑帝斯,單位,暗,暗網,6,4,7,SSR,Styx_Obsidian,【帷幕】,進場時，對手每有 1 張封緘卡，對手本回合扣除 1 點最大能量；被消滅的隨從流入深淵緩存區。（競技場簡化：對手有封緘卡時，對手本回合運算點 -1）,冥河之下，萬物皆有代價。,DC01-005-深淵智略-黑帝斯.png,1
+omnicard68:DC01-006,OmniCard68,DC01-006,裂淵海皇·波賽頓,單位,水,奧林帕斯,6,4,6,SSR,Ocean_Abyssal,—,進場時掀起巨浪，將敵方前排所有隨從移回敵方手牌；敵方隨從登場時生命值 -1 直至回合結束。,潮汐退去之後，才見真正的深淵。,DC01-006-裂淵海皇-波賽頓.png,1
+omnicard68:DC01-007,OmniCard68,DC01-007,心靈壁爐·赫斯提亞,單位,火,奧林帕斯,4,1,7,SSR,Ares_Crimson,—,在場時，己方主堡與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。（競技場簡化：每回合開始時主堡回復 2）,爐火不滅，歸處即在家。,DC01-007-心靈壁爐-赫斯提亞.png,1
+omnicard68:DC01-008,OmniCard68,DC01-008,水星引航員·賽博先驅,單位,風,奧林帕斯,1,1,1,R,Urban_Green,—,攻擊時為目標加上弱點標記，並回復等同傷害的生命。,先行一步的人，總看得更遠。,DC01-008-水星引航員-賽博先驅.png,1
+omnicard68:DC01-009,OmniCard68,DC01-009,密碼破解者·信差學徒,單位,風,奧林帕斯,3,2,2,R,Urban_Green,—,進場時，從牌庫檢索一張法術或神器卡。（牌庫無符合卡時改抽 1 張）,密碼寫在風裡，只給讀得懂的人。,DC01-009-密碼破解者-信差學徒.png,1
+omnicard68:DC01-010,OmniCard68,DC01-010,界域超越者·荷米斯,單位,覺醒形態,奧林帕斯,5,4,4,SSR,Urban_Green,【速攻】、【帷幕】、【貫穿】,進場時，消滅敵方手牌中已被封緘的卡牌，並獲得 2 點額外法力；攻擊穿透護甲與護盾，每回合可攻擊 2 次。,超越界域之後，信使即是法則本身。,DC01-010-界域超越者-荷米斯.png,1
+omnicard68:DC01-021,OmniCard68,DC01-021,神聖雙蛇杖,神器,風,奧林帕斯,2,,,SR,Urban_Green,—,裝備後，持有單位攻擊力 +2；攻擊後治療生命值最低的友軍。（競技場簡化：全場友方單位攻擊 +2）,雙蛇盤杖，生死皆在衡平之中。,DC01-021-神聖雙蛇杖.png,1
+omnicard68:DC01-022,OmniCard68,DC01-022,封印公事包·機密,神器,暗,奧林帕斯,1,,,SR,Styx_Obsidian,—,持有單位消滅時，從手牌特召一張高級單位。（競技場簡化：友方單位消滅時，從手牌特召費用最高的單位）,封印打開之前，沒人知道代價。,DC01-022-封印公事包-機密.png,1
+omnicard68:DC01-031,OmniCard68,DC01-031,時空通關令·特急件,法術,時,奧林帕斯,2,,,SR,Silver_Mono,—,指定一名使者回手；其下次打出費用 -2，並抽一張牌。,特急件從不遲到，時間也得讓路。,DC01-031-時空通關令-特急件.png,1
+omnicard68:DC01-032,OmniCard68,DC01-032,超頻信號,法術,雷,奧林帕斯,1,,,C,Platinum_Teal,【貫穿】,對目標造成 1 點穿透傷害；觸發時抽一張牌並返還 1 點費用。,信號過載一瞬，勝負已分。,DC01-032-超頻信號.png,1
+omnicard68:DC01-041,OmniCard68,DC01-041,零度封閉網,陷阱,空,奧林帕斯,2,,,R,Aegis_Indigo,【帷幕】,對手攻擊時觸發：凍結攻擊單位 1 回合。,零度之下，連時間都凝結了。,DC01-041-零度封閉網.png,1
+omnicard68:DC01-051,OmniCard68,DC01-051,新亞歷山大特區,環境,雨夜石階,奧林帕斯,2,,,R,Aegis_Indigo,—,場上所有單位獲得 +1 防禦。,雨夜石階之上，知識永不打烊。,DC01-051-新亞歷山大特區.png,1
+omnicard68:HERALD-HERMES-DAWN,OmniCard68,HERALD-HERMES-DAWN,荷米斯・晨曦信使,單位,風,奧林帕斯,3,3,3,SSR,Urban_Green,【速攻】、【先攻】,進場時，檢視對手手牌。,信使所到之處，黎明隨之而來。,HERALD-HERMES-DAWN-荷米斯・晨曦信使.png,1
+omnicard68:HERALD-HERMES-CRIMSON,OmniCard68,HERALD-HERMES-CRIMSON,荷米斯・緋紅之劍,單位,風,奧林帕斯,4,4,3,SSR,Urban_Green,【速攻】、【先攻】、【貫穿】,進場時，對目標單位造成 1 點傷害。,劍鋒所指之處，即是審判降臨之地。,HERALD-HERMES-CRIMSON-荷米斯・緋紅之劍.png,1
+omnicard68:HERALD-APOLLO-ARCHER,OmniCard68,HERALD-APOLLO-ARCHER,阿波羅・晨光神射,單位,光,奧林帕斯,3,3,2,SSR,Solar_Amber,【先攻】、【貫穿】,進場時，對目標單位造成 2 點傷害。,一箭穿雲，晨光隨之而至。,HERALD-APOLLO-ARCHER-阿波羅・晨光神射.png,1
+omnicard68:HERALD-ATHENA-SHIELD,OmniCard68,HERALD-ATHENA-SHIELD,雅典娜・智慧之盾,單位,光,奧林帕斯,4,2,5,SSR,Solar_Amber,【嘲諷】,友方單位獲得 +1 防禦。（競技場簡化：進場時友方單位生命 +1）,智慧不是迴避戰鬥，而是站在最前面。,HERALD-ATHENA-SHIELD-雅典娜・智慧之盾.png,1
+omnicard68:HERALD-HERMES-DUAL,OmniCard68,HERALD-HERMES-DUAL,荷米斯・雙面信使,單位,風,奧林帕斯,2,2,2,SSR,Urban_Green,【速攻】,進場時，抽一張牌。,白天送信，夜裡送信，從不遲到。,HERALD-HERMES-DUAL-荷米斯・雙面信使.png,1
+omnicard68:DC01-011,OmniCard68,DC01-011,時隙刺客,單位,時,腐化者,4,4,2,SR,Silver_Mono,【速攻】、【貫穿】,貫穿：擊殺單位後，溢出的傷害打向主堡。,他在你反應之前，已經離場。,DC01-011-時隙刺客.png,1
+omnicard68:DC01-012,OmniCard68,DC01-012,虛空回響,法術,空,無,2,,,R,Aegis_Indigo,—,將 1 個敵方單位回手（費用 ≤4）。,空無一物，所以什麼都裝得下。,DC01-012-虛空回響.png,1
+omnicard68:DC01-013,OmniCard68,DC01-013,雷霆裁決,法術,雷,無,3,,,U,Platinum_Teal,—,對任一單位或主堡造成 3 點傷害。,裁決落下之前，天空會先安靜一秒。,DC01-013-雷霆裁決.png,1
+omnicard68:DC01-014,OmniCard68,DC01-014,證據金庫,神器,金,檔案主義者,2,,,R,Auric_Gold,—,打出後：你的主堡獲得 4 點護盾（先扣護盾再扣生命）。,寫入即封印，竄改即失效。,DC01-014-證據金庫.png,1
+omnicard68:DC01-015,OmniCard68,DC01-015,同步矩陣,結界,靈,塑造者,3,,,SR,Platinum_Teal,—,打出後：接下來 3 個你的回合開始時抽 1 張牌。,所有節點，同一個節拍。,DC01-015-同步矩陣.png,1
+omnicard68:DC01-016,OmniCard68,DC01-016,腐化蠕蟲,單位,暗,腐化者,1,2,1,C,Styx_Obsidian,—,死亡時：對敵方主堡造成 1 點傷害。,它死了，問題才剛開始。,DC01-016-腐化蠕蟲.png,1
+omnicard68:DC01-017,OmniCard68,DC01-017,問題狀況·同步漂移,問題狀況,時,無,2,,,U,Silver_Mono,—,敵方主堡受到 2 點傷害，且對手下回合 運算點 −1。,漂移一點點，整條鏈就歪了。,DC01-017-問題狀況-同步漂移.png,1
+omnicard68:DC01-018,OmniCard68,DC01-018,問題解決·鏈式校準,問題解決,土,無,2,,,R,Auric_Gold,—,回復你的主堡 4 點生命，並抽 1 張牌。,校準不是修理，是回到正確的位置。,DC01-018-問題解決-鏈式校準.png,1
+omnicard68:DC01-019,OmniCard68,DC01-019,運算超頻核心,資源,雷,無,0,,,C,Platinum_Teal,—,本回合運算點 +2。,熱是會熱，但快是真的快。,DC01-019-運算超頻核心.png,1
+omnicard68:DC01-020,OmniCard68,DC01-020,靈魂織網者,單位,靈,檔案主義者,5,4,5,L,Platinum_Teal,【帷幕】,進場：抽 1 張牌。帷幕：第一次受到的傷害無效。,每張卡，都是一段被記住的靈魂。,DC01-020-靈魂織網者.png,1
+omnicard68:DC01-061,OmniCard68,DC01-061,萌芽信使·森語,單位,木,檔案主義者,2,2,2,C,Urban_Green,—,進場：己方主堡回復 2 點生命。,新芽破土，訊息先到。,DC01-061-萌芽信使-森語.png,1
+omnicard68:DC01-062,OmniCard68,DC01-062,潮汐守衛·礁盾,單位,水,檔案主義者,3,2,3,U,Ocean_Abyssal,【嘲諷】,嘲諷：對手必須先攻擊此單位。,礁石不語，潮汐自退。,DC01-062-潮汐守衛-礁盾.png,1
+omnicard68:DC01-063,OmniCard68,DC01-063,雷光疾行者,單位,雷,檔案主義者,4,4,3,R,Platinum_Teal,【先攻】,先攻：攻擊時先結算傷害。,雷聲未至，步已先行。,DC01-063-雷光疾行者.png,1
+omnicard68:DC01-064,OmniCard68,DC01-064,岩脈穿鑿者,單位,土,檔案主義者,3,2,3,U,Auric_Gold,【貫穿】,貫穿：溢出傷害打向對手主堡。,岩脈深處，自有通路。,DC01-064-岩脈穿鑿者.png,1
+omnicard68:DC01-065,OmniCard68,DC01-065,靈光奉獻,法術,靈,JunAiKey 萬能代理,2,,,R,Platinum_Teal,—,奉獻：己方 JunAiKey 忠誠度 +2；場上無 JunAiKey 時改抽 1 張牌。,以奉獻換取迴響，以迴響守護核心。,DC01-065-靈光奉獻.png,1
+omnicard68:OMNICARD-001,OmniCard68,OMNICARD-001,測試萬能卡牌,單位,Test OmniCard,JunAiKey 萬能代理,1,1,1,C,Aegis_Indigo,—,這是一張測試卡牌。,用於演示終始矩陣整合。,OMNICARD-001-測試萬能卡牌.png,1
+omnicard68:EVENT-DATA-STREAM-BREAK,OmniCard68,EVENT-DATA-STREAM-BREAK,數據流斷裂,事件,保障數據管道完整性,JunAiKey 萬能代理,0,,,C,Urban_Green,—,監測到資料流異常中斷；外部 API 連續 3 週期無響應（邊界感知器偵測，萬能同步矩陣）。（競技場簡化：對手下回合運算點 -1，並生成問題卡）,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-DATA-STREAM-BREAK-數據流斷裂.png,1
+omnicard68:EVENT-ARTISAN-INTENT,OmniCard68,EVENT-ARTISAN-INTENT,匠人意圖顯現,事件,捕獲創世者意圖,JunAiKey 萬能代理,0,,,C,Urban_Green,—,檢測到高層級創造指令；第一建築師提交新專案（邊界感知器偵測，萬能接口協議）。（競技場簡化：回合玩家抽 1 張牌，並生成問題卡）,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-ARTISAN-INTENT-匠人意圖顯現.png,1
+omnicard68:PROBLEM-DATA-STREAM-BREAK,OmniCard68,PROBLEM-DATA-STREAM-BREAK,診斷: 數據流斷裂,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「數據流斷裂」引發的系統失衡；影響效能，嚴重度 5。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-DATA-STREAM-BREAK-診斷-數據流斷裂.png,1
+omnicard68:PROBLEM-ARTISAN-INTENT,OmniCard68,PROBLEM-ARTISAN-INTENT,診斷: 匠人意圖顯現,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「匠人意圖顯現」引發的系統失衡；影響效能，嚴重度 4。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-ARTISAN-INTENT-診斷-匠人意圖顯現.png,1
+omnicard68:SOLUTION-DATA-STREAM-BREAK,OmniCard68,SOLUTION-DATA-STREAM-BREAK,解決: 數據流斷裂,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復；萬能代理執行，預期熵減為嚴重度 × 0.5。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-DATA-STREAM-BREAK-解決-數據流斷裂.png,1
+omnicard68:SOLUTION-ARTISAN-INTENT,OmniCard68,SOLUTION-ARTISAN-INTENT,解決: 匠人意圖顯現,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復匠人意圖顯現之失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-ARTISAN-INTENT-解決-匠人意圖顯現.png,1
+omnicard68:EVENT-ENTROPY-SURGE,OmniCard68,EVENT-ENTROPY-SURGE,熵增浪潮,事件,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,熵值驟升：全場單位防禦 -1 直到回合結束。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-ENTROPY-SURGE-熵增浪潮.png,1
+omnicard68:EVENT-MEMORY-LEAK,OmniCard68,EVENT-MEMORY-LEAK,記憶滲漏,事件,靈,JunAiKey 萬能代理,0,,,U,Platinum_Teal,—,記憶滲漏：雙方各棄 1 張手牌。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-MEMORY-LEAK-記憶滲漏.png,1
+omnicard68:EVENT-SIGNAL-JAM,OmniCard68,EVENT-SIGNAL-JAM,訊號干擾,事件,雷,JunAiKey 萬能代理,0,,,C,Platinum_Teal,—,訊號干擾：直到下回合開始，所有單位失去速攻。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-SIGNAL-JAM-訊號干擾.png,1
+omnicard68:EVENT-TRUST-FRACTURE,OmniCard68,EVENT-TRUST-FRACTURE,信任裂縫,事件,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,信任裂縫：雙方 JunAiKey 忠誠度各 -1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-TRUST-FRACTURE-信任裂縫.png,1
+omnicard68:EVENT-GOLDEN-LEDGER,OmniCard68,EVENT-GOLDEN-LEDGER,黃金帳本顯現,事件,金,JunAiKey 萬能代理,0,,,R,Auric_Gold,—,黃金帳本顯現：雙方各抽 1 張牌；雙方主堡各失去 2 點生命。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-GOLDEN-LEDGER-黃金帳本顯現.png,1
+omnicard68:EVENT-TIME-DRIFT,OmniCard68,EVENT-TIME-DRIFT,時間漂移,事件,時,JunAiKey 萬能代理,0,,,U,Silver_Mono,—,時間漂移：回合玩家本回合運算點上限 -1（最低 1）。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-TIME-DRIFT-時間漂移.png,1
+omnicard68:EVENT-EARTH-TREMOR,OmniCard68,EVENT-EARTH-TREMOR,地脈震盪,事件,土,JunAiKey 萬能代理,0,,,C,Auric_Gold,—,地脈震盪：全場單位各受到 1 點傷害。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-EARTH-TREMOR-地脈震盪.png,1
+omnicard68:EVENT-SPIRIT-RESONANCE,OmniCard68,EVENT-SPIRIT-RESONANCE,靈感共鳴,事件,靈,JunAiKey 萬能代理,0,,,R,Platinum_Teal,—,靈感共鳴：雙方主堡各回復 3 點生命；回合玩家抽 1 張牌。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,EVENT-SPIRIT-RESONANCE-靈感共鳴.png,1
+omnicard68:PROBLEM-ENTROPY-SURGE,OmniCard68,PROBLEM-ENTROPY-SURGE,診斷: 熵增失衡,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「熵增浪潮」引發的系統失衡；影響效能，嚴重度 3。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-ENTROPY-SURGE-診斷-熵增失衡.png,1
+omnicard68:SOLUTION-ENTROPY-SURGE,OmniCard68,SOLUTION-ENTROPY-SURGE,解決: 熵增失衡,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-ENTROPY-SURGE-解決-熵增失衡.png,1
+omnicard68:PROBLEM-MEMORY-LEAK,OmniCard68,PROBLEM-MEMORY-LEAK,診斷: 記憶滲漏,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「記憶滲漏」引發的系統失衡；影響效能，嚴重度 3。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-MEMORY-LEAK-診斷-記憶滲漏.png,1
+omnicard68:SOLUTION-MEMORY-LEAK,OmniCard68,SOLUTION-MEMORY-LEAK,解決: 記憶滲漏,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復記憶滲漏；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-MEMORY-LEAK-解決-記憶滲漏.png,1
+omnicard68:PROBLEM-SIGNAL-JAM,OmniCard68,PROBLEM-SIGNAL-JAM,診斷: 訊號干擾,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「訊號干擾」引發的系統失衡；影響效能，嚴重度 2。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-SIGNAL-JAM-診斷-訊號干擾.png,1
+omnicard68:SOLUTION-SIGNAL-JAM,OmniCard68,SOLUTION-SIGNAL-JAM,解決: 訊號干擾,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復訊號干擾；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-SIGNAL-JAM-解決-訊號干擾.png,1
+omnicard68:PROBLEM-TRUST-FRACTURE,OmniCard68,PROBLEM-TRUST-FRACTURE,診斷: 信任裂縫,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「信任裂縫」引發的系統失衡；影響效能，嚴重度 4。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-TRUST-FRACTURE-診斷-信任裂縫.png,1
+omnicard68:SOLUTION-TRUST-FRACTURE,OmniCard68,SOLUTION-TRUST-FRACTURE,解決: 信任裂縫,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復信任裂縫；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-TRUST-FRACTURE-解決-信任裂縫.png,1
+omnicard68:PROBLEM-GOLDEN-LEDGER,OmniCard68,PROBLEM-GOLDEN-LEDGER,診斷: 帳本失衡,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「黃金帳本顯現」引發的系統失衡；影響效能，嚴重度 3。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-GOLDEN-LEDGER-診斷-帳本失衡.png,1
+omnicard68:SOLUTION-GOLDEN-LEDGER,OmniCard68,SOLUTION-GOLDEN-LEDGER,解決: 帳本失衡,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復帳本失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-GOLDEN-LEDGER-解決-帳本失衡.png,1
+omnicard68:PROBLEM-TIME-DRIFT,OmniCard68,PROBLEM-TIME-DRIFT,診斷: 時間漂移,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「時間漂移」引發的系統失衡；影響效能，嚴重度 4。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-TIME-DRIFT-診斷-時間漂移.png,1
+omnicard68:SOLUTION-TIME-DRIFT,OmniCard68,SOLUTION-TIME-DRIFT,解決: 時間漂移,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復時間漂移；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-TIME-DRIFT-解決-時間漂移.png,1
+omnicard68:PROBLEM-EARTH-TREMOR,OmniCard68,PROBLEM-EARTH-TREMOR,診斷: 地脈震盪,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「地脈震盪」引發的系統失衡；影響效能，嚴重度 3。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-EARTH-TREMOR-診斷-地脈震盪.png,1
+omnicard68:SOLUTION-EARTH-TREMOR,OmniCard68,SOLUTION-EARTH-TREMOR,解決: 地脈震盪,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復地脈震盪；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-EARTH-TREMOR-解決-地脈震盪.png,1
+omnicard68:PROBLEM-SPIRIT-RESONANCE,OmniCard68,PROBLEM-SPIRIT-RESONANCE,診斷: 靈感過載,問題狀況,暗,JunAiKey 萬能代理,0,,,U,Styx_Obsidian,—,由「靈感共鳴」引發的系統失衡；影響效能，嚴重度 2。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,PROBLEM-SPIRIT-RESONANCE-診斷-靈感過載.png,1
+omnicard68:SOLUTION-SPIRIT-RESONANCE,OmniCard68,SOLUTION-SPIRIT-RESONANCE,解決: 靈感過載,問題解決,木,萬能代理,2,,,R,Urban_Green,—,以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。,JunAiKey 萬能代理・舊牌套遷移卡（CH00）。,SOLUTION-SPIRIT-RESONANCE-解決-靈感過載.png,1
