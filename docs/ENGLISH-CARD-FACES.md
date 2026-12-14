@@ -1,0 +1,28 @@
+# English Card Faces（英文版卡面）
+
+2026-12-14。競技場雙語切換（繁體中文／English，選擇存於瀏覽器 `omnicard.lang`），英文卡名與規則文字同步於 `src/i18n/en.mjs` 與 `arena/index.html` 內嵌版。
+
+## 覆蓋範圍
+
+| 卡池 | 張數 | 說明 |
+| --- | --- | --- |
+| OmniCard 68（`omnicard68`） | 68 | 全池英文卡名＋規則 |
+| DC01 31 張 MVP（`dc01`） | 31 | 全池英文卡名＋規則 |
+| 維度信使 26 張試玩（`courier`） | 26 | 11 張與 DC01 同卡共用譯文，15 張獨有另譯 |
+| 六式奧義 | 6 | 英文定版名＋規則 |
+
+鍵值為 `${pool}:${id}`：同 ID 跨池為不同卡（如 `DC01-001` 在 68 池為「迅捷神使·荷米斯」、在 DC01 為「標準特派·荷米斯」），不可只用 ID 對照。競技場組牌時以 `_pool` 標記來源。
+
+## 正典用字（英文）
+
+- JunAiKey（不用 Planeswalker）；主堡 = Core Bastion；奉獻 = Devotion；萬能終結 = Omni Finale。
+- 六式奧義：True Sight / Benevolent Bond / Hymn of Beauty / Covenant of Trust / Mastery of Connection / Unity of Beginning and End。
+- 關鍵字：速攻 Dash、先攻 First Strike、貫穿 Pierce、帷幕 Shroud、嘲諷 Taunt、飛行 Flying。
+- DC01-030 中文原文「犧牲我方 1 個隨從」英文譯為 Devote，與正典「奉獻」對齊；中文原文是否同步改字待裁決。
+
+## 待裁決
+
+- 封緘英文名：暫用 **Seal**（vs Embargo），定版後全域替換。
+- 維度信使 124 全池英文（目前競技場三池 125 筆全覆蓋；124 池其餘卡待譯）。
+- 戰鬥 log、收藏冊獎勵牆與部分 UI 標籤仍為中文；卡面（卡名／類型／關鍵字／規則）與主要按鈕已雙語。
+- itch.io 上架（M5 後段）未做。
