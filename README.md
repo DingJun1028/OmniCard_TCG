@@ -1,2 +1,16 @@
-# OmniCard_TCG
-萬能卡牌TCG
+# OmniCard_TCG 萬能卡牌 TCG
+
+新的萬能卡牌 TCG 專屬倉庫（2026-12-14 建立）。與既有 `DingJun1028/OmniCard`（@junaikey/soul-archive + 競技場 v2.2.0、68 卡池、收藏冊）的關係：本倉為 TCG 產品正典，OmniCard 保留 Soul Archive 與既有 Pages 競技場；卡面 v2 參數、規則 v2.2.0、68 卡池逐步遷移至此，遷移完成前以 OmniCard 線上版為準。
+
+## 正典
+- 卡牌類型 JunAiKey（不用鵬洛客/Planeswalker）；主堡 Core Bastion；奉獻 Devotion。
+- 規則 v2.2.0：主堡 30 生命、起始手牌 5、空抽即敗、JunAiKey 不可被攻擊指定、六式奧義獨立牌組（每副 1、30 張主牌組外）、陷阱區 ≤2、環境 ≤1。
+- 卡面 v2：13 類型、7 稀有度（U=uncommon、L=legendary）、12 元素、63×88mm 版式（上12/中48/下中28/底12）。
+
+## 結構
+- `src/cards/` 卡面參數與型別
+- `docs/` 規則、遷移計畫、卡池
+- `tests/` 斷言測試
+
+## 路線
+M1 骨架與正典文件 → M2 68 卡池遷移＋平衡掃描 → M3 競技場移植＋Pages → M4 試玩回饋（目標 30）→ M5 英文卡面/itch.io。
