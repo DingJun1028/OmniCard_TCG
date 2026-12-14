@@ -19,6 +19,7 @@
 - `src/decks/` DC01 31 張 MVP 與三神預組（主30/覺醒4/備牌6，旗艦平均 2.67 費）
 - `src/awakening/` 覺醒打出／姿態切換結算（本體在場＋付費、保留已受傷害，見 `docs/AWAKENING.md`）
 - `src/i18n/` 英文卡面（68＋DC01 31＋維度信使試玩 26＋六式奧義，競技場雙語切換，見 `docs/ENGLISH-CARD-FACES.md`）
+- `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
 - `src/campaign/` 正傳小說遊戲關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖；DC02–DC05／NS01／EG01／TK01 關卡專屬卡池 76 張逐關換池，見 `docs/CAMPAIGN.md`、`sets/stage-pools/`）
 - `src/collection/` 收藏冊核心邏輯（分母 53、門檻 10/25/40/53、加權滿分 261，見 `docs/COLLECTION.md`）
 - `docs/` 規則、遷移計畫、卡池、正傳與小說全集（`MAIN-STORY.md`、`MAIN-STORY-CHAPTERS.md`、`NOVEL-COMPLETE-COLLECTION.md`）
