@@ -50,13 +50,15 @@ assert.ok(INTEGRATED_FRAME.artworkBox.x + INTEGRATED_FRAME.artworkBox.width <= C
 assert.ok(INTEGRATED_FRAME.textSafe.keywordMinY > INTEGRATED_FRAME.seam.y);
 assert.ok(INTEGRATED_FRAME.descriptionBox.bottomY < INTEGRATED_FRAME.textSafe.statsMinY);
 
-// 陣營信物：24 陣營、SVG 向量正典齊全、擺放 Ø48 中心 (660,662) 不遮字
+// 陣營信物：24 陣營、SVG 向量正典齊全、擺放 Ø48 中心 (660,668) 不遮字
 assert.equal(Object.keys(FACTION_TOKENS).length, 24);
 assert.deepEqual(
   [FACTION_TOKEN_PLACEMENT.diameter, FACTION_TOKEN_PLACEMENT.centerX, FACTION_TOKEN_PLACEMENT.centerY],
-  [48, 660, 662],
+  [48, 660, 668],
 );
+assert.ok(FACTION_TOKEN_PLACEMENT.centerY - 24 >= INTEGRATED_FRAME.seam.y, "token below artwork");
 assert.ok(FACTION_TOKEN_PLACEMENT.centerY + 24 < INTEGRATED_FRAME.textSafe.keywordMinY, "token above keywords");
+assert.ok(FACTION_TOKEN_PLACEMENT.masterCenterY + 24 < FACTION_TOKEN_PLACEMENT.masterKeywordMinY, "master token above master keywords");
 for (const [key, token] of Object.entries(FACTION_TOKENS)) {
   const svg = readFileSync(new URL(`../${token.file}`, import.meta.url), "utf8");
   assert.ok(svg.includes('viewBox="0 0 48 48"'), key);
@@ -77,6 +79,8 @@ assert.deepEqual(factionTokenFor({ Faction: "光輝陣營" }), { primary: "light
 assert.deepEqual(factionTokenFor({ Faction: "光輝·跨界" }), { primary: "light", secondary: "cross" });
 assert.deepEqual(factionTokenFor({ faction: "JunAiKey 萬能代理" }), { primary: "omni", secondary: null });
 assert.throws(() => factionTokenFor({ Faction: "未知陣營" }));
+assert.throws(() => factionTokenFor({ Faction: "光輝·未知" }), /unmapped secondary/);
+assert.deepEqual(factionTokenFor({ Faction: "光輝·光輝" }), { primary: "light", secondary: null });
 
 // 角色比例與精髓風味規範存在且母牌為鑰匙
 assert.deepEqual(CHARACTER_ART.headHeightRatio, [0.30, 0.35]);

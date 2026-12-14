@@ -58,9 +58,9 @@ export const INTEGRATED_FRAME = {
   textSafe: { minTextX: 52, keywordMinY: 703, flavorMaxY: 901, statsMinY: 940 },
 };
 
-// 陣營信物：同陣營完全相同、統一尺寸位置；類型列右端 Ø48，中心 (660,662)，母牌 y691。
+// 陣營信物：同陣營完全相同、統一尺寸位置；類型列右端 Ø48，中心 (660,668)（上緣 y644 貼齊插畫下緣、不入插畫，下緣 y692 距關鍵字 y703 有 11px），母牌 y691 且母牌關鍵字列下移至 y≥725（下緣 y715 距關鍵字 10px）。
 // 跨陣營＝主信物＋右下副徽 Ø18。向量正典 assets/card-design/faction-tokens/<key>.svg。
-export const FACTION_TOKEN_PLACEMENT = { diameter: 48, centerX: 660, centerY: 662, masterCenterY: 691, secondaryDiameter: 18 };
+export const FACTION_TOKEN_PLACEMENT = { diameter: 48, centerX: 660, centerY: 668, masterCenterY: 691, masterKeywordMinY: 725, secondaryDiameter: 18 };
 
 export const FACTION_TOKENS = {
   omni: { faction: "萬能", motif: "羽翼萬能鑰匙", file: "assets/card-design/faction-tokens/omni.svg" },
@@ -108,7 +108,11 @@ export function factionTokenFor(card) {
   const parts = raw.split("·").map((p) => p.replace(/陣營$/, "").trim());
   const primary = FACTION_ALIASES[parts[0]];
   if (!primary) throw new Error(`factionTokenFor: unmapped faction ${JSON.stringify(raw)}`);
-  const secondary = parts.length > 1 ? (FACTION_ALIASES[parts[1]] ?? null) : null;
+  let secondary = null;
+  if (parts.length > 1) {
+    secondary = FACTION_ALIASES[parts[1]];
+    if (!secondary) throw new Error(`factionTokenFor: unmapped secondary faction ${JSON.stringify(raw)}`);
+  }
   return { primary, secondary: secondary === primary ? null : secondary };
 }
 
