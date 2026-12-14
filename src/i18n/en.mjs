@@ -835,3 +835,10 @@ export const SECRET_ART_EN = {
  }
 };
 export function cardEn(pool, id) { return CARD_EN[pool + ':' + id] || null; }
+
+// Battle log (2026-12-14): entries stored as {zh,en} in arena, rendered per LANG.
+// FSM phases, equipment slots, collection rewards and DC01 deck names:
+export const FSM_PHASE_EN = { '宣告': 'Declare', '目標': 'Target', '回應窗口': 'Response Window', '結算': 'Resolve', '狀態檢查': 'State Check', '清理': 'Cleanup' };
+export const SLOT_EN = { weapon: 'Weapon', relic: 'Relic', treasure: 'Treasure', armor: 'Armor' };
+export const REWARD_EN = { '晨曦框': 'Dawn Frame', '稱號・維度信使・見習': 'Title · Dimension Courier Apprentice', '卡冊篩選／排序': 'Codex Filter/Sort', '稱號・維度信使': 'Title · Dimension Courier', '奧義自選': 'Secret Art Selection', '信使紋卡背': 'Messenger Sigil Card Back', '稜鏡框': 'Prismatic Frame', '稱號・萬能收藏家': 'Title · Omni Collector', '母牌異圖': 'Master Card Alt Art', '競技場背景「維度之間」': 'Arena Background “Between Dimensions”', '宇宙框': 'Cosmic Frame', '稱號・第一建築師之友': 'Title · Friend of the First Architect', '母牌異圖・終始版': 'Master Card Alt Art · Unity Edition', '六式奧義全異圖框': 'All Six Secret Art Alt Frames', '滿冊徽章＋日期戳': 'Complete Codex Badge + Date Stamp', '真見框': 'True Sight Frame', '信約框': 'Covenant Frame', '終始框': 'Unity Frame' };
+export const DECK_EN = { '奧林匹斯三神協同': 'Olympus Triad Synergy', '鐵壁特快': 'Ironwall Express', '日珥信標': 'Prominence Beacon', '冥河引渡': 'Styx Ferry' };

@@ -31,3 +31,12 @@ assert.match(cardEn('dc05', 'DC05-001').text, /Core Bastion/);
 assert.equal(TYPE_EN['專屬聖物'], 'Signature Relic');
 assert.equal(KW_EN['劍氣拔刀'], 'Drawn Blade');
 console.log('test-i18n-en: all assertions passed (201 entries)');
+
+// battle log bilingual (2026-12-14)
+import { FSM_PHASE_EN, SLOT_EN, REWARD_EN, DECK_EN } from '../src/i18n/en.mjs';
+assert.deepEqual(Object.values(FSM_PHASE_EN), ['Declare', 'Target', 'Response Window', 'Resolve', 'State Check', 'Cleanup']);
+assert.equal(SLOT_EN.weapon, 'Weapon');
+assert.equal(Object.keys(REWARD_EN).length, 18);
+assert.equal(Object.keys(DECK_EN).length, 4);
+for (const v of [...Object.values(REWARD_EN), ...Object.values(DECK_EN)]) assert.ok(!CJK.test(v), v);
+console.log('test-i18n-en: battle log assertions passed');

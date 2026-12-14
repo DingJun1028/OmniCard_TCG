@@ -28,3 +28,9 @@
 - 維度信使 124 全池英文（競技場可玩池 201 筆已全覆蓋；124 池未進競技場的其餘卡待譯）。
 - 戰鬥 log、收藏冊獎勵牆與部分 UI 標籤仍為中文；卡面（卡名／類型／關鍵字／規則）與主要按鈕已雙語。
 - itch.io 上架（M5 後段）未做。
+
+## 戰鬥 log 雙語（2026-12-14）
+
+log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換，切換語言即重繪既有 log（不需重開對局）。覆蓋：FSM 六步（Declare／Target／Response Window／Resolve／State Check／Cleanup）、打出／攻擊／裝備（四槽 Weapon／Relic／Treasure／Armor）／陷阱觸發／覺醒姿態切換／協議覆寫／六式奧義（定版名＋規則）／收藏獎勵（18）與取得／奧義自選／關卡開始・通關・未通關／預組（4 套英文名）／新對局。卡名與效果文字取既有 201 筆英譯（`enName`／`enText`），正典用字 Core Bastion／Devotion／Seal（暫用，待裁決 Seal vs Embargo）。`src/i18n/en.mjs` 同步匯出 `FSM_PHASE_EN`／`SLOT_EN`／`REWARD_EN`／`DECK_EN`。
+
+未雙語（待裁決）：關卡標題與目標本文、收藏獎勵牆與圖鑑介面、alert 提示、124 池未進競技場卡英譯。
