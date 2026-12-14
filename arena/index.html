@@ -14,6 +14,13 @@ body.frame-score-50 .card,body.frame-score-100 .card,body.frame-score-200 .card{
 .acard.owned{border-color:#d4af37}.acard.seen{opacity:.75}.acard.unseen{opacity:.45}
 .rw{display:inline-block;margin:3px;padding:4px 8px;border:1px solid #334;border-radius:12px;font-size:12px}.rw.on{border-color:#d4af37;color:#ffd76a}.trap{background:#2a1440}.log{height:130px;overflow:auto;background:#05070f;padding:8px;border-radius:8px;font-size:12px;white-space:pre-wrap}
 h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
+#hand,#eunits,#punits,#album,#dropbox .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;align-items:start}
+#hand .card,#eunits .card,#punits .card,#album .acard,#dropbox .card{display:block;width:auto;margin:0;box-sizing:border-box;min-height:0}
+.card img.cimg,.acard img.cimg{height:auto;object-fit:cover}
+.acard .ph{display:flex;align-items:center;justify-content:center;aspect-ratio:5/7;border-radius:6px;margin-bottom:4px;background:#0f172a;color:#94a3b8;font-size:20px}
+#carddetail{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#carddetail .box{background:#16204a;border:1px solid #d4af37;border-radius:12px;max-width:420px;width:100%;max-height:92vh;overflow:auto;padding:14px;box-sizing:border-box}
+#carddetail img{width:100%;height:auto;aspect-ratio:5/7;object-fit:contain;border-radius:8px;display:block}
 </style></head><body>
 <h1>萬能卡牌 TCG 競技場</h1>
 <label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
@@ -39,6 +46,7 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 <button onclick="collReset()">重置收藏</button>
 <p id="collnote" style="font-size:12px">收藏存於本機瀏覽器（omnicard.collection.v1），清除瀏覽資料會遺失；進度不作為排名／比賽資格依據。分母卡冊 53 張，試玩限定 15 張只記見過。勝利 3 選 1 掉落、敗北保底 1 張；獎勵僅外觀／稱號／便利。</p>
 <div id="album"></div></div>
+<div id="carddetail" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
 <div class="log" id="log"></div>
 <script src="card-thumbs.js"></script>
 <script>
@@ -76,6 +84,7 @@ const TITLE_EN={'維度信使・見習':'Dimension Courier Apprentice','維度�
 const COLLECTION_UI_EN={heading:'Collection Album',progress:'Collection progress',secretArtSelection:'Secret Art Selection',randomUnselected:'Random (not selected)',rarityFilter:'Rarity Filter',all:'All',importLabel:'Import',note:'Collection is stored in this browser (omnicard.collection.v1); clearing browser data will erase it. Progress is not used for rankings or tournament eligibility. The codex denominator is 53 cards; 15 trial-limited cards are recorded as seen only. Victory drops: choose 1 of 3; defeat guarantees 1. Rewards are cosmetic, titles, or convenience only.',owned:'Owned',seen:'Seen',unseen:'Unseen',score:'Collection Score',nextTier:'to next tier',cards:'cards',wins:'Wins',losses:'Losses',complete:'Complete',corruptBackup:'Corrupt save backed up to',title:'Title',clickToEquip:'Click to equip',secretUnlocked:'Secret Art Selection unlocked; changes apply next game',secretLocked:'Own 25 cards to unlock Secret Art Selection (random for now)',dropHeading:'Match Drop',dropWin:'Victory: choose 1 of 3 to add to your collection:',dropLoss:'Defeat guarantee: 1 card, click to claim:'};
 const ALERT_EN={notUnlocked:'Not unlocked yet',notEnoughCpu:'Not enough CPU',equipFriendlyOnly:'Can only equip a friendly unit (JunAiKey cannot be equipped)',noEquipTarget:'No friendly unit to equip on the field; play a unit first',trapFull:'Trap zone is full (limit ',unitFull:'Unit zone is full (2×3)',selectAttacker:'Select a unit that can attack first',junaikeyNotTargetable:'JunAiKey cannot be targeted for attack (Rules v2.2.0)',awakeningCannotPlay:'Awakening cannot be played: ',secretCannotPlay:'Secret Art cannot be played: ',importDone:'Import complete (union merge)',importFailed:'Import failed: invalid collection JSON format',resetConfirm1:'Export a backup before resetting your collection. Reset anyway?',resetConfirm2:'Confirm again: collection progress will return to 0 cards and cannot be restored.'};
 function tr(zh,en){return LANG==='en'?en:zh}
+function winnerText(w){if(LANG!=='en')return w;return w.replace('空抽即敗，對手獲勝','Empty draw: you lose, opponent wins').replace('對手空抽，你獲勝！','Opponent drew from an empty deck: you win!').replace('你獲勝！','You win!').replace('對手獲勝','Opponent wins')}
 function alertB(zh,en){alert(tr(zh,en))}
 function reasonEn(r){return String(r||'').replace('場上沒有對應本體（','No matching base form on the field (').replace('CPU 不足（需 ','Not enough CPU (need ').replace('運算點不足（需 ','Not enough CPU (need ').replace('，目前 ',', have ').replace('）',')').replace('／',' / ')
  .replace('非覺醒卡','Not an Awakening card').replace('不在覺醒區','Not in the Awakening zone').replace('姿態切換被封鎖','Stance shift is blocked').replace('場上沒有荷米斯形態','No Hermes form on the field')
@@ -295,26 +304,27 @@ function playSecretArt(who='p'){if(!G||G.winner)return;
 function cardHtml(c,onclick,extra=''){const d=disp(c),en=LANG==='en';
  const stat=kind(c)==='equipment'?('+'+equipMods(c).atk+'/+' +equipMods(c).hp)
   :kind(c)==='junaikey'?(en?'Loyalty ':'忠誠 ')+(c.curHp??c.hp)
-  :effAtk(c)+'/'+(c.curHp??c.hp)+(c.equipment&&equipList(c).length?'（上限 '+effMaxHp(c)+'）':'');
- const eq=c.equipment&&equipList(c).length?'<br>'+(en?'Equipped: ':'裝備：')+equipList(c).map(x=>dispName(x)).join('、'):'';
+  :effAtk(c)+'/'+(c.curHp??c.hp)+(c.equipment&&equipList(c).length?tr('（上限 '+effMaxHp(c)+'）',' (max '+effMaxHp(c)+')'):'');
+ const eq=c.equipment&&equipList(c).length?'<br>'+(en?'Equipped: ':'裝備：')+equipList(c).map(x=>dispName(x)).join(en?', ':'、'):'';
  return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}" onclick="${onclick}" title="${d.text.replace(/"/g,'&quot;')}">${cardImg(c)}<b>${d.name}</b><br>${d.type} ${en?'Cost':'費'}${effCost(c)}${c.sealed?(en?' (Seal +2)':'（封緘+2）'):''} ${stat}${c.armor?(en?' Armor':' 護甲')+c.armor:''}${c.awakened?(en?' Awakened':' 覺醒'):''} ${c.rarity}<br>${d.kw}<br>${d.text.slice(0,en?90:40)}${eq}</span>`}
 function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('edeck').textContent=G.e.deck.length;
  $('ehand').textContent=G.e.hand.length;$('pdeck').textContent=G.p.deck.length;$('cpu').textContent=G.p.cpu+'/'+G.p.cpuMax;
- $('status').textContent=G.winner||('第 '+G.turn+' 回合');
- $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`)).join('')||'單位區（2×3）空';
- $('etraps').textContent='陷阱區 '+G.e.traps.length+'/'+G.r.trap;
- $('punits').innerHTML=G.p.units.map((c,i)=>cardHtml(c,`equipTarget(${i})`,sel===i||pendingEquip!=null?'sel':'')+(c.sick?' 疲勞':'')).join('')||'單位區（2×3）空';
- $('ptraps').innerHTML='陷阱區 '+G.p.traps.map(c=>dispName(c)).join('、')+' ('+G.p.traps.length+'/'+G.r.trap+')';
+ $('status').textContent=G.winner?winnerText(G.winner):tr('第 '+G.turn+' 回合','Turn '+G.turn);
+ $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`)).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
+ $('etraps').textContent=tr('陷阱區 ','Trap zone ')+G.e.traps.length+'/'+G.r.trap;
+ $('punits').innerHTML=G.p.units.map((c,i)=>cardHtml(c,`equipTarget(${i})`,sel===i||pendingEquip!=null?'sel':'')+(c.sick?tr(' 疲勞',' Exhausted'):'')).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
+ $('ptraps').innerHTML=tr('陷阱區 ','Trap zone ')+G.p.traps.map(c=>dispName(c)).join(tr('、',', '))+' ('+G.p.traps.length+'/'+G.r.trap+')';
  $('env').textContent=G.env?dispName(G.env):(LANG==='en'?'None':'無');
  $('hand').innerHTML=G.p.hand.map((c,i)=>cardHtml(c,`play(${i})`,pendingEquip===i?'sel':'')).join('');
- if(pendingEquip!=null&&G.p.hand[pendingEquip])$('status').textContent='選擇裝備目標：點選友方單位裝上 '+dispName(G.p.hand[pendingEquip]);
+ if(pendingEquip!=null&&G.p.hand[pendingEquip])$('status').textContent=tr('選擇裝備目標：點選友方單位裝上 ','Choose equip target: click a friendly unit to equip ')+dispName(G.p.hand[pendingEquip]);
  const sc=secretCond(G.p,G.e);
- $('secretinfo').textContent=G.p.secret?('你的奧義：'+G.p.secret.name+'（'+G.p.secret.cost+' 費）— '+G.p.secret.rules+(G.p.secretUsed?'（已打出，移出對局）':sc.ok?'（可打出）':'（'+sc.reason+'）')):'維度信使模式無奧義牌組（覺醒 4／備牌 6）';
- $('secretbtn').disabled=!sc.ok||!!G.winner;$('secretbtn').title=sc.ok?G.p.secret.rules:sc.reason;
+ const sa=G.p.secret,san=sa?(LANG==='en'?SECRET_ART_EN[sa.id].name:sa.name):'',sar=sa?(LANG==='en'?SECRET_ART_EN[sa.id].rules:sa.rules):'';
+ $('secretinfo').textContent=sa?tr('你的奧義：'+san+'（'+sa.cost+' 費）— '+sar+(G.p.secretUsed?'（已打出，移出對局）':sc.ok?'（可打出）':'（'+sc.reason+'）'),'Your Secret Art: '+san+' ('+sa.cost+' Cost) — '+sar+(G.p.secretUsed?' (played, removed from the game)':sc.ok?' (playable)':' ('+reasonEn(sc.reason)+')')):tr('維度信使模式無奧義牌組（覺醒 4／備牌 6）','No Secret Art deck in Dimension Courier mode (Awakening 4 / Sideboard 6)');
+ $('secretbtn').disabled=!sc.ok||!!G.winner;$('secretbtn').title=sc.ok?sar:tr(sc.reason,reasonEn(sc.reason));
  const awk=G.p.awakening||[];
- $('awakeninfo').textContent=awk.length||G.e.awakening?.length?('你的覺醒區 '+awk.length+' 張／對手覺醒區 '+(G.e.awakening||[]).length+' 張'+(G.p.postureLock?'（姿態切換被封鎖）':'')):'本模式無覺醒區（選 DC01 預組啟用覺醒 4）';
+ $('awakeninfo').textContent=awk.length||G.e.awakening?.length?tr('你的覺醒區 '+awk.length+' 張／對手覺醒區 '+(G.e.awakening||[]).length+' 張'+(G.p.postureLock?'（姿態切換被封鎖）':''),'Your Awakening zone '+awk.length+' / Opponent Awakening zone '+(G.e.awakening||[]).length+(G.p.postureLock?' (stance shift blocked)':'')):tr('本模式無覺醒區（選 DC01 預組啟用覺醒 4）','No Awakening zone in this mode (pick a DC01 deck to enable Awakening 4)');
  $('awakenbtns').innerHTML=awk.map(c=>{const ac=awakeningCond(G.p,c);
-  return `<button ${ac.ok&&!G.winner?'':'disabled'} title="${ac.ok?disp(c).text:ac.reason}" onclick="playAwakening('${c.id}')">${dispName(c)}（${c.cost} ${LANG==='en'?'Cost':'費'} ${c.atk}/${c.hp}）${ac.ok?'':' — '+ac.reason}</button>`}).join(' ');
+  return `<button ${ac.ok&&!G.winner?'':'disabled'} title="${ac.ok?disp(c).text:tr(ac.reason,reasonEn(ac.reason))}" onclick="playAwakening('${c.id}')">${dispName(c)}（${c.cost} ${LANG==='en'?'Cost':'費'} ${c.atk}/${c.hp}）${ac.ok?'':' — '+tr(ac.reason,reasonEn(ac.reason))}</button>`}).join(' ');
  $('log').textContent=G.log.slice(-40).map(x=>typeof x==='string'?x:(LANG==='en'?x.en:x.zh)).join('\n');$('log').scrollTop=1e6}
 /* 收藏冊（移植 COLLECTION-REWARDS 定版；核心邏輯同步 src/collection/collection.mjs） */
 const COLL_KEY='omnicard.collection.v1';
@@ -359,7 +369,7 @@ function settle(win){if(!G||G.settled)return;G.settled=true;campaignOnEnd(win);
  if(!unowned.length)cand=[...CODEX].sort((a,b)=>(RSCORE[b.rarity]||0)-(RSCORE[a.rarity]||0)).slice(0,win?3:1);
  else cand=[...sh2(unowned.filter(c=>COLL.seen[c.id])),...sh2(unowned.filter(c=>!COLL.seen[c.id]))].slice(0,win?3:1);
  collSave();
- $('dropbox').innerHTML='<b>'+tr('對局結算掉落',COLLECTION_UI_EN.dropHeading)+'</b> — '+(win?tr('勝利 3 選 1，點一張加入收藏：',COLLECTION_UI_EN.dropWin):tr('敗北保底 1 張，點選領取：',COLLECTION_UI_EN.dropLoss))+'<br>'+cand.map(c=>`<span class="card" onclick="claimDrop('${c.id}')">${cardImg(c)}<b>${dispName(c)}</b><br>${c.id} ${c.rarity}</span>`).join('');
+ $('dropbox').innerHTML='<b>'+tr('對局結算掉落',COLLECTION_UI_EN.dropHeading)+'</b> — '+(win?tr('勝利 3 選 1，點一張加入收藏：',COLLECTION_UI_EN.dropWin):tr('敗北保底 1 張，點選領取：',COLLECTION_UI_EN.dropLoss))+'<div class="cards">'+cand.map(c=>`<span class="card" onclick="claimDrop('${c.id}')">${cardImg(c)}<b>${dispName(c)}</b><br>${c.id} ${c.rarity}</span>`).join('')+'</div>';
  renderCollection()}
 function claimDrop(id){$('dropbox').innerHTML='';collGrant(id);log('收藏取得：'+id+'，擁有 '+collDerive().owned+' / '+CODEX.length,'Collection acquired: '+id+', owned '+collDerive().owned+' / '+CODEX.length)}
 function collEquip(slot,id){const r=REWARDS.find(x=>x[0]===id);
@@ -381,7 +391,13 @@ function renderCollection(){if(!$('collinfo'))return;const d=collDerive();
  $('album').innerHTML=CODEX.filter(c=>!f||c.rarity===f).map(c=>{
   const st=COLL.owned[c.id]?'owned':COLL.seen[c.id]?'seen':'unseen';
   const label=st==='owned'?tr('擁有',COLLECTION_UI_EN.owned)+' ×'+COLL.owned[c.id].copies:st==='seen'?tr('見過',COLLECTION_UI_EN.seen):tr('未見',COLLECTION_UI_EN.unseen);
-  return `<span class="acard ${st}" onclick="markSeen('${c.id}');renderCollection()">${st==='unseen'?'':cardImg(c)}<b>${st==='unseen'?'？？？':dispName(c)}</b><br>${c.id} ${c.rarity}<br>${label}</span>`}).join('')}
+  return `<span class="acard ${st}" ${st==='unseen'?'':`onclick="showCardDetail('${c.id}')" title="${tr('點擊看詳情','Click for details')}"`}>${st==='unseen'?'<span class="ph">？？？</span>':cardImg(c)}<b>${st==='unseen'?'？？？':dispName(c)}</b><br>${c.id} ${c.rarity}<br>${label}</span>`}).join('')}
+function showCardDetail(id){const c=CODEX.find(x=>x.id===id);if(!c||(!COLL.owned[id]&&!COLL.seen[id]))return;const d=disp(c),st=COLL.owned[id]?tr('擁有','Owned')+' ×'+COLL.owned[id].copies:tr('見過','Seen');
+ const stat=c.atk!=null?(' '+c.atk+'/'+c.hp):c.hp!=null?(' '+tr('忠誠','Loyalty')+' '+c.hp):'';
+ $('carddetailbody').innerHTML=cardImg(c)+'<h2>'+d.name+'</h2><p>'+c.id+' · '+d.type+' · '+tr('費','Cost')+' '+c.cost+stat+' · '+c.rarity+' · '+st+'</p>'+(d.kw?'<p>'+d.kw+'</p>':'')+'<p>'+d.text+'</p>';
+ $('carddetailclose').textContent=tr('關閉','Close');$('carddetail').style.display='flex'}
+function closeCardDetail(){$('carddetail').style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardDetail()});
 function collExport(){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify({...COLL,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}));
  a.download='omnicard-collection.json';a.click()}
@@ -409,11 +425,13 @@ document.addEventListener('change',e=>{
 renderCollection();
 
 const UI_EN=[['h1','OmniCard TCG Arena'],['title','OmniCard TCG Arena']];
-function applyLang(){document.documentElement.lang=LANG==='en'?'en':'zh-TW';
- const map={'萬能卡牌 TCG 競技場':'OmniCard TCG Arena','新對局':'New Game','結束回合':'End Turn','攻擊主堡':'Attack Core Bastion','打出奧義':'Play Secret Art','匯出收藏 JSON':'Export Collection JSON','重置收藏':'Reset Collection','開始關卡':'Start Stage'};
- document.querySelectorAll('h1,button').forEach(el=>{const t=el.textContent.trim();
-  if(LANG==='en'&&map[t]){el.dataset.zh=t;el.textContent=map[t]}
-  else if(LANG!=='en'&&el.dataset.zh){el.textContent=el.dataset.zh}});
+const ARENA_UI_EN={'萬能卡牌 TCG 競技場':'OmniCard TCG Arena','語言/Language':'Language','卡池':'Card Pool','模式':'Mode','預組':'Deck','新對局':'New Game','結束回合':'End Turn','攻擊主堡':'Attack Core Bastion','打出奧義':'Play Secret Art','匯出收藏 JSON':'Export Collection JSON','重置收藏':'Reset Collection','開始關卡':'Start Stage','關卡':'Stage','正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）':'Campaign Stages (Prologue + 8 Chapters + 25 Installments = 34 stages, unlock in order)','對手':'Opponent','我方':'You','主堡':'Core Bastion','牌組':'Deck','手牌':'Hand','環境':'Environment','無':'None','手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）':'Hand (click to play; for equipment, click it then a friendly unit; select a unit then click an enemy unit / Core Bastion to attack)','六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）':'Six Secret Arts (separate deck, 1 per deck, outside the 30-card main deck)','覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）':'Awakening Zone (Dimension Courier separate zone, 4 cards, not in main deck; base in play + pay to stance-shift, damage taken is kept)','關閉':'Close',
+ 'OmniCard 68 卡池（sets/omnicard-68）':'OmniCard 68 Pool (sets/omnicard-68)','維度信使 26 張試玩':'Dimension Courier 26 Trial','DC01 31 張 MVP':'DC01 31 MVP','DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）':'DC02 Olympus Storm (9 exclusive + DC01 base)','DC03 深海霸主（專屬 7＋DC01 基礎）':'DC03 Deep Sea Overlord (7 exclusive + DC01 base)','DC04 星穹裁決（專屬 6＋DC01 基礎）':'DC04 Celestial Judgment (6 exclusive + DC01 base)','DC05 聖火守護（專屬 6＋DC01 基礎）':'DC05 Sacred Flame Guardian (6 exclusive + DC01 base)','NS01 瓦爾哈拉（專屬 16＋DC01 基礎）':'NS01 Valhalla (16 exclusive + DC01 base)','EG01 赫利奧波利斯（專屬 16＋DC01 基礎）':'EG01 Heliopolis (16 exclusive + DC01 base)','TK01 高天原（專屬 16＋DC01 基礎）':'TK01 Takamagahara (16 exclusive + DC01 base)','維度信使 124 全池（sets/dimension-courier-124）':'Dimension Courier 124 Full Pool (sets/dimension-courier-124)','OmniCard 正典（主堡30/陷阱2）':'OmniCard Canon (Core Bastion 30 / Traps 2)','維度信使（主堡25/陷阱3）':'Dimension Courier (Core Bastion 25 / Traps 3)','隨機組牌':'Random Deck','DC01 預組・奧林匹斯三神協同':'DC01 Deck · Olympus Triad Synergy','DC01 預組・鐵壁特快':'DC01 Deck · Ironwall Express','DC01 預組・日珥信標':'DC01 Deck · Prominence Beacon','DC01 預組・冥河引渡':'DC01 Deck · Styx Ferry','一式・真見（5 費）':'Art I · True Sight (5 Cost)','二式・善緣（6 費）':'Art II · Benevolent Bond (6 Cost)','三式・美詠（6 費）':'Art III · Hymn of Beauty (6 Cost)','四式・信約（7 費）':'Art IV · Covenant of Trust (7 Cost)','五式・通達（7 費）':'Art V · Mastery of Connection (7 Cost)','六式・終始歸一（8 費）':'Art VI · Unity of Beginning and End (8 Cost)'};
+function applyLang(){document.documentElement.lang=LANG==='en'?'en':'zh-TW';document.title=tr('萬能卡牌 TCG 競技場','OmniCard TCG Arena');
+ const skip=new Set(['log','album','hand','eunits','punits','rewards','dropbox','secretinfo','awakeninfo','awakenbtns','campinfo','campobj','collinfo','status','etraps','ptraps','mytitle','secrethint','carddetailbody']);
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('script,style')||[...skip].some(id=>p.closest('#'+id)))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{if(n._zh==null)n._zh=n.textContent;const key=n._zh.trim();if(ARENA_ARENA_UI_EN[key])n.textContent=LANG==='en'?n._zh.replace(key,ARENA_UI_EN[key]):n._zh});
  const setT=(id,zh,en)=>{const el=$(id);if(el)el.textContent=tr(zh,en)};
  setT('collheading','收藏冊',COLLECTION_UI_EN.heading);setT('secretselectlabel','奧義自選',COLLECTION_UI_EN.secretArtSelection);setT('secretselectrandom','隨機（未自選）',COLLECTION_UI_EN.randomUnselected);setT('collfilterlabel','稀有度篩選',COLLECTION_UI_EN.rarityFilter);setT('collfilterall','全部',COLLECTION_UI_EN.all);setT('collimportlabel','匯入',COLLECTION_UI_EN.importLabel);
  const note=$('collnote');if(note){if(!note.dataset.zh)note.dataset.zh=note.textContent;note.textContent=LANG==='en'?COLLECTION_UI_EN.note:note.dataset.zh}
