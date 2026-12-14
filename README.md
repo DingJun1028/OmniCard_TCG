@@ -13,8 +13,9 @@
 - `src/cards/` 卡面參數與型別
 - `sets/omnicard-68/` OmniCard 68 卡池（v2.2.0 遷移）
 - `sets/dimension-courier-124/` 維度信使 124 卡池（雙軌）
-- `arena/` 競技場（卡池可切換：OmniCard 68／維度信使 26 試玩；含收藏冊與六式奧義獨立牌組）
+- `arena/` 競技場（卡池可切換：OmniCard 68／維度信使 26 試玩／DC01 31 張 MVP；含收藏冊、六式奧義與 DC01 三神預組，見 `docs/DC01-DECKS.md`）
 - `src/secret-arts/` 六式奧義定義與施放條件（獨立牌組、奧義自選，見 `docs/SECRET-ARTS.md`）
+- `src/decks/` DC01 31 張 MVP 與三神預組（主30/覺醒4/備牌6，旗艦平均 2.67 費）
 - `src/collection/` 收藏冊核心邏輯（分母 53、門檻 10/25/40/53、加權滿分 261，見 `docs/COLLECTION.md`）
 - `docs/` 規則、遷移計畫、卡池
 - `tests/` 斷言測試
