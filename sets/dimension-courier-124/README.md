@@ -3,3 +3,5 @@
 正典化：主將→主堡。與 sets/omnicard-68 共用卡面參數、不直接併池；規則差異（主堡25HP/陷阱≤3/覺醒4/備牌6）由 src/engine/rules.ts 參數區分。
 渲染：ShuffleKit 750×1050、出血36px、安全區678×978、9種 Theme_Style、空值隱藏（shufflekit.pdf）。
 待裁決：封緘 Seal vs Embargo、PB 對齊、插畫51% vs 正典48%（維持48%）、紙材310–330gsm vs 350gsm。
+
+正傳總綱：[`docs/MAIN-STORY.md`](../../docs/MAIN-STORY.md)。
