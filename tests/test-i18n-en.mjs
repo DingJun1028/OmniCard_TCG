@@ -4,7 +4,7 @@ import { CARD_EN, TYPE_EN, KW_EN, SECRET_ART_EN, cardEn } from '../src/i18n/en.m
 
 const byPool = {};
 for (const k of Object.keys(CARD_EN)) byPool[k.split(':')[0]] = (byPool[k.split(':')[0]] || 0) + 1;
-assert.deepEqual(byPool, { courier: 26, dc01: 31, omnicard68: 68, dc02: 9, dc03: 7, dc04: 6, dc05: 6, ns01: 16, eg01: 16, tk01: 16 });
+assert.deepEqual(byPool, { courier: 26, dc01: 31, omnicard68: 68, dc02: 9, dc03: 7, dc04: 6, dc05: 6, ns01: 16, eg01: 16, tk01: 16, courier124: 15 });
 
 const CJK = /[\u4e00-\u9fff]/;
 for (const [k, v] of Object.entries(CARD_EN)) {
@@ -30,7 +30,7 @@ for (const [p, id] of [['dc02','DC02-002'],['dc03','DC03-002'],['dc04','DC04-002
 assert.match(cardEn('dc05', 'DC05-001').text, /Core Bastion/);
 assert.equal(TYPE_EN['專屬聖物'], 'Signature Relic');
 assert.equal(KW_EN['劍氣拔刀'], 'Drawn Blade');
-console.log('test-i18n-en: all assertions passed (201 entries)');
+console.log('test-i18n-en: all assertions passed (216 entries)');
 
 // battle log bilingual (2026-12-14)
 import { FSM_PHASE_EN, SLOT_EN, REWARD_EN, DECK_EN } from '../src/i18n/en.mjs';
@@ -72,3 +72,29 @@ for (const v of [...Object.values(TIER_EN), ...Object.values(TITLE_EN), ...Objec
   assert.ok(!/Planeswalker|Sacrifice/i.test(v), v);
 }
 console.log('test-i18n-en: collection reward wall + alert assertions passed');
+
+// Dimension Courier 124 full pool (2026-12-14): all 124 resolve in English;
+// 109 reuse the identical card's existing translation, 15 are courier124:*.
+import fs from 'node:fs';
+import { courier124En, courier124Source } from '../src/i18n/en.mjs';
+const courier124 = JSON.parse(fs.readFileSync(new URL('../sets/dimension-courier-124/cards.json', import.meta.url), 'utf8')).cards;
+assert.equal(courier124.length, 124);
+const srcCount = {};
+for (const c of courier124) {
+  const e = courier124En(c.Card_ID);
+  assert.ok(e?.name && e?.text, c.Card_ID);
+  assert.ok(!CJK.test(e.name), `CJK in 124 name ${c.Card_ID}`);
+  assert.ok(!CJK.test(e.text), `CJK in 124 text ${c.Card_ID}`);
+  assert.ok(!/Planeswalker|Sacrifice/i.test(e.name + e.text), `canon 124 ${c.Card_ID}`);
+  assert.equal(cardEn('courier124', c.Card_ID), e, c.Card_ID);
+  assert.ok(TYPE_EN[c.Card_Type], `TYPE_EN ${c.Card_Type}`);
+  for (const kw of c.Keywords.matchAll(/【([^】]+)】/g))
+    assert.ok(KW_EN[kw[1]], `KW_EN ${kw[1]} (${c.Card_ID})`);
+  const src = courier124Source(c.Card_ID);
+  srcCount[src] = (srcCount[src] || 0) + 1;
+}
+assert.deepEqual(srcCount, { dc01: 31, courier124: 15, courier: 2, dc02: 9, dc03: 7, dc04: 6, dc05: 6, ns01: 16, eg01: 16, tk01: 16 });
+assert.match(courier124En('OM01-004').text, /Core Bastion/);
+assert.equal(TYPE_EN['雙神合體'], 'Dual-God Fusion');
+assert.equal(KW_EN['維度同調 4'], 'Dimension Attunement 4');
+console.log('test-i18n-en: Dimension Courier 124 assertions passed (124/124)');

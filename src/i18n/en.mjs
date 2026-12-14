@@ -1,4 +1,4 @@
-// English card faces (2026-12-14; stage pools 76 added same day). Key: `${pool}:${id}` — ids collide across pools.
+// English card faces (2026-12-14; stage pools 76 and Dimension Courier 124 completed same day). Key: `${pool}:${id}` — ids collide across pools.
 // Canon: JunAiKey / Core Bastion / Devotion / Omni Finale; 封緘 = Seal (pending ruling vs Embargo).
 export const CARD_EN = {
  "courier:DC01-001": {
@@ -804,10 +804,70 @@ export const CARD_EN = {
  "tk01:TK01-016": {
   "name": "Spectral Decoding Scroll: Four Divine Realms Accord",
   "text": "The equipped minion counts as all factions at once; whenever you trigger a Rune Trap card or Protocol Override, draw 1 card from your deck and it costs -1."
+ } ,
+ "courier124:DC01-032": {
+  "name": "Radiance-Engraved Metal Plate",
+  "text": "Whenever the equipped minion causes an enemy unit to be shuffled into its deck or Sealed, a random card in your hand permanently costs -1. Friendly minions in the equipped minion's row take half spell damage."
+ } ,
+ "courier124:DC01-033": {
+  "name": "Omni Encrypted Navigation Terminal",
+  "text": "At the start of your turn, look at the leftmost and rightmost cards in the opponent's hand. When targeted by an attack, you may spend 1 Energy to shift to an adjacent empty cell and cancel that attack (once per turn)."
+ } ,
+ "courier124:DC01-034": {
+  "name": "Hermes' Swiftness: Lossless Airmail",
+  "text": "Search your deck for the 2 lowest-cost Spell cards and add them to your hand; if you played a minion with Dash this turn, this card costs 0 and that minion gains 2 Armor."
+ } ,
+ "courier124:OM01-001": {
+  "name": "Chaos Primordial · Cronus",
+  "text": "On entry: shuffle all other minions and equipment on both fields into their owners' decks, and reset both players' maximum Energy Crystals to 5."
+ } ,
+ "courier124:OM01-002": {
+  "name": "Hourglass of Time: Entropy Reversal Device",
+  "text": "When the equipped minion attacks, the target and enemy minions in adjacent cells fall Dormant for 2 turns; whenever the enemy draws a card, a random card in their hand costs +1."
+ } ,
+ "courier124:OM01-003": {
+  "name": "Genesis Dispatch · Omni-Dimensional Apostle Hermes",
+  "text": "On entry: remove all debuffs and Overload locks from your side, gain 2 Starlight, and set 1 Trap card. When Dimension Attunement 4 is met, this gains Double Strike and double Attack this turn."
+ } ,
+ "courier124:OM01-004": {
+  "name": "Omni Scepter: Primordial Twin-Serpent Ultimate Form",
+  "text": "The equipped minion counts as all factions at once, and its attacks ignore Armor, Stealth, and Trap interruption; after killing a minion, restore 3 Health to your Core Bastion and draw 1 card."
+ } ,
+ "courier124:OM01-005": {
+  "name": "Four Divine Realms United Army: Rainbow Bridge Airdrop Formation",
+  "text": "Search your deck for up to 2 minions of different factions and add them to your hand; if Dimension Attunement 3 is met, instead summon them directly to your empty cells and give them Dash."
+ } ,
+ "courier124:OM01-006": {
+  "name": "Odin × Zeus: Twin Kings' Thunder Judgment",
+  "text": "On entry: deal 4 true damage to the entire enemy field and exile the 2 highest-cost cards in the enemy hand; this gains +2 Attack for each Overload lock you have."
+ } ,
+ "courier124:OM01-007": {
+  "name": "Ra × Amaterasu: Twin Suns' Eternal Flare",
+  "text": "On entry: gain 3 Starlight and set 2 Trap cards from your graveyard; at the end of each turn, deal 3 holy damage to the entire enemy field and give your entire field 2 Armor."
+ } ,
+ "courier124:OM01-008": {
+  "name": "Athena × Anubis: Scales of Absolute Order",
+  "text": "On entry: adjust both players' hand sizes and field minion counts down to match the smaller side, and give your entire field 4 Armor and Immune to Single-Targeting."
+ } ,
+ "courier124:OM01-009": {
+  "name": "Ares × Susanoo: Thunder-Flame Formation-Breaking Twin Blades",
+  "text": "On entry: destroy all Armor and barriers on the entire enemy field; after each enemy minion kill, immediately reset Drawn Blade and attack again."
+ } ,
+ "courier124:OM01-010": {
+  "name": "New Alexandria · Genesis Server Room Zero",
+  "text": "The first card of a different faction each player plays each turn costs -2; whenever Dimension Attunement 4 is met, that player immediately restores 3 Energy Crystals and draws 2 cards."
+ } ,
+ "courier124:OM01-011": {
+  "name": "Spacetime Anchor: Rollback Refused",
+  "text": "Your entire field's minions and equipment are immune this turn to shuffle-into-deck, exile, and return-to-hand effects; draw 1 card."
+ } ,
+ "courier124:OM01-012": {
+  "name": "Four-Dimensional Mirror Reflection Array",
+  "text": "Triggers when the enemy plays a board-clear effect or a Leader entry skill: your entire field is immune to that effect, and deal 3 true damage to the enemy Core Bastion."
  }
 };
-export const TYPE_EN = {"單位": "Unit", "隨從": "Minion", "覺醒隨從": "Awakened Minion", "首領隨從": "Leader Minion", "覺醒首領": "Awakened Leader", "偵察隨從": "Scout Minion", "機械隨從": "Mech Minion", "法術": "Spell", "瞬發法術": "Instant Spell", "戰術法術": "Tactical Spell", "指揮官指令": "Commander Order", "首領指令": "Leader Order", "神器": "Artifact", "專屬寶具": "Signature Treasure", "專屬武器": "Signature Weapon", "專屬防具": "Signature Armor", "陷阱": "Trap", "符文陷阱": "Rune Trap", "環境": "Environment", "結界": "Ward", "資源": "Resource", "事件": "Event", "問題狀況": "Problem", "問題解決": "Solution", "JunAiKey": "JunAiKey", "專屬聖物": "Signature Relic"};
-export const KW_EN = {"速攻": "Dash", "超速攻": "Super Dash", "先攻": "First Strike", "貫穿": "Pierce", "帷幕": "Shroud", "嘲諷": "Taunt", "飛行": "Flying", "隱匿": "Stealth", "繞牆": "Wall Bypass", "遠程": "Ranged", "超遠程": "Super Ranged", "陷阱": "Trap", "雙重打擊": "Double Strike", "全場嘲諷": "Board Taunt", "神盾共鳴": "Aegis Resonance", "光學偏折": "Optical Deflection", "無傷反擊": "Unscathed Counter", "死線處決": "Deadline Execution", "破盾專精": "Shield-Breaking", "潮汐領域": "Tide Domain", "威壓": "Pressure", "雷霆連鎖": "Thunder Chain", "治癒光環": "Healing Aura", "淨化": "Purify", "符文超載": "Rune Overload", "全知視野": "Omniscient Vision", "數據偽裝": "Data Camouflage", "抗寒護盾": "Cold Shield", "數據封存": "Data Seal", "遺物移交": "Relic Handover", "靜默破除": "Silent Breach", "零度刺擊": "Zero-Degree Thrust", "能量吸收": "Energy Absorption", "日珥推力": "Prominence Thrust", "冥河徵收": "Styx Levy", "暗網支配": "Darknet Dominion", "冥河領域": "Styx Domain", "靈魂虹吸": "Soul Siphon", "魂能汲取": "Soul Drain", "永恆禁錮": "Eternal Imprisonment", "力場護盾": "Force Shield", "全域環境": "Global Environment", "破甲倍擊": "Armor-Breaking Double Strike", "全場淹沒": "Board Submerge", "海嘯貫穿": "Tsunami Pierce", "深海濺射": "Deep Sea Splash", "全場電弧": "Board Arc", "絕對領域": "Absolute Domain", "連鎖電弧": "Chain Arc", "聖火庇護": "Sacred Flame Shelter", "永續循環": "Eternal Cycle", "聖火淨化": "Sacred Flame Purification", "星辰充能": "Starlight Charge", "耀斑貫穿": "Flare Pierce", "真實視界": "True Sight Vision", "靈魂天秤": "Soul Scales", "死線鎖定": "Deadline Lock", "天秤均衡": "Balance", "沙暴隱匿": "Sandstorm Stealth", "吞日蝕月": "Sun-and-Moon Devourer", "星辰運算": "Starlight Computation", "星輝護甲": "Starlight Armor", "全場耀斑": "Board Flare", "絕對航道": "Absolute Course", "均衡裁決": "Balanced Judgment", "跨界共鳴": "Cross-Realm Resonance", "必中貫穿": "Certain-Hit Pierce", "破隱雷達": "Stealth-Breaking Radar", "能量協律": "Energy Harmony", "劇毒代碼": "Venom Code", "過載轉化": "Overload Conversion", "唯一密鑰": "Unique Key", "神樂結界": "Kagura Ward", "天岩戶破除": "Iwato Breach", "鏡像反制": "Mirror Counter", "電磁裂甲": "Electromagnetic Armor Rend", "八重核心": "Eightfold Core", "霸體": "Super Armor", "全場神樂": "Board Kagura", "永夜淨化": "Eternal Night Purification", "全維度通行": "Omni-Dimensional Passage", "劍氣拔刀": "Drawn Blade", "神樂共鳴": "Kagura Resonance"};
+export const TYPE_EN = {"單位": "Unit", "隨從": "Minion", "覺醒隨從": "Awakened Minion", "首領隨從": "Leader Minion", "覺醒首領": "Awakened Leader", "偵察隨從": "Scout Minion", "機械隨從": "Mech Minion", "法術": "Spell", "瞬發法術": "Instant Spell", "戰術法術": "Tactical Spell", "指揮官指令": "Commander Order", "首領指令": "Leader Order", "神器": "Artifact", "專屬寶具": "Signature Treasure", "專屬武器": "Signature Weapon", "專屬防具": "Signature Armor", "陷阱": "Trap", "符文陷阱": "Rune Trap", "環境": "Environment", "結界": "Ward", "資源": "Resource", "事件": "Event", "問題狀況": "Problem", "問題解決": "Solution", "JunAiKey": "JunAiKey", "專屬聖物": "Signature Relic", "雙神合體": "Dual-God Fusion", "戰場環境": "Battlefield Environment"};
+export const KW_EN = {"速攻": "Dash", "超速攻": "Super Dash", "先攻": "First Strike", "貫穿": "Pierce", "帷幕": "Shroud", "嘲諷": "Taunt", "飛行": "Flying", "隱匿": "Stealth", "繞牆": "Wall Bypass", "遠程": "Ranged", "超遠程": "Super Ranged", "陷阱": "Trap", "雙重打擊": "Double Strike", "全場嘲諷": "Board Taunt", "神盾共鳴": "Aegis Resonance", "光學偏折": "Optical Deflection", "無傷反擊": "Unscathed Counter", "死線處決": "Deadline Execution", "破盾專精": "Shield-Breaking", "潮汐領域": "Tide Domain", "威壓": "Pressure", "雷霆連鎖": "Thunder Chain", "治癒光環": "Healing Aura", "淨化": "Purify", "符文超載": "Rune Overload", "全知視野": "Omniscient Vision", "數據偽裝": "Data Camouflage", "抗寒護盾": "Cold Shield", "數據封存": "Data Seal", "遺物移交": "Relic Handover", "靜默破除": "Silent Breach", "零度刺擊": "Zero-Degree Thrust", "能量吸收": "Energy Absorption", "日珥推力": "Prominence Thrust", "冥河徵收": "Styx Levy", "暗網支配": "Darknet Dominion", "冥河領域": "Styx Domain", "靈魂虹吸": "Soul Siphon", "魂能汲取": "Soul Drain", "永恆禁錮": "Eternal Imprisonment", "力場護盾": "Force Shield", "全域環境": "Global Environment", "破甲倍擊": "Armor-Breaking Double Strike", "全場淹沒": "Board Submerge", "海嘯貫穿": "Tsunami Pierce", "深海濺射": "Deep Sea Splash", "全場電弧": "Board Arc", "絕對領域": "Absolute Domain", "連鎖電弧": "Chain Arc", "聖火庇護": "Sacred Flame Shelter", "永續循環": "Eternal Cycle", "聖火淨化": "Sacred Flame Purification", "星辰充能": "Starlight Charge", "耀斑貫穿": "Flare Pierce", "真實視界": "True Sight Vision", "靈魂天秤": "Soul Scales", "死線鎖定": "Deadline Lock", "天秤均衡": "Balance", "沙暴隱匿": "Sandstorm Stealth", "吞日蝕月": "Sun-and-Moon Devourer", "星辰運算": "Starlight Computation", "星輝護甲": "Starlight Armor", "全場耀斑": "Board Flare", "絕對航道": "Absolute Course", "均衡裁決": "Balanced Judgment", "跨界共鳴": "Cross-Realm Resonance", "必中貫穿": "Certain-Hit Pierce", "破隱雷達": "Stealth-Breaking Radar", "能量協律": "Energy Harmony", "劇毒代碼": "Venom Code", "過載轉化": "Overload Conversion", "唯一密鑰": "Unique Key", "神樂結界": "Kagura Ward", "天岩戶破除": "Iwato Breach", "鏡像反制": "Mirror Counter", "電磁裂甲": "Electromagnetic Armor Rend", "八重核心": "Eightfold Core", "霸體": "Super Armor", "全場神樂": "Board Kagura", "永夜淨化": "Eternal Night Purification", "全維度通行": "Omni-Dimensional Passage", "劍氣拔刀": "Drawn Blade", "神樂共鳴": "Kagura Resonance", "神權調度": "Divine Dispatch", "路徑優化": "Path Optimization", "脫離航線": "Off Course", "時間回滾": "Time Rollback", "絕對霸體": "Absolute Super Armor", "時空停滯": "Spacetime Stasis", "維度同調 3": "Dimension Attunement 3", "維度同調 4": "Dimension Attunement 4", "全協議解放": "Full Protocol Release", "符文超載 1": "Rune Overload 1", "符文超載 2": "Rune Overload 2", "符文超載 3": "Rune Overload 3"};
 export const SECRET_ART_EN = {
  "ART-1": {
   "name": "First Art · True Sight",
@@ -834,7 +894,22 @@ export const SECRET_ART_EN = {
   "rules": "Your JunAiKey loses 5 Loyalty; destroy all enemy units and the enemy Core Bastion loses 5 Health."
  }
 };
-export function cardEn(pool, id) { return CARD_EN[pool + ':' + id] || null; }
+// Dimension Courier 124 (2026-12-14): 109 cards reuse the identical card's
+// existing translation (dc01 31 / courier 2 / dc02-dc05 28 / ns01-eg01-tk01 48);
+// the remaining 15 (DC01-032..034, OM01-001..012) are stored as courier124:*.
+export function courier124Source(id) {
+  const [set, num] = id.split('-'); const n = Number(num);
+  if (set === 'DC01') return n <= 31 ? 'dc01' : (n >= 35 ? 'courier' : 'courier124');
+  if (['DC02','DC03','DC04','DC05','NS01','EG01','TK01'].includes(set)) return set.toLowerCase();
+  return 'courier124'; // OM01
+}
+export function courier124En(id) {
+  return CARD_EN['courier124:' + id] || CARD_EN[courier124Source(id) + ':' + id] || null;
+}
+export function cardEn(pool, id) {
+  if (pool === 'courier124') return courier124En(id);
+  return CARD_EN[pool + ':' + id] || null;
+}
 
 // Battle log (2026-12-14): entries stored as {zh,en} in arena, rendered per LANG.
 // FSM phases, equipment slots, collection rewards and DC01 deck names:
