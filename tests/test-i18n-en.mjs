@@ -4,7 +4,7 @@ import { CARD_EN, TYPE_EN, KW_EN, SECRET_ART_EN, cardEn } from '../src/i18n/en.m
 
 const byPool = {};
 for (const k of Object.keys(CARD_EN)) byPool[k.split(':')[0]] = (byPool[k.split(':')[0]] || 0) + 1;
-assert.deepEqual(byPool, { courier: 26, dc01: 31, omnicard68: 68 });
+assert.deepEqual(byPool, { courier: 26, dc01: 31, omnicard68: 68, dc02: 9, dc03: 7, dc04: 6, dc05: 6, ns01: 16, eg01: 16, tk01: 16 });
 
 const CJK = /[\u4e00-\u9fff]/;
 for (const [k, v] of Object.entries(CARD_EN)) {
@@ -24,4 +24,10 @@ assert.deepEqual(Object.values(SECRET_ART_EN).map(x => x.name.split('· ')[1]),
   ['True Sight', 'Benevolent Bond', 'Hymn of Beauty', 'Covenant of Trust', 'Mastery of Connection', 'Unity of Beginning and End']);
 assert.equal(TYPE_EN['單位'], 'Unit');
 assert.equal(KW_EN['速攻'], 'Dash');
-console.log('test-i18n-en: all assertions passed (125 entries)');
+// stage pools: 76 entries, spot-check each pool + canon terms
+for (const [p, id] of [['dc02','DC02-002'],['dc03','DC03-002'],['dc04','DC04-002'],['dc05','DC05-005'],['ns01','NS01-008'],['eg01','EG01-007'],['tk01','TK01-008']])
+  assert.ok(cardEn(p, id)?.name, p + ':' + id);
+assert.match(cardEn('dc05', 'DC05-001').text, /Core Bastion/);
+assert.equal(TYPE_EN['專屬聖物'], 'Signature Relic');
+assert.equal(KW_EN['劍氣拔刀'], 'Drawn Blade');
+console.log('test-i18n-en: all assertions passed (201 entries)');

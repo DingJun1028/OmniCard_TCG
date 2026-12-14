@@ -1,4 +1,4 @@
-// English card faces (2026-12-14). Key: `${pool}:${id}` — ids collide across pools.
+// English card faces (2026-12-14; stage pools 76 added same day). Key: `${pool}:${id}` — ids collide across pools.
 // Canon: JunAiKey / Core Bastion / Devotion / Omni Finale; 封緘 = Seal (pending ruling vs Embargo).
 export const CARD_EN = {
  "courier:DC01-001": {
@@ -500,10 +500,314 @@ export const CARD_EN = {
  "omnicard68:SOLUTION-TRUST-FRACTURE": {
   "name": "Resolution: Trust Fracture",
   "text": "Trust fracture repaired with Omni runes and the evolution engine; expected entropy reduction severity × 0.5. The solver draws 1 card; if you control a JunAiKey, it may gain +1 Loyalty instead."
+ },
+ "dc02:DC02-001": {
+  "name": "Annihilation Armament · Ares",
+  "text": "On entry: destroy all Armor of an enemy front-row target and deal 2 damage to it. Berserk: whenever this takes damage and survives, it permanently gains +2 Attack."
+ },
+ "dc02:DC02-002": {
+  "name": "Crimson Calamity · War God Ares",
+  "text": "On entry: destroy all enemy minions and barriers with Attack ≤2. Link: whenever Hermes triggers a return-to-hand effect, Ares immediately gains +2 Attack and attacks once for free."
+ },
+ "dc02:DC02-003": {
+  "name": "Siege Kinetic Spear",
+  "text": "When attacking a target with Armor or Taunt, this attack's Attack is doubled and ignores the target's damage-reduction passives."
+ },
+ "dc02:DC02-004": {
+  "name": "Seventh Armored Company: Heavy Assault Trooper",
+  "text": "After attacking, forcibly push the target back 1 cell; if it cannot move, it permanently loses Taunt instead."
+ },
+ "dc02:DC02-005": {
+  "name": "Gravity Anchor: Forced Engagement",
+  "text": "Drag an enemy back-row minion into an empty enemy front-row cell; it takes +2 damage from all sources this turn."
+ },
+ "dc02:DC02-006": {
+  "name": "Flame Backlash Mine",
+  "text": "Triggers when an enemy minion moves or shifts between cells: deal 3 fire damage to it and it cannot attack this turn."
+ },
+ "dc02:DC02-007": {
+  "name": "New Alexandria · Rainstorm Lockdown Night",
+  "text": "All Ranged attacks have reduced range (cannot strike the back row directly); all units with the Stealth or Mercury tag cost -1."
+ },
+ "dc02:DC02-008": {
+  "name": "Stratosphere · Blazing Corona Storm",
+  "text": "At end of turn, deal 1 burn damage to all minions without Armor on both sides; all Solar and Warfire minions have +1 Attack."
+ },
+ "dc02:DC02-009": {
+  "name": "Styx · Data Silence Domain",
+  "text": "Both players' hand limit is reduced to 7; whenever a player draws a 2nd card in a single turn, they must randomly discard 1 hand card."
+ },
+ "dc03:DC03-001": {
+  "name": "Deep Sea Overlord · Poseidon",
+  "text": "On entry: up to 2 enemy front-row cells become Submerged 1 (minions there cannot move next turn and have -2 Attack). Surge: whenever you play a sea spell, gain 1 temporary Energy."
+ },
+ "dc03:DC03-002": {
+  "name": "Raging Sea Emperor · Complete Poseidon",
+  "text": "On entry: push all enemy front-row minions back to the back row (or return them to hand if the back row is full), and deal 2 water-pressure damage to all enemies. Link: whenever Hermes or Athena triggers displacement or a shield, Poseidon unleashes a free 3-damage Tidal Strike."
+ },
+ "dc03:DC03-003": {
+  "name": "Sea God's Trident: Atlantis",
+  "text": "When the equipped minion attacks, the target's cell becomes Submerged 1, and enemy units in the same column (front and back rows) take 2 splash damage."
+ },
+ "dc03:DC03-004": {
+  "name": "Triton · Tide Vanguard",
+  "text": "On entry: if the target cell is Submerged, gain +2/+1 and draw 1 card."
+ },
+ "dc03:DC03-005": {
+  "name": "Atlantis · Deep Sea Pressure",
+  "text": "All fire and burn damage is halved; at end of turn, the center front-row cell on both sides automatically becomes Submerged 1."
+ },
+ "dc03:DC03-006": {
+  "name": "Tsunami Backflow: Forced Ebb",
+  "text": "Forcibly push an enemy front-row minion back to the back row and put it to sleep for 1 turn; if there is no empty cell behind it, it costs +2 and returns to hand instead."
+ },
+ "dc03:DC03-007": {
+  "name": "Abyss Vortex Trap",
+  "text": "Triggers when an enemy minion in a Submerged cell attacks or activates an ability: negate that action and drag it underwater (temporarily exiled for 1 turn)."
+ },
+ "dc04:DC04-001": {
+  "name": "Celestial Judgment · Zeus",
+  "text": "On entry: deal 4 lightning damage to an enemy front-row target; if it dies, the remaining damage arcs to adjacent enemy units. Sky Resonance: the first Dual-God Link you trigger each turn restores 2 extra Energy Crystals."
+ },
+ "dc04:DC04-002": {
+  "name": "King of Gods · Sky Zeus",
+  "text": "On entry: deal 3 true damage to all enemy minions, and clear all enemy Environment and Trap cards. Link: while Hermes or Apollo is in play, Zeus's Attack is doubled and it gains Pierce."
+ },
+ "dc04:DC04-003": {
+  "name": "Thunder Scepter: Summit of Olympus",
+  "text": "When the equipped minion attacks, deal 2 chain-arc damage to the cells on both sides of the target; minions hit cannot activate abilities next turn."
+ },
+ "dc04:DC04-004": {
+  "name": "Sky Law Enforcer",
+  "text": "On entry: if you control another chief god, draw 1 card and gain 1 Armor."
+ },
+ "dc04:DC04-005": {
+  "name": "Olympus · Thundercloud Judgment Domain",
+  "text": "The 1st spell each player plays each turn costs -1; at end of turn, deal 2 lightning damage to the minion with the highest Health in play."
+ },
+ "dc04:DC04-006": {
+  "name": "High-Voltage Arc Counter Grid",
+  "text": "Triggers when the enemy plays a 3rd card in the same turn: deal 2 damage to all enemy minions, and the enemy's remaining Energy this turn becomes 0."
+ },
+ "dc05:DC05-001": {
+  "name": "Sanctuary Guardian · Hestia",
+  "text": "On entry: remove all negative statuses (including Seal) from all your minions and hand cards, and restore 4 Health to your Core Bastion. End of turn: restore 3 Health to your most damaged minion."
+ },
+ "dc05:DC05-002": {
+  "name": "Eternal Sacred Flame · Hearth Goddess Hestia",
+  "text": "On entry: shuffle up to 2 non-awakened minions from your graveyard into your deck, and your Core Bastion gains 5 Shield. Link: when Hermes or Athena would take lethal damage, spend 3 of Hestia's Health to prevent its death and leave it at 1 Health."
+ },
+ "dc05:DC05-003": {
+  "name": "Eternal Sacred Flame Lantern",
+  "text": "All friendly units in the equipped minion's row are immune to burn and Submerged negative statuses; whenever your Core Bastion regains Health, draw 1 card (once per turn)."
+ },
+ "dc05:DC05-004": {
+  "name": "Olympus · Sacred Flame Sanctuary",
+  "text": "Each Core Bastion takes at most 4 combat damage at a time; at end of turn, both Core Bastions restore 2 Health."
+ },
+ "dc05:DC05-005": {
+  "name": "Lightspeed Aegis · Hermes & Athena",
+  "text": "On entry: all friendly units gain 4 Armor, and the 2 highest-cost cards in the enemy hand gain Seal 2. Attacks take no counterattack damage, and excess damage is also converted into Shield for your Core Bastion."
+ },
+ "dc05:DC05-006": {
+  "name": "Corona Thunder · Zeus & Apollo",
+  "text": "On entry: destroy all enemy minions with Health ≤5, and clear all enemy back-field Trap and Environment cards. Once per turn, you may fire a free orbital lightning strike dealing 4 true damage to the enemy Core Bastion."
+ },
+ "eg01:EG01-001": {
+  "name": "Solar Barque Navigator · Quantum Ra",
+  "text": "On entry: gain 2 Starlight; whenever you accumulate 3 Starlight, automatically deal 2 holy burn damage to all enemies and restore 2 Health to your Core Bastion."
+ },
+ "eg01:EG01-002": {
+  "name": "Eye of the Sun God: Horus Holographic Goggles",
+  "text": "The equipped minion ignores enemy Stealth and Mist; whenever the enemy sets a Trap card, immediately draw 1 card and that Trap costs +1."
+ },
+ "eg01:EG01-003": {
+  "name": "Sky Falcon · Mobile Horus",
+  "text": "On entry: deal 2 damage to an enemy back-row minion; if the target dies, gain First Strike and ascend into the Orbital Hover Zone."
+ },
+ "eg01:EG01-004": {
+  "name": "Underworld Judge · Quantum Anubis",
+  "text": "On entry: compare both players' hand sizes; the player with more cards must randomly exile hand cards until both hands are equal. While Balanced, this gains Pierce and +2/+2."
+ },
+ "eg01:EG01-005": {
+  "name": "Feather of Truth · Ma'at",
+  "text": "On entry: if both sides have the same number of minions in play, draw 2 cards and all your minions gain 2 Armor."
+ },
+ "eg01:EG01-006": {
+  "name": "Sandsea Dispatch · Desert Trench Coat Hermes",
+  "text": "On entry: gain 2 Starlight, and an enemy front-row minion has -2 Attack this turn; after attacking, this may shift to an adjacent empty cell for free."
+ },
+ "eg01:EG01-007": {
+  "name": "Apophis · Chaos Shadow Serpent",
+  "text": "On entry: devour all Starlight and Energy Shields on both sides; at end of turn, deal true damage to the enemy Core Bastion equal to the number of points devoured."
+ },
+ "eg01:EG01-008": {
+  "name": "Heliopolis · Golden Obelisk Array",
+  "text": "Whenever either player casts their first spell each turn, they gain 1 Starlight; all Flying and Ranged units in play have +1 Attack."
+ },
+ "eg01:EG01-009": {
+  "name": "Anubis's Soul Scales",
+  "text": "Choose 2 minions in play and set both minions' Attack and Health to the average of their combined totals (rounded up)."
+ },
+ "eg01:EG01-010": {
+  "name": "Quicksand Pyramid Trap",
+  "text": "Triggers when an enemy minion makes a direct attack: it becomes Quicksand-Bound (cannot attack or move next turn), and you gain 1 Starlight."
+ },
+ "eg01:EG01-011": {
+  "name": "Scribe of Truth · Quantum Thoth",
+  "text": "On entry: look at the top 4 cards of your deck, add 1 spell among them to your hand and gain 1 Starlight, then shuffle the rest back. Whenever you achieve Balance, draw 1 card."
+ },
+ "eg01:EG01-012": {
+  "name": "Heliopolis · Scarab Guard",
+  "text": "On entry: if you have at least 1 Starlight, gain +2 Armor. Deathrattle: restore 2 Health to your Core Bastion."
+ },
+ "eg01:EG01-013": {
+  "name": "Barque of the Sun God: Heliopolis",
+  "text": "On entry: spend all your Starlight; for each point spent, deal 2 holy true damage to all enemy minions. Link: while Hermes or Quantum Ra is in play, all your minions are immune to negative statuses."
+ },
+ "eg01:EG01-014": {
+  "name": "Anubis's Underworld Scepter",
+  "text": "When the equipped minion attacks, if both sides have the same number of minions in play, this attack ignores the target's Armor and exiles any unit it kills directly (no Deathrattle)."
+ },
+ "eg01:EG01-015": {
+  "name": "Star-Orbit Calibration Compass: Triple Protocol",
+  "text": "The equipped minion counts as Radiance, Valhalla, and Starlight Ancient Kingdom factions at once; the first time you cast a spell each turn, gain 1 Starlight and remove 1 overload lock."
+ },
+ "eg01:EG01-016": {
+  "name": "Eclipse Reversal: Sandstorm Mirage",
+  "text": "Triggers when an enemy minion attacks or casts a single-target spell: redirect the target randomly to another friendly minion you control, and gain 1 Starlight."
+ },
+ "ns01:NS01-001": {
+  "name": "One-Eyed Sage · Quantum Odin",
+  "text": "On entry: look at the opponent's hand and the top 3 cards of their deck; exile 1 of those cards. If you have locked overload Energy, draw 2 cards."
+ },
+ "ns01:NS01-002": {
+  "name": "Eternal Spear: Gungnir Orbital System",
+  "text": "Attacks ignore Stealth, Evasion, and Trap interruption; after killing a minion, deal 3 true damage to the enemy Core Bastion."
+ },
+ "ns01:NS01-003": {
+  "name": "Thunder Hammer · Mecha Thor",
+  "text": "On entry: deal 2 arc damage to all enemy front-row minions and destroy the target's Force Shield."
+ },
+ "ns01:NS01-004": {
+  "name": "Valkyrie Mecha · Brunhild",
+  "text": "Whenever one of your minions dies, search your graveyard for a minion costing ≤3, add it to hand, and it costs -1."
+ },
+ "ns01:NS01-005": {
+  "name": "Trickster Hacker · Shadow Loki",
+  "text": "On entry: transform into a copy of any other minion in play (keeping Stealth), and swap a random enemy hand card with one of yours for 1 turn."
+ },
+ "ns01:NS01-006": {
+  "name": "Polar Dispatch · Cold-Weather Hermes",
+  "text": "On entry: unlock all your Energy Crystals locked by Rune Overload; if any were unlocked, draw 1 card immediately and gain First Strike."
+ },
+ "ns01:NS01-007": {
+  "name": "Rainbow Bridge · Cross-Dimensional Gate",
+  "text": "The first minion each player summons each turn may be deployed directly to any empty cell (ignoring front/back row limits) and gains Dash."
+ },
+ "ns01:NS01-008": {
+  "name": "Ragnarok: Final Defense Protocol",
+  "text": "Destroy all non-commander minions on both sides; for each unit destroyed this way, restore 2 Health to your Core Bastion and gain 1 Armor."
+ },
+ "ns01:NS01-009": {
+  "name": "Rainbow Bridge Watcher · Heimdall",
+  "text": "All enemy Stealth units lose Stealth; whenever the enemy summons a minion from anywhere other than hand, draw 1 card."
+ },
+ "ns01:NS01-010": {
+  "name": "Harvest and Chariot · Freyja",
+  "text": "On entry: remove 1 Rune Overload lock of yours, restore 2 Health to all your mech minions, and give them 1 Armor."
+ },
+ "ns01:NS01-011": {
+  "name": "World Serpent · Jormungandr",
+  "text": "On entry: all enemy minions gain Data Corruption (permanently -1/-1 at end of turn); whenever the enemy plays a spell, this gains +1/+1."
+ },
+ "ns01:NS01-012": {
+  "name": "Sun-Devouring Wolf · Fenrir",
+  "text": "On entry: devour an enemy front-row minion with Attack ≤4 and gain all of its Attack; when this leaves play, return the devoured minion to the enemy hand."
+ },
+ "ns01:NS01-013": {
+  "name": "World Tree · Quantum Mainframe Core",
+  "text": "The equipped minion's cell is immune to displacement; whenever your Rune Overload locks Energy, deal that much true damage to the enemy Core Bastion."
+ },
+ "ns01:NS01-014": {
+  "name": "Olympus Expedition: Solar Drop Pod",
+  "text": "If Hermes is in play, summon a Radiance or Solar minion costing ≤4 directly from your deck to the front row, and give it 2 Armor."
+ },
+ "ns01:NS01-015": {
+  "name": "World Tree Branch: System Reset Key",
+  "text": "The equipped minion is immune to viruses and corruption; spend 2 Energy to completely clear any 1 Environment card or abnormal status in play and draw 1 card."
+ },
+ "ns01:NS01-016": {
+  "name": "Valhalla Summoning Protocol: Song of the Valkyries",
+  "text": "Triggers when one of your minions is killed during the enemy turn: immediately summon a Valhalla minion from your deck with a different name and lower cost than the fallen minion into its cell."
+ },
+ "tk01:TK01-001": {
+  "name": "Amaterasu Omikami · Radiant Empress",
+  "text": "On entry: remove all Stealth and negative Environment effects from the enemy side, give all your minions 2 Armor, and draw 2 cards."
+ },
+ "tk01:TK01-002": {
+  "name": "Yata Mirror: Holographic Reflection Matrix",
+  "text": "Whenever the enemy casts a single-target spell on the equipped minion or makes a ranged attack against it, copy that effect and reflect it onto a random enemy unit."
+ },
+ "tk01:TK01-003": {
+  "name": "Susanoo · Thunder Swordsman",
+  "text": "On entry: deal 2 lightning slash damage to the entire enemy front row; if any minion dies, immediately regain the Drawn Blade stance and this may attack again."
+ },
+ "tk01:TK01-004": {
+  "name": "Ame-no-Murakumo: High-Frequency Electromagnetic Katana",
+  "text": "When the equipped minion makes a Drawn Blade attack, it ignores all of the target's Armor and damage-reduction passives, and cells adjacent to the target fall asleep for 1 turn."
+ },
+ "tk01:TK01-005": {
+  "name": "Tsukuyomi · Night Shadow Assassin",
+  "text": "On entry: the 2 lowest-cost cards in the enemy hand gain Seal 1; at night or in shadow environments, this permanently has +2 Attack."
+ },
+ "tk01:TK01-006": {
+  "name": "Yasakani Magatama: Psychic Amplifier",
+  "text": "The first time you set a Rune Trap card each turn, immediately restore 1 Energy Crystal and restore 2 Health to your Core Bastion."
+ },
+ "tk01:TK01-007": {
+  "name": "Japanese-Style Dispatch · Haori Coat Hermes",
+  "text": "On entry: search your deck for 1 Rune Trap card and set it directly in your back field (no cost), and the opponent's highest-cost hand card gains Seal 1."
+ },
+ "tk01:TK01-008": {
+  "name": "Yamata no Orochi · Eight-Headed Data Beast",
+  "text": "On entry, gain 3 layers of Regeneration Shield; whenever this loses 1 layer, randomly destroy an enemy minion or a back-field Trap card."
+ },
+ "tk01:TK01-009": {
+  "name": "Takamagahara · Neon Senbon Torii",
+  "text": "Both players' back-field Trap limit is raised to 4; whenever any player triggers a Trap card, that player draws 1 card."
+ },
+ "tk01:TK01-010": {
+  "name": "Shikigami Summoning: Holographic Paper Crane Array",
+  "text": "Summon two 1/2 Electromagnetic Paper Crane Shikigami with Flying and Taunt into empty front-row cells; if Hermes is in play, draw an extra card."
+ },
+ "tk01:TK01-011": {
+  "name": "Iai Counter: Sakura Blizzard Phantom",
+  "text": "Triggers when an enemy minion declares an attack on one of your minions: your defending unit immediately gains Drawn Blade (First Strike and +2 Attack) and counterattacks first."
+ },
+ "tk01:TK01-012": {
+  "name": "Ama-no-Iwato Seal: Eternal Night Isolation",
+  "text": "Triggers when the enemy has drawn or searched a total of 2 cards in a single turn: lock the entire enemy hand until the next turn's preparation phase (no hand cards may be played this turn)."
+ },
+ "tk01:TK01-013": {
+  "name": "Inari Envoy · Holographic Fox Miko",
+  "text": "On entry: if you have a set Rune Trap card in your back field, draw 1 card and restore 2 Health to your Core Bastion."
+ },
+ "tk01:TK01-014": {
+  "name": "Takemikazuchi · Electromagnetic Heavy General",
+  "text": "On entry: destroy all Armor of an enemy front-row minion, and deal 3 electromagnetic piercing damage to its column (front and back rows)."
+ },
+ "tk01:TK01-015": {
+  "name": "Amaterasu · Solar Kagura Complete Form",
+  "text": "On entry: set up to 2 Rune Trap cards directly from your deck or graveyard into your back field (no cost), and all enemy minions permanently have -2 Attack. Link: whenever Hermes or Susanoo makes a Drawn Blade attack, Amaterasu deals 3 holy damage to the enemy Core Bastion for free."
+ },
+ "tk01:TK01-016": {
+  "name": "Spectral Decoding Scroll: Four Divine Realms Accord",
+  "text": "The equipped minion counts as all factions at once; whenever you trigger a Rune Trap card or Protocol Override, draw 1 card from your deck and it costs -1."
  }
 };
-export const TYPE_EN = {"單位": "Unit", "隨從": "Minion", "覺醒隨從": "Awakened Minion", "首領隨從": "Leader Minion", "覺醒首領": "Awakened Leader", "偵察隨從": "Scout Minion", "機械隨從": "Mech Minion", "法術": "Spell", "瞬發法術": "Instant Spell", "戰術法術": "Tactical Spell", "指揮官指令": "Commander Order", "首領指令": "Leader Order", "神器": "Artifact", "專屬寶具": "Signature Treasure", "專屬武器": "Signature Weapon", "專屬防具": "Signature Armor", "陷阱": "Trap", "符文陷阱": "Rune Trap", "環境": "Environment", "結界": "Ward", "資源": "Resource", "事件": "Event", "問題狀況": "Problem", "問題解決": "Solution", "JunAiKey": "JunAiKey"};
-export const KW_EN = {"速攻": "Dash", "超速攻": "Super Dash", "先攻": "First Strike", "貫穿": "Pierce", "帷幕": "Shroud", "嘲諷": "Taunt", "飛行": "Flying", "隱匿": "Stealth", "繞牆": "Wall Bypass", "遠程": "Ranged", "超遠程": "Super Ranged", "陷阱": "Trap", "雙重打擊": "Double Strike", "全場嘲諷": "Board Taunt", "神盾共鳴": "Aegis Resonance", "光學偏折": "Optical Deflection", "無傷反擊": "Unscathed Counter", "死線處決": "Deadline Execution", "破盾專精": "Shield-Breaking", "潮汐領域": "Tide Domain", "威壓": "Pressure", "雷霆連鎖": "Thunder Chain", "治癒光環": "Healing Aura", "淨化": "Purify", "符文超載": "Rune Overload", "全知視野": "Omniscient Vision", "數據偽裝": "Data Camouflage", "抗寒護盾": "Cold Shield", "數據封存": "Data Seal", "遺物移交": "Relic Handover", "靜默破除": "Silent Breach", "零度刺擊": "Zero-Degree Thrust", "能量吸收": "Energy Absorption", "日珥推力": "Prominence Thrust", "冥河徵收": "Styx Levy", "暗網支配": "Darknet Dominion", "冥河領域": "Styx Domain", "靈魂虹吸": "Soul Siphon", "魂能汲取": "Soul Drain", "永恆禁錮": "Eternal Imprisonment", "力場護盾": "Force Shield"};
+export const TYPE_EN = {"單位": "Unit", "隨從": "Minion", "覺醒隨從": "Awakened Minion", "首領隨從": "Leader Minion", "覺醒首領": "Awakened Leader", "偵察隨從": "Scout Minion", "機械隨從": "Mech Minion", "法術": "Spell", "瞬發法術": "Instant Spell", "戰術法術": "Tactical Spell", "指揮官指令": "Commander Order", "首領指令": "Leader Order", "神器": "Artifact", "專屬寶具": "Signature Treasure", "專屬武器": "Signature Weapon", "專屬防具": "Signature Armor", "陷阱": "Trap", "符文陷阱": "Rune Trap", "環境": "Environment", "結界": "Ward", "資源": "Resource", "事件": "Event", "問題狀況": "Problem", "問題解決": "Solution", "JunAiKey": "JunAiKey", "專屬聖物": "Signature Relic"};
+export const KW_EN = {"速攻": "Dash", "超速攻": "Super Dash", "先攻": "First Strike", "貫穿": "Pierce", "帷幕": "Shroud", "嘲諷": "Taunt", "飛行": "Flying", "隱匿": "Stealth", "繞牆": "Wall Bypass", "遠程": "Ranged", "超遠程": "Super Ranged", "陷阱": "Trap", "雙重打擊": "Double Strike", "全場嘲諷": "Board Taunt", "神盾共鳴": "Aegis Resonance", "光學偏折": "Optical Deflection", "無傷反擊": "Unscathed Counter", "死線處決": "Deadline Execution", "破盾專精": "Shield-Breaking", "潮汐領域": "Tide Domain", "威壓": "Pressure", "雷霆連鎖": "Thunder Chain", "治癒光環": "Healing Aura", "淨化": "Purify", "符文超載": "Rune Overload", "全知視野": "Omniscient Vision", "數據偽裝": "Data Camouflage", "抗寒護盾": "Cold Shield", "數據封存": "Data Seal", "遺物移交": "Relic Handover", "靜默破除": "Silent Breach", "零度刺擊": "Zero-Degree Thrust", "能量吸收": "Energy Absorption", "日珥推力": "Prominence Thrust", "冥河徵收": "Styx Levy", "暗網支配": "Darknet Dominion", "冥河領域": "Styx Domain", "靈魂虹吸": "Soul Siphon", "魂能汲取": "Soul Drain", "永恆禁錮": "Eternal Imprisonment", "力場護盾": "Force Shield", "全域環境": "Global Environment", "破甲倍擊": "Armor-Breaking Double Strike", "全場淹沒": "Board Submerge", "海嘯貫穿": "Tsunami Pierce", "深海濺射": "Deep Sea Splash", "全場電弧": "Board Arc", "絕對領域": "Absolute Domain", "連鎖電弧": "Chain Arc", "聖火庇護": "Sacred Flame Shelter", "永續循環": "Eternal Cycle", "聖火淨化": "Sacred Flame Purification", "星辰充能": "Starlight Charge", "耀斑貫穿": "Flare Pierce", "真實視界": "True Sight Vision", "靈魂天秤": "Soul Scales", "死線鎖定": "Deadline Lock", "天秤均衡": "Balance", "沙暴隱匿": "Sandstorm Stealth", "吞日蝕月": "Sun-and-Moon Devourer", "星辰運算": "Starlight Computation", "星輝護甲": "Starlight Armor", "全場耀斑": "Board Flare", "絕對航道": "Absolute Course", "均衡裁決": "Balanced Judgment", "跨界共鳴": "Cross-Realm Resonance", "必中貫穿": "Certain-Hit Pierce", "破隱雷達": "Stealth-Breaking Radar", "能量協律": "Energy Harmony", "劇毒代碼": "Venom Code", "過載轉化": "Overload Conversion", "唯一密鑰": "Unique Key", "神樂結界": "Kagura Ward", "天岩戶破除": "Iwato Breach", "鏡像反制": "Mirror Counter", "電磁裂甲": "Electromagnetic Armor Rend", "八重核心": "Eightfold Core", "霸體": "Super Armor", "全場神樂": "Board Kagura", "永夜淨化": "Eternal Night Purification", "全維度通行": "Omni-Dimensional Passage", "劍氣拔刀": "Drawn Blade", "神樂共鳴": "Kagura Resonance"};
 export const SECRET_ART_EN = {
  "ART-1": {
   "name": "First Art · True Sight",
