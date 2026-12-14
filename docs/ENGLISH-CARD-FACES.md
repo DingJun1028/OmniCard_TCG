@@ -33,4 +33,8 @@
 
 log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換，切換語言即重繪既有 log（不需重開對局）。覆蓋：FSM 六步（Declare／Target／Response Window／Resolve／State Check／Cleanup）、打出／攻擊／裝備（四槽 Weapon／Relic／Treasure／Armor）／陷阱觸發／覺醒姿態切換／協議覆寫／六式奧義（定版名＋規則）／收藏獎勵（18）與取得／奧義自選／關卡開始・通關・未通關／預組（4 套英文名）／新對局。卡名與效果文字取既有 201 筆英譯（`enName`／`enText`），正典用字 Core Bastion／Devotion／Seal（暫用，待裁決 Seal vs Embargo）。`src/i18n/en.mjs` 同步匯出 `FSM_PHASE_EN`／`SLOT_EN`／`REWARD_EN`／`DECK_EN`。
 
-未雙語（待裁決）：關卡標題與目標本文、收藏獎勵牆與圖鑑介面、alert 提示、124 池未進競技場卡英譯。
+未雙語（待裁決）：收藏獎勵牆與圖鑑介面、alert 提示、124 池未進競技場卡英譯。
+
+## 關卡標題雙語（2026-12-14）
+
+34 關（序章＋八章＋「繼續」25 篇）標題與目標全譯，鍵值為關卡 `id`（`src/i18n/en.mjs` 匯出 `STAGE_EN`，競技場內嵌同步版）；篇章標籤另以 `STAGE_ARC_EN` 對照中文 arc。英文模式下關卡選單（篇章／標題／敵主堡）、已通關進度與下一關、目標／獎勵／來源行、關卡開始・通關・未通關 log 皆顯示英文，切換語言即重繪（`applyLang` → `renderCampaign`），不需重開對局。譯名沿用卡面定版（Annihilation Armament · Ares、Deep Sea Overlord · Poseidon、Celestial Judgment · Zeus、Gilded Priest、Ironwall Express、Prominence Beacon、Styx Ferry、Olympus Triad Synergy）；正典用字 Core Bastion／Seal（暫用，待裁決 Seal vs Embargo）。註：continue-21 中文 arc 標「繼續・第3季」而標題為第四季，英文照原文對照、未擅改，待裁決是否修正中文 arc。

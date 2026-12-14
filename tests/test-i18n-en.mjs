@@ -40,3 +40,21 @@ assert.equal(Object.keys(REWARD_EN).length, 18);
 assert.equal(Object.keys(DECK_EN).length, 4);
 for (const v of [...Object.values(REWARD_EN), ...Object.values(DECK_EN)]) assert.ok(!CJK.test(v), v);
 console.log('test-i18n-en: battle log assertions passed');
+
+// campaign stage titles/objectives bilingual (2026-12-14)
+import { STAGE_EN, STAGE_ARC_EN} from '../src/i18n/en.mjs';
+import { CAMPAIGN_STAGES} from '../src/campaign/campaign.mjs';
+assert.equal(Object.keys(STAGE_EN).length, 34);
+assert.deepEqual(Object.keys(STAGE_EN).sort(), CAMPAIGN_STAGES.map(s => s.id).sort());
+for (const st of CAMPAIGN_STAGES) {
+const e = STAGE_EN[st.id];
+assert.ok(e.title && e.objective, st.id);
+assert.ok(!CJK.test(e.title), `CJK in stage title ${st.id}`);
+assert.ok(!CJK.test(e.objective), `CJK in stage objective ${st.id}`);
+assert.ok(!/Planeswalker|Sacrifice/i.test(e.title + e.objective), `canon ${st.id}`);
+assert.ok(e.objective.includes('Core Bastion (' + st.enemyHp + ' Health)'), st.id);
+assert.ok(STAGE_ARC_EN[st.arc] &&!CJK.test(STAGE_ARC_EN[st.arc]), st.arc);
+}
+assert.match(STAGE_EN['main-prologue'].title, /First Letter Between Dimensions/);
+assert.match(STAGE_EN['continue-25'].title, /Genesis Bell Tolls/);
+console.log('test-i18n-en: campaign stage assertions passed (34 stages)');
