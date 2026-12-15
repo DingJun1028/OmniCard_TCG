@@ -25,28 +25,28 @@
 
 ## 待裁決
 
-- 封緘英文名：暫用 **Seal**（vs Embargo），定版後全域替換。
+- 封緘英文名：**Seal**（2026-12-15 定版，全域寫回）。
 - （已完成 2026-12-14）戰鬥 log、34 關標題、收藏獎勵牆與 alert 皆已雙語，見下節；124 全池英文見末節（`CARD_EN` 216 筆）。
 - itch.io 上架（M5 後段）未做。
 
 ## 戰鬥 log 雙語（2026-12-14）
 
-log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換，切換語言即重繪既有 log（不需重開對局）。覆蓋：FSM 六步（Declare／Target／Response Window／Resolve／State Check／Cleanup）、打出／攻擊／裝備（四槽 Weapon／Relic／Treasure／Armor）／陷阱觸發／覺醒姿態切換／協議覆寫／六式奧義（定版名＋規則）／收藏獎勵（18）與取得／奧義自選／關卡開始・通關・未通關／預組（4 套英文名）／新對局。卡名與效果文字取既有英譯（現 `CARD_EN` 216 筆）（`enName`／`enText`），正典用字 Core Bastion／Devotion／Seal（暫用，待裁決 Seal vs Embargo）。`src/i18n/en.mjs` 同步匯出 `FSM_PHASE_EN`／`SLOT_EN`／`REWARD_EN`／`DECK_EN`。
+log 條目以 `{zh, en}` 並存，顯示依語言選單（`LANG`）即時切換，切換語言即重繪既有 log（不需重開對局）。覆蓋：FSM 六步（Declare／Target／Response Window／Resolve／State Check／Cleanup）、打出／攻擊／裝備（四槽 Weapon／Relic／Treasure／Armor）／陷阱觸發／覺醒姿態切換／協議覆寫／六式奧義（定版名＋規則）／收藏獎勵（18）與取得／奧義自選／關卡開始・通關・未通關／預組（4 套英文名）／新對局。卡名與效果文字取既有英譯（現 `CARD_EN` 216 筆）（`enName`／`enText`），正典用字 Core Bastion／Devotion／Seal（2026-12-15 定版）。`src/i18n/en.mjs` 同步匯出 `FSM_PHASE_EN`／`SLOT_EN`／`REWARD_EN`／`DECK_EN`。
 
 
 ## 關卡標題雙語（2026-12-14）
 
-34 關（序章＋八章＋「繼續」25 篇）標題與目標全譯，鍵值為關卡 `id`（`src/i18n/en.mjs` 匯出 `STAGE_EN`，競技場內嵌同步版）；篇章標籤另以 `STAGE_ARC_EN` 對照中文 arc。英文模式下關卡選單（篇章／標題／敵主堡）、已通關進度與下一關、目標／獎勵／來源行、關卡開始・通關・未通關 log 皆顯示英文，切換語言即重繪（`applyLang` → `renderCampaign`），不需重開對局。譯名沿用卡面定版（Annihilation Armament · Ares、Deep Sea Overlord · Poseidon、Celestial Judgment · Zeus、Gilded Priest、Ironwall Express、Prominence Beacon、Styx Ferry、Olympus Triad Synergy）；正典用字 Core Bastion／Seal（暫用，待裁決 Seal vs Embargo）。註：continue-21 中文 arc 標「繼續・第3季」而標題為第四季，英文照原文對照、未擅改，待裁決是否修正中文 arc。
+34 關（序章＋八章＋「繼續」25 篇）標題與目標全譯，鍵值為關卡 `id`（`src/i18n/en.mjs` 匯出 `STAGE_EN`，競技場內嵌同步版）；篇章標籤另以 `STAGE_ARC_EN` 對照中文 arc。英文模式下關卡選單（篇章／標題／敵主堡）、已通關進度與下一關、目標／獎勵／來源行、關卡開始・通關・未通關 log 皆顯示英文，切換語言即重繪（`applyLang` → `renderCampaign`），不需重開對局。譯名沿用卡面定版（Annihilation Armament · Ares、Deep Sea Overlord · Poseidon、Celestial Judgment · Zeus、Gilded Priest、Ironwall Express、Prominence Beacon、Styx Ferry、Olympus Triad Synergy）；正典用字 Core Bastion／Seal（2026-12-15 定版）。註：continue-21 中文 arc 標「繼續・第3季」而標題為第四季，英文照原文對照、未擅改，待裁決是否修正中文 arc。
 
 ## 收藏獎勵牆與 alert 雙語（2026-12-14）
 
 英文模式下收藏冊全介面顯示英文：標題 Collection Album、進度（Owned／Seen／Collection Score／Tier／Title／Wins・Losses）、18 獎勵牆（REWARD_EN 名稱＋Click to equip）、圖鑑三態（Owned ×n／Seen／Unseen）、奧義自選與稀有度篩選標籤、匯入標籤、收藏說明、對局結算掉落（Match Drop）。稱號定版：Dimension Courier Apprentice／Dimension Courier／Omni Collector／Friend of the First Architect；階級 Getting Started／Tier I–III／Complete Codex。`src/i18n/en.mjs` 匯出 `TIER_EN`／`TITLE_EN`／`COLLECTION_UI_EN`／`ALERT_EN`，競技場內嵌同步版，切換語言即重繪（`applyLang` → `renderCollection`）。
 
-alert／confirm 全雙語（收藏獎勵牆與圖鑑介面亦已雙語，見上段）：覺醒／奧義不可打出（含原因英譯 `reasonEn`）、CPU 不足、裝備限制、陷阱／單位區上限、先選可攻擊單位、JunAiKey 不可被攻擊指定、尚未解鎖、匯入完成／失敗、重置收藏二次確認。待裁決：封緘 Seal vs Embargo。
+alert／confirm 全雙語（收藏獎勵牆與圖鑑介面亦已雙語，見上段）：覺醒／奧義不可打出（含原因英譯 `reasonEn`）、CPU 不足、裝備限制、陷阱／單位區上限、先選可攻擊單位、JunAiKey 不可被攻擊指定、尚未解鎖、匯入完成／失敗、重置收藏二次確認。待裁決：封緘 Seal（定版）。
 
 ## 維度信使 124 全池英文（2026-12-14）
 
-124 張全數可解析英文卡面（`cardEn('courier124', id)`／`courier124En(id)`，來源對照 `courier124Source(id)`）：109 張與既有卡池同卡共用譯文（DC01 31 張 MVP、試玩池 DC01-035／036、DC02–DC05 28 張、NS01／EG01／TK01 48 張；原文經比對一致），其餘 15 張新譯以 `courier124:*` 入庫（DC01-032 光芒刻印金屬板、DC01-033 萬用加密導航終端、DC01-034 赫爾墨斯之捷：無損空郵、OM01-001–012 混沌原初・克洛諾斯至四維鏡像反射陣）。`CARD_EN` 共 216 筆，競技場內嵌版同步 15 筆新譯。類型補「雙神合體 = Dual-God Fusion」「戰場環境 = Battlefield Environment」；關鍵字補神權調度／路徑優化／脫離航線／時間回滾／絕對霸體／時空停滯／維度同調 3・4／全協議解放／符文超載 1–3。正典用字 Core Bastion／Seal（暫用，待裁決 Seal vs Embargo）。124 池已加入競技場可玩卡池選單（`courier124`，隨機組 30 張；雙神合體以單位、戰場環境以環境結算，其餘效果簡化結算；建議搭配維度信使模式主堡 25／陷阱 3）。
+124 張全數可解析英文卡面（`cardEn('courier124', id)`／`courier124En(id)`，來源對照 `courier124Source(id)`）：109 張與既有卡池同卡共用譯文（DC01 31 張 MVP、試玩池 DC01-035／036、DC02–DC05 28 張、NS01／EG01／TK01 48 張；原文經比對一致），其餘 15 張新譯以 `courier124:*` 入庫（DC01-032 光芒刻印金屬板、DC01-033 萬用加密導航終端、DC01-034 赫爾墨斯之捷：無損空郵、OM01-001–012 混沌原初・克洛諾斯至四維鏡像反射陣）。`CARD_EN` 共 216 筆，競技場內嵌版同步 15 筆新譯。類型補「雙神合體 = Dual-God Fusion」「戰場環境 = Battlefield Environment」；關鍵字補神權調度／路徑優化／脫離航線／時間回滾／絕對霸體／時空停滯／維度同調 3・4／全協議解放／符文超載 1–3。正典用字 Core Bastion／Seal（2026-12-15 定版）。124 池已加入競技場可玩卡池選單（`courier124`，隨機組 30 張；雙神合體以單位、戰場環境以環境結算，其餘效果簡化結算；建議搭配維度信使模式主堡 25／陷阱 3）。
 
 ## 實測問題修正（2026-12-15）
 

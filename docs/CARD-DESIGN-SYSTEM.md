@@ -95,10 +95,10 @@ DingJun 裁決：最佳實踐設計化全域卡牌。本文件為全卡池（Omn
   以 cover 等比例裁切入框；卡面圖鑑 `gallery/` 與競技場縮圖（192 張）已上線。
 - QA 清單：尺寸 750×1050 全數一致；信物同陣營同圖同位；文字區像素差零改動（不遮字）；
   插畫比例不變；總覽＋信物總覽＋抽樣單卡視覺檢查（手機尺寸可讀）。
-- 正典用字：JunAiKey／主堡 Core Bastion／奉獻 Devotion；封緘 Seal（暫用）vs Embargo 待裁決。
+- 正典用字：JunAiKey／主堡 Core Bastion／奉獻 Devotion；封緘 **Seal**（2026-12-15 定版）。
 
 ## 待 DingJun 裁決（沿用）
 
 1. 插畫占比 48%（正典，現行）vs 51%（ShuffleKit）；破框稀有度範圍。
-2. 紙材 350gsm vs 310–330gsm；封緘 Seal vs Embargo。
+2. 紙材 350gsm vs 310–330gsm。
 3. （已完成 2026-12-14）192 張 Artwork 全數生成、套入卡面並打包上架圖鑑。
