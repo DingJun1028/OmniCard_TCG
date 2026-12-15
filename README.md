@@ -27,6 +27,7 @@
 - 全域卡面設計規範（一體成型框／圓角修邊／陣營信物／精髓風味／角色比例一致／動作輯風格，192 張全套用）：`docs/CARD-DESIGN-SYSTEM.md`
 
 - `src/collection/` 收藏冊核心邏輯（分母 53、門檻 10/25/40/53、加權滿分 261，見 `docs/COLLECTION.md`）
+- `src/engine/pb-balance.mjs` PB 平衡對齊（PB = ATK + HP×0.9 + 關鍵字/技能權重，1 費 ≈ 2.2–2.5 PB；全池 292 張掃描與修正建議見 `docs/PB-BALANCE.md`）
 - `docs/` 規則、遷移計畫、卡池、正傳與小說全集（`MAIN-STORY.md`、`MAIN-STORY-CHAPTERS.md`、`NOVEL-COMPLETE-COLLECTION.md`）
 - `tests/` 斷言測試
 
