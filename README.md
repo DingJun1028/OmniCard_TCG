@@ -28,6 +28,7 @@
 
 - `src/collection/` 收藏冊核心邏輯（分母 53、門檻 10/25/40/53、加權滿分 261，見 `docs/COLLECTION.md`）
 - `src/spirit/`＋`arena/spirit.js` 萬能精靈嚮導 AI（初次教學／出牌提示／關鍵詞提示／智慧階級隨進度成長／RPG 養成選陣營信物風格／裝備能力影響戰局，見 `docs/OMNI-SPIRIT.md`）
+- `src/elements/`＋`arena/elements.js` 二十種獨創元素（9 自動＋11 主動，信使郵務×封緘×維度×主堡×奉獻，見 `docs/OMNI-ELEMENTS.md`）
 - `src/engine/pb-balance.mjs` PB 平衡對齊（PB = ATK + HP×0.9 + 關鍵字/技能權重，1 費 ≈ 2.2–2.5 PB；全池 292 張掃描與修正建議見 `docs/PB-BALANCE.md`）
 - `docs/` 規則、遷移計畫、卡池、正傳與小說全集（`MAIN-STORY.md`、`MAIN-STORY-CHAPTERS.md`、`NOVEL-COMPLETE-COLLECTION.md`）
 - `tests/` 斷言測試
