@@ -36,6 +36,6 @@ assert.ok(arena.includes('<script src="card-thumbs.js"></script>'), '載入 card
 assert.ok(arena.includes('${cardImg(c)}<b>${d.name}</b>'), 'cardHtml 套入縮圖');
 assert.ok(arena.includes("claimDrop('${c.id}')\">${cardImg(c)}"), '掉落套入縮圖');
 assert.ok(arena.includes("st==='unseen'?'':cardImg(c)"), '收藏冊套入縮圖（未見保持？？？）');
-assert.ok(!arena.includes('Planeswalker'), '正典用字（DC01-030 犧牲改字待裁決，非本輪範圍）');
+assert.ok(!arena.includes('Planeswalker') && !arena.includes('犧牲'), '正典用字');
 
 console.log(`test-arena-thumbs ok: 192 thumbs, ${total} pool cards covered`);

@@ -21,7 +21,7 @@
 - JunAiKey（不用 Planeswalker）；主堡 = Core Bastion；奉獻 = Devotion；萬能終結 = Omni Finale。
 - 六式奧義：True Sight / Benevolent Bond / Hymn of Beauty / Covenant of Trust / Mastery of Connection / Unity of Beginning and End。
 - 關鍵字：速攻 Dash、先攻 First Strike、貫穿 Pierce、帷幕 Shroud、嘲諷 Taunt、飛行 Flying。
-- DC01-030 中文原文「犧牲我方 1 個隨從」英文譯為 Devote，與正典「奉獻」對齊；中文原文是否同步改字待裁決。
+- DC01-030 中文「奉獻我方 1 個隨從」英文譯為 Devote，與正典「奉獻」對齊（2026-12-15 定版）。
 
 ## 待裁決
 
