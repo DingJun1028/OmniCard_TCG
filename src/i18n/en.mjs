@@ -283,7 +283,7 @@ export const CARD_EN = {
  },
  "omnicard68:DC01-014": {
   "name": "Evidence Vault",
-  "text": "On equip: your Core Bastion gains 4 Shield (Arena: simplified to restore 4 Health)."
+  "text": "On equip: your Core Bastion gains 4 Shield."
  },
  "omnicard68:DC01-015": {
   "name": "Sync Matrix",

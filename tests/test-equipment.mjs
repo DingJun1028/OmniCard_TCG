@@ -53,7 +53,7 @@ applyEquipment(u6,{id:'DC01-006',name:'機密公事包',type:'專屬寶具',atk:
 applyEquipment(u6,{id:'DC01-013',name:'埃癸斯全息神盾',type:'專屬防具',atk:0,hp:3});
 assert.equal(u6.armor,3);assert.equal(effMaxHpOf(u6),6);
 const dead=collectEquipment(u6);
-assert.equal(dead.cards.length,2);assert.equal(dead.deathDraw,2);assert.equal(dead.deathHeal,3);
+assert.equal(dead.cards.length,2);assert.equal(dead.deathDraw,2);assert.equal(dead.deathShield,3);
 
 // 競技場內嵌一致
 const arena=fs.readFileSync(new URL('../arena/index.html',import.meta.url),'utf8');
@@ -70,9 +70,9 @@ assert.equal(artifacts.length,3);
 for(const c of artifacts){assert.ok(isEquipment(c),c.cardId);assert.equal(equipSlot(c),'artifact')}
 const ua={id:'UA',name:'持有者',type:'單位',atk:3,hp:4,curHp:4,kw:''};
 let ra=applyEquipment(ua,{id:'DC01-021',name:'神聖雙蛇杖',type:'神器',atkMod:2,hpMod:0});
-assert.equal(ra.slot,'artifact');assert.equal(effAtkOf(ua),5);assert.equal(ra.bastionHeal,0);
+assert.equal(ra.slot,'artifact');assert.equal(effAtkOf(ua),5);assert.equal(ra.bastionShield,0);
 ra=applyEquipment(ua,{id:'DC01-014',name:'證據金庫',type:'神器',atkMod:0,hpMod:0});
-assert.equal(ra.replaced.id,'DC01-021');assert.equal(ra.bastionHeal,4);assert.equal(effAtkOf(ua),3);
+assert.equal(ra.replaced.id,'DC01-021');assert.equal(ra.bastionShield,4);assert.equal(effAtkOf(ua),3);
 applyEquipment(ua,{id:'DC01-022',name:'封印公事包·機密',type:'神器',atkMod:0,hpMod:0});
 const deadA=collectEquipment(ua);
 assert.equal(deadA.deathSummon,true);assert.equal(deadA.cards.length,1);
