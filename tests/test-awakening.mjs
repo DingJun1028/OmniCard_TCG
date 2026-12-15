@@ -6,7 +6,7 @@ const awk012={id:'DC01-012',name:'絕對防線·智慧女神雅典娜',type:'覺
 const awk018={id:'DC01-018',name:'日冕裁決·太陽神阿波羅',type:'覺醒隨從',cost:6,atk:7,hp:4,kw:'【超遠程】'};
 const awk025={id:'DC01-025',name:'深淵暴君·完全體黑帝斯',type:'覺醒首領',cost:8,atk:6,hp:12,kw:'【冥河領域】'};
 const mk=(units,cpu=10)=>({hp:25,cpu,units,hand:[],traps:[],grave:[],awakening:[awk005,awk012,awk018,awk025]});
-assert.deepEqual(Object.keys(AWAKENING_BASES),['DC01-005','DC01-012','DC01-018','DC01-025']);
+assert.equal(Object.keys(AWAKENING_BASES).length,11); // DC01 四張＋124 預組擴充 7 張
 // 無本體不可覺醒
 let p=mk([]),e=mk([]);
 assert.equal(awakeningCond(p,awk005).ok,false);
