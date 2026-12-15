@@ -47,8 +47,54 @@ p=mk([{id:'DC01-001',name:'標準特派·荷米斯',hp:3,curHp:2,kw:'速攻'}]);
 r=protocolOverride(p,forms,()=>{}); assert.equal(r.ok,true);
 assert.equal(p.units[0].id,'DC01-002'); assert.equal(p.units[0].curHp,2);
 assert.equal(protocolOverride(mk([]),forms).ok,false);
+
+// 非 DC01 專屬進場效果（2026-12-15）
+const awk=(id,cost,atk,hp)=>({id,name:id,type:'覺醒隨從',cost,atk,hp,kw:'速攻'});
+const mk2=(units,extra={})=>({hp:25,shield:0,cpu:10,units,hand:[],traps:[],grave:[],deck:[],awakening:[],...extra});
+// DC02-002 消滅攻≤2
+p=mk2([{id:'DC02-001',name:'阿瑞斯',hp:4,curHp:4,atk:5}],{awakening:[awk('DC02-002',7,8,6)]});
+e=mk2([{id:'a',hp:9,curHp:9,atk:2},{id:'b',hp:9,curHp:9,atk:3,tempAtk:-1},{id:'c',hp:9,curHp:9,atk:5}]);
+applyAwakening(p,e,p.awakening[0],()=>{});
+assert.equal(e.units[0].curHp,0); assert.equal(e.units[1].curHp,0); assert.equal(e.units[2].curHp,9);
+// DC03-002 全場2傷＋無法攻擊
+p=mk2([{id:'DC03-001',name:'波塞頓',hp:7,curHp:7,atk:4}],{awakening:[awk('DC03-002',8,6,9)]});
+e=mk2([{id:'a',hp:5,curHp:5,atk:3,armor:1}]);
+applyAwakening(p,e,p.awakening[0],()=>{});
+assert.equal(e.units[0].curHp,4); assert.equal(e.units[0].atkd,true); assert.equal(e.units[0].attacksLeft,0);
+// DC04-002 真實3傷（無視護甲）＋清陷阱/環境
+p=mk2([{id:'DC04-001',name:'宙斯',hp:7,curHp:7,atk:5}],{awakening:[awk('DC04-002',9,8,10)]});
+e=mk2([{id:'a',hp:5,curHp:5,atk:3,armor:3}],{traps:[{id:'t1',type:'陷阱'}]});
+let envCleared=false;
+applyAwakening(p,e,p.awakening[0],()=>{},{clearFoeEnv:()=>{envCleared=true;return true}});
+assert.equal(e.units[0].curHp,2); assert.equal(e.units[0].armor,3);
+assert.equal(e.traps.length,0); assert.equal(e.grave.length,1); assert.equal(envCleared,true);
+// DC05-002 洗回2＋護盾5（覺醒卡不洗回）
+p=mk2([{id:'DC05-001',name:'赫斯提亞',hp:6,curHp:6,atk:2}],
+ {awakening:[awk('DC05-002',6,3,8)],grave:[{id:'g1',type:'隨從'},{id:'g2',type:'隨從'},{id:'DC02-002',type:'覺醒隨從'}]});
+e=mk2([]); applyAwakening(p,e,p.awakening[0],()=>{});
+assert.equal(p.deck.length,2); assert.equal(p.grave.length,1); assert.equal(p.shield,5);
+// EG01-013 耗星輝真實傷害
+p=mk2([{id:'EG01-001',name:'拉',hp:7,curHp:7,atk:6}],{awakening:[awk('EG01-013',9,8,10)],starlight:3});
+e=mk2([{id:'a',hp:10,curHp:10,atk:3,armor:2}]);
+applyAwakening(p,e,p.awakening[0],()=>{});
+assert.equal(p.starlight,0); assert.equal(e.units[0].curHp,4); assert.equal(e.units[0].armor,2);
+// TK01-015 覆蓋2陷阱（上限）＋敵攻-2
+p=mk2([{id:'TK01-001',name:'天照',hp:7,curHp:7,atk:5}],
+ {awakening:[awk('TK01-015',8,6,9)],deck:[{id:'t1',type:'陷阱'},{id:'t2',type:'陷阱'}],traps:[{id:'t0',type:'陷阱'}]});
+e=mk2([{id:'a',hp:5,curHp:5,atk:4}]);
+applyAwakening(p,e,p.awakening[0],()=>{},{trapLimit:3});
+assert.equal(p.traps.length,3); assert.equal(p.deck.length,0); assert.equal(e.units[0].tempAtk,-2);
+// OM01-003 淨化＋星輝+2＋覆蓋1＋同調4
+p=mk2([{id:'DC01-001',name:'荷米斯',hp:3,curHp:3,atk:3,faction:'光輝',sealedUnit:true,tempAtk:-1},
+ {id:'u2',hp:3,curHp:3,atk:2,faction:'戰火'},{id:'u3',hp:3,curHp:3,atk:2,faction:'海域'},{id:'u4',hp:3,curHp:3,atk:2,faction:'聖域'}],
+ {awakening:[awk('OM01-003',6,5,5)],deck:[{id:'t1',type:'陷阱'}],hand:[{id:'h',sealed:true}]});
+e=mk2([]); r=applyAwakening(p,e,p.awakening[0],()=>{});
+assert.equal(p.starlight,2); assert.equal(p.traps.length,1); assert.equal(p.hand[0].sealed,false);
+assert.equal(p.units[0].sealedUnit,false); assert.equal(p.units[0].attacksLeft,2);
+assert.equal(p.units[0].tempAtk,5); // 同調4：攻擊力翻倍（+atk）
+
 // 競技場內嵌一致：覺醒區 UI、playAwakening、AI 覺醒、協議覆寫
 const arena=readFileSync(new URL('../arena/index.html',import.meta.url),'utf8');
-for(const s of ['id="awakeninfo"','function playAwakening','AWAKENING_BASES','protocolOverride','cursedDraw','attacksLeft'])
+for(const s of ['id="awakeninfo"','function playAwakening','AWAKENING_BASES','protocolOverride','cursedDraw','attacksLeft','DC02-002','DC03-002','DC04-002','DC05-002','EG01-013','TK01-015','OM01-003'])
   assert.ok(arena.includes(s),'arena missing '+s);
 console.log('awakening tests ok');

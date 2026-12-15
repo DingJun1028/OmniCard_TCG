@@ -368,6 +368,27 @@ function applyAwakening(pl,foe,card){const chk=awakeningCond(pl,card);if(!chk.ok
  if(card.id==='DC01-025'){[...pl.units,...foe.units].forEach(u=>{u.armor=0});
   foe.hand.forEach(c=>{c.sealed=true});foe.cursedDraw=true;foe.curseUsedThisTurn=false;
   log('冥河領域：消滅雙方護甲，敵方手牌全數封緘（費用 +2）；敵方每回合首次抽牌改受 2 點真實傷害','Styx Domain: destroyed all Armor on both sides; enemy hand fully Sealed (cost +2); enemy first draw each turn becomes 2 true damage')}
+ if(card.id==='DC02-002'){const ts=foe.units.filter(u=>effAtk(u)<=2);ts.forEach(u=>{u.curHp=0});collectDead(foe);
+  log('赤紅災厄：消滅敵方 '+ts.length+' 個攻擊力 ≤2 的隨從／屏障','Crimson Calamity: destroyed '+ts.length+' enemy unit(s)/barrier(s) with Attack ≤2')}
+ if(card.id==='DC03-002'){foe.units.forEach(u=>{damageUnit(u,2);u.atkd=true;u.attacksLeft=0});collectDead(foe);
+  log('怒濤海皇：敵方全場 2 點水壓傷害，本回合無法攻擊（無前後排，推回後排之簡化）','Raging Sea Emperor: 2 water-pressure damage to all enemy units; they cannot attack this turn (no rows; push-back simplified)')}
+ if(card.id==='DC04-002'){foe.units.forEach(u=>damageUnit(u,3,true));const cleared=foe.traps.length;foe.grave.push(...foe.traps);foe.traps=[];
+  let envCleared=false;if(G.env&&G.envOwner===(foe===G.e?'e':'p')){foe.grave.push(G.env);G.env=null;G.envOwner=null;envCleared=true}
+  collectDead(foe);
+  log('萬神之王：敵方全場 3 點真實傷害，清除敵方陷阱 '+cleared+' 張'+(envCleared?'與環境卡':''),'King of Gods: 3 true damage to all enemy units; cleared '+cleared+' enemy Trap(s)'+(envCleared?' and the Environment':' '))}
+ if(card.id==='DC05-002'){let back=0;for(let i=pl.grave.length-1;i>=0&&back<2;i--){const c=pl.grave[i];if(kind(c)==='unit'&&!(c.id in AWAKENING_BASES)){pl.deck.push(pl.grave.splice(i,1)[0]);back++}}
+  pl.deck.sort(()=>Math.random()-0.5);gainShield(pl,5);
+  log('永恆聖火：墓地 '+back+' 張非覺醒隨從洗回牌庫，主堡護盾 +5（護盾 '+pl.shield+'）','Eternal Hearth: shuffled '+back+' non-Awakening unit(s) from graveyard into deck; Core Bastion +5 Shield (Shield '+pl.shield+')')}
+ if(card.id==='EG01-013'){const stars=pl.starlight||0;pl.starlight=0;foe.units.forEach(u=>damageUnit(u,stars*2,true));collectDead(foe);
+  log('太陽神之舟：消耗星輝 '+stars+'，敵方全場 '+stars*2+' 點神聖真實傷害','Solar Barque: spent '+stars+' Starlight; '+stars*2+' holy true damage to all enemy units')}
+ if(card.id==='TK01-015'){let set=0;for(const src of[pl.deck,pl.grave]){while(set<2&&pl.traps.length<G.r.trap){const i=src.findIndex(c=>kind(c)==='trap');if(i<0)break;pl.traps.push(src.splice(i,1)[0]);set++}}
+  foe.units.forEach(u=>{u.tempAtk=(u.tempAtk||0)-2});
+  log('日輪神樂：自牌庫／墓地覆蓋陷阱 '+set+' 張，敵方全場攻擊力永久 -2','Solar Kagura: set '+set+' Trap(s) from deck/graveyard; all enemy units permanently -2 Attack')}
+ if(card.id==='OM01-003'){pl.units.forEach(u=>{u.sealedUnit=false;if((u.tempAtk||0)<0)u.tempAtk=0;u.frozen=0});pl.hand.forEach(c=>{c.sealed=false});pl.postureLock=false;
+  pl.starlight=(pl.starlight||0)+2;let set=0;for(const src of[pl.deck,pl.grave]){while(set<1&&pl.traps.length<G.r.trap){const i=src.findIndex(c=>kind(c)==='trap');if(i<0)break;pl.traps.push(src.splice(i,1)[0]);set++}}
+  const factions=new Set(pl.units.map(u=>u===unit?(u.faction||base.faction):u.faction).filter(Boolean)).size,sync=factions>=4;
+  if(sync){unit.attacksLeft=2;unit.tempAtk=(unit.tempAtk||0)+(unit.atk||0)}
+  log('全維度使徒：解除我方異常與封鎖，星輝 +2（累計 '+pl.starlight+'），覆蓋陷阱 '+set+' 張'+(sync?'；維度同調 4 達成（'+factions+' 陣營），本回合雙重打擊且攻擊力翻倍':'；維度同調未達 4（'+factions+' 陣營）'),'Omni-Dimensional Apostle: cleansed friendly debuffs/locks, +2 Starlight (total '+pl.starlight+'), set '+set+' Trap(s)'+(sync?'; Dimension Sync 4 achieved ('+factions+' factions): Double Strike and doubled Attack this turn':'; Dimension Sync 4 not met ('+factions+' factions)'))}
  log('覺醒・姿態切換：'+base.name+' → '+card.name+'（保留已受傷害與裝備，生命 '+unit.curHp+'/'+effMaxHp(unit)+'）','Awakening · Stance Shift: '+enName(base)+' → '+enName(card)+' (damage taken and equipment kept, Health '+unit.curHp+'/'+effMaxHp(unit)+')');
  return{ok:true,unit}}
 function playAwakening(id,who='p'){if(!G||G.winner)return;const pl=G[who],foe=who==='p'?G.e:G.p;
