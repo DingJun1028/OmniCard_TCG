@@ -14,10 +14,10 @@
 - `src/cards/` 卡面參數與型別
 - `sets/omnicard-68/` OmniCard 68 卡池（v2.2.0 遷移）
 - `sets/dimension-courier-124/` 維度信使 124 卡池（雙軌）
-- `arena/` 競技場（https://dingjun1028.github.io/OmniCard_TCG/arena/ ；卡池可切換：OmniCard 68／維度信使 26 試玩／DC01 31 張 MVP／關卡專屬池／維度信使 124 全池／CC01 低稀有度 24 張；含收藏冊、六式奧義、DC01 三神預組與 192 張卡面縮圖，見 `docs/DC01-DECKS.md`）
+- `arena/` 競技場（https://dingjun1028.github.io/OmniCard_TCG/arena/ ；卡池可切換：OmniCard 68／維度信使 26 試玩／DC01 31 張 MVP／關卡專屬池／維度信使 124 全池／CC01 低稀有度 24 張；含收藏冊、六式奧義、DC01 三神預組、124 全池預組 4 套與 192 張卡面縮圖，見 `docs/DC01-DECKS.md`、`docs/COURIER124-DECKS.md`）
 - `gallery/` 卡面圖鑑 192 張（https://dingjun1028.github.io/OmniCard_TCG/gallery/ ；搜尋／群組篩選／點卡放大）
 - `src/secret-arts/` 六式奧義定義與施放條件（獨立牌組、奧義自選，見 `docs/SECRET-ARTS.md`）
-- `src/decks/` DC01 31 張 MVP 與三神預組（主30/覺醒4/備牌6，旗艦平均 2.67 費）
+- `src/decks/` DC01 31 張 MVP 與三神預組＋124 全池預組 4 套（主30/覺醒4/備牌6，平均 2.63–3.17 費）
 - `src/awakening/` 覺醒打出／姿態切換結算（本體在場＋付費、保留已受傷害（2026-12-15 定版），見 `docs/AWAKENING.md`）
 - `src/i18n/` 英文卡面與雙語介面（`CARD_EN` 240 筆：68＋DC01 31＋試玩 26＋專屬池 76＋124 全池＋六式奧義；戰鬥 log／34 關標題／收藏獎勵牆／alert 雙語，見 `docs/ENGLISH-CARD-FACES.md`）
 - `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換（卸裝 HP 至少 1，2026-12-15 定版）／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
