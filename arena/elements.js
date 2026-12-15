@@ -29,55 +29,108 @@ var EL=[
  ['return-address','↩✉','回信地址','Return Address','active',2,'墓地最高費卡回手牌','Return highest-cost Graveyard card'],
  ['rift-mailbox','🌌','維度裂縫郵箱','Rift Mailbox','active',3,'隨機敵單位 2 傷','2 damage to a random enemy unit'],
  ['alpha-omega','♾','終始郵戳','Alpha-Omega Postmark','active',5,'主堡 ≤15：護盾 +5、抽 2、全單位攻擊 +1','Bastion ≤15: Shield +5, draw 2, +1 Attack']];
-var BR=[['olympus','⚡','奧林匹斯・攻勢','Olympus · Offense',['dimension-drift','courier-footprint','tailwind-route','rift-mailbox']],
- ['asgard','ᚱ','阿斯嘉・守護','Asgard · Guard',['bastion-heartbeat','env-resonance','shield-stamp','silent-postmark']],
- ['heliopolis','☀','太陽城・奉獻','Heliopolis · Devotion',['devotion-spark','graveyard-reply','return-address','alpha-omega']],
- ['takamagahara','⛩','高天原・封緘','Takamagahara · Seal',['seal-echo','trap-premonition','keyhole','reverse-postmark']],
- ['courier','✉','維度信使・郵務','Dimension Courier · Post',['postmark-chain','reverse-postage','time-mailbox','twin-envelope']]];
+var BR=[['olympus','⚡','奧林匹斯・攻勢','Olympus · Offense',['dimension-drift','courier-footprint','tailwind-route','rift-mailbox'],'相應：全神協同展開＋疾風點殺，補慢速展開'],
+ ['asgard','ᚱ','阿斯嘉・守護','Asgard · Guard',['bastion-heartbeat','env-resonance','shield-stamp','silent-postmark'],'相應：鐵壁站場＋守望拆陷阱，補後期續航'],
+ ['heliopolis','☀','太陽城・奉獻','Heliopolis · Devotion',['devotion-spark','graveyard-reply','return-address','alpha-omega'],'相應：奉獻審判＋墓地新生，補爆發不足'],
+ ['takamagahara','⛩','高天原・封緘','Takamagahara · Seal',['seal-echo','trap-premonition','keyhole','reverse-postmark'],'相應：封緘控費＋陷阱預感，補站場薄弱'],
+ ['courier','✉','維度信使・郵務','Dimension Courier · Post',['postmark-chain','reverse-postage','time-mailbox','twin-envelope'],'相應：郵務抽濾＋複製維度，補直接解場']];
 var NODE={};BR.forEach(function(br){br[4].forEach(function(id,i){
  var el=EL.find(function(x){return x[0]===id});
  NODE[id]={branch:br[0],tier:i+1,prereq:i?br[4][i-1]:null,pointCost:i<2?1:2,el:el}})});
 /* 每陣營 30：3 路線（攻勢/守護/奧義）×10 階（同步 core FACTION_TREES） */
-var FFLAVOR={olympus:['奧林匹斯','Olympus','⚡',['雷霆','榮光','神殿'],['Thunder','Glory','Temple']],
- asgard:['阿斯嘉','Asgard','ᚱ',['盧恩','霜寒','英靈'],['Rune','Frost','Einherjar']],
- heliopolis:['太陽城','Heliopolis','☀',['日輪','審判','新生'],['Sun Disc','Judgment','Rebirth']],
- takamagahara:['高天原','Takamagahara','⛩',['夜櫻','鳥居','霓虹'],['Night Sakura','Torii','Neon']],
- courier:['維度信使','Dimension Courier','✉',['郵路','信物','維度'],['Post Road','Token','Dimension']]};
+/* 陣營相應／互補：identity 相應核心、weakness 互補短板；同步 core FACTION_TREES */
+var FFLAVOR={olympus:{name:'奧林匹斯',en:'Olympus',token:'⚡',routes:['雷霆','榮光','神殿'],routesEn:['Thunder','Glory','Temple'],
+  identity:'全神協同・點殺控費',weakness:'展開偏慢',alignment:['core','complement','core'],
+  roles:['相應：協同站場後雷霆點殺最高攻敵單位','互補：埃癸斯榮光護盾＋抽牌，撐過展開期','相應：神殿封緘控費＋環境共鳴']},
+ asgard:{name:'阿斯嘉',en:'Asgard',token:'ᚱ',routes:['盧恩','霜寒','英靈'],routesEn:['Rune','Frost','Einherjar'],
+  identity:'中速壓場・鐵壁站場',weakness:'收尾爆發與手牌續航',alignment:['complement','core','core'],
+  roles:['互補：盧恩強化首單位與直傷，補收尾爆發','相應：霜寒開局護盾＋低血回復，鐵壁站場','相應：英靈殿墓地回歸，戰死者再戰']},
+ heliopolis:{name:'太陽城',en:'Heliopolis',token:'☀',routes:['日輪','審判','新生'],routesEn:['Sun Disc','Judgment','Rebirth'],
+  identity:'冥界審判・拖回合新生',weakness:'直接爆發低',alignment:['complement','core','core'],
+  roles:['互補：日輪處決低血敵單位，補直接爆發','相應：審判對陷阱／環境結界護盾並拆陷阱','相應：新生回復＋墓地回歸，拖回合輪替收尾']},
+ takamagahara:{name:'高天原',en:'Takamagahara',token:'⛩',routes:['夜櫻','鳥居','霓虹'],routesEn:['Night Sakura','Torii','Neon'],
+  identity:'快攻連攜・封印居合',weakness:'站場薄、怕清場',alignment:['core','complement','core'],
+  roles:['相應：夜櫻連攜疾風，全單位解除暈眩搶攻','互補：鳥居結界護盾，鋪場越多越穩，補站場','相應：霓虹封緘＋陷阱感應，封印控場']},
+ courier:{name:'維度信使',en:'Dimension Courier',token:'✉',routes:['郵路','信物','維度'],routesEn:['Post Road','Token','Dimension'],
+  identity:'郵務抽濾・維度複製',weakness:'直接解場與護盾薄',alignment:['complement','complement','core'],
+  roles:['互補：郵路直傷同時抽牌，補直接解場','互補：信物護盾＋抽牌，補主堡防護','相應：維度抽濾＋複製，郵務引擎全開']}};
 var FROUTES=[['offense','攻勢','Offense'],['guard','守護','Guard'],['arcane','奧義','Arcane']];
 var TIERT=['萌芽','修習','銘刻','精進','熟練','專精','大師','宗師','傳承','奧義'];
 var TIERTEN=['Spark','Study','Inscription','Advance','Mastery','Expertise','Master','Grandmaster','Legacy','Secret Art'];
-function fEffect(route,tier){var v=Math.ceil(tier/3),act=[3,6,9,10].indexOf(tier)>=0;
- if(route==='offense'){if(act)return tier===10?{kind:'active',effect:'damage-all',value:3,cost:5,
-   text:'對所有敵方單位造成 3 點傷害。每局 1 次。',textEn:'Deal 3 damage to all enemy units. Once/game.'}
-  :{kind:'active',effect:'damage',value:v+1,cost:v+1,text:'對隨機敵方單位造成 '+(v+1)+' 點傷害。每局 1 次。',
-   textEn:'Deal '+(v+1)+' damage to a random enemy unit. Once/game.'};
-  return tier%2?{kind:'passive',effect:'turn-atk',value:v,text:'回合開始隨機我方單位本回合攻擊 +'+v+'（同路線僅最高階生效）。',
-   textEn:'Turn start: random friendly unit +'+v+' Attack (highest in route).'}
-  :{kind:'passive',effect:'first-unit-atk',value:v,text:'本局首個單位攻擊 +'+v+'（同路線僅最高階生效）。',
-   textEn:'First unit +'+v+' Attack (highest in route).'}}
- if(route==='guard'){if(act)return tier===10?{kind:'active',effect:'shield-heal',value:6,cost:5,
-   text:'主堡護盾 +6 並回復 4。每局 1 次。',textEn:'Shield +6 and heal 4. Once/game.'}
-  :{kind:'active',effect:'shield',value:v+2,cost:v,text:'主堡護盾 +'+(v+2)+'。每局 1 次。',
-   textEn:'Bastion Shield +'+(v+2)+'. Once/game.'};
-  return tier%2?{kind:'passive',effect:'opening-shield',value:v,text:'開局主堡護盾 +'+v+'（同路線僅最高階生效）。',
-   textEn:'Start: Shield +'+v+' (highest in route).'}
-  :{kind:'passive',effect:'turn-heal',value:v,text:'主堡 ≤15：回合開始回復 '+v+'（同路線僅最高階生效）。',
-   textEn:'Bastion ≤15: heal '+v+' at turn start (highest in route).'}}
- if(act)return tier===10?{kind:'active',effect:'draw-cpu',value:3,cost:5,text:'抽 3 張，本回合 CPU +2。每局 1 次。',
-   textEn:'Draw 3, +2 CPU this turn. Once/game.'}
-  :{kind:'active',effect:'draw',value:v,cost:v+1,text:'抽 '+v+' 張。每局 1 次。',textEn:'Draw '+v+'. Once/game.'};
- return tier%2?{kind:'passive',effect:'opening-cpu',value:Math.min(2,v),
-   text:'首回合 CPU +'+Math.min(2,v)+'（同路線僅最高階生效）。',textEn:'First turn +'+Math.min(2,v)+' CPU (highest in route).'}
-  :{kind:'passive',effect:'turn-shield-cond',value:v,
-   text:'環境存在或對手有陷阱：回合開始護盾 +'+v+'（同路線僅最高階生效）。',
-   textEn:'Environment or enemy Trap: +'+v+' Shield at turn start (highest in route).'}}
+var COND={always:['',''],synergy2:['我方單位 ≥2：','2+ friendly units: '],units3:['我方單位 ≥3：','3+ friendly units: '],
+ trap:['對手有陷阱：','Enemy has a Trap: '],env:['環境存在：','Environment in play: '],
+ grave2:['我方墓地 ≥2：','Your Graveyard 2+: '],handLow:['手牌 ≤4：','Hand 4 or less: '],lowHp:['主堡 ≤15：','Bastion ≤15: ']};
+function fEffect(fid,route,tier){var v=Math.ceil(tier/3),act=[3,6,9,10].indexOf(tier)>=0;
+ function P(effect,value,condition,extra){return{kind:'passive',effect:effect,value:value,condition:condition||'always',extra:extra||0}}
+ function A(effect,value,cost,target,extra){return{kind:'active',effect:effect,value:value,cost:cost,target:target||'random',extra:extra||0}}
+ var T={
+ olympus:{offense:function(){return act?(tier===10?A('damage-all-seal',3,5,'all',1):A('damage',v+1,v+1,'highest-atk')):(tier%2?P('turn-atk',v,'synergy2'):P('turn-atk',v,'units3'))},
+  guard:function(){return act?A('shield-draw',tier===10?6:v+1,tier===10?5:v,'self',tier===10?2:1):(tier%2?P('opening-shield-draw',v,'always',1):P('turn-shield-cond',v,'synergy2'))},
+  arcane:function(){return act?(tier===10?A('draw-cpu',3,5,'self',2):A('seal',1,v,'highest-cost')):(tier%2?P('turn-draw-cond',1,'env'):P('turn-shield-cond',v,'env'))}},
+ asgard:{offense:function(){return act?(tier===10?A('damage-all-shield',3,5,'all',3):A('damage',v+1,v+1)):(tier%2?P('first-unit-atk',v):P('turn-atk',v,'handLow'))},
+  guard:function(){return act?(tier===10?A('shield-heal',6,5,'self',4):A('shield',v+2,v,'self')):(tier%2?P('turn-shield-cond',v,'handLow'):P('turn-heal',v,'lowHp'))},
+  arcane:function(){return act?(tier===10?A('return-draw',1,5,'grave',2):A('return-grave',1,v+1,'grave')):(tier%2?P('opening-cpu',Math.min(2,v)):P('turn-heal',v,'grave2'))}},
+ heliopolis:{offense:function(){return act?(tier===10?A('damage-all-heal',2,5,'all',2):A('damage',v+1,v+1,'lowest-hp')):(tier%2?P('turn-atk',v,'env'):P('first-unit-hp',v))},
+  guard:function(){return act?A('judgment',tier===10?6:v+2,tier===10?5:v,'trap',tier===10?4:0):(tier%2?P('turn-shield-cond',v,'trap'):P('opening-shield',v))},
+  arcane:function(){return act?(tier===10?A('return-heal',1,5,'grave',4):A('heal-draw',v+1,v,'self',1)):(tier%2?P('turn-heal',v,'lowHp'):P('opening-cpu',Math.min(2,v)))}},
+ takamagahara:{offense:function(){return act?(tier===10?A('damage-all-haste',2,5,'all',1):A('haste',v>=2?1:0,v,'self')):(tier%2?P('turn-atk',v,'units3'):P('first-unit-haste',v))},
+  guard:function(){return act?A('shield-atk',tier===10?6:v+1,tier===10?5:v,'self',1):(tier%2?P('first-unit-hp',v):P('turn-shield-cond',v,'units3'))},
+  arcane:function(){return act?(tier===10?A('seal-draw',1,5,'highest-cost',2):tier===3?A('foe-cpu',1,2,'enemy'):tier===6?A('seal',1,2,'highest-cost'):A('seal-draw',1,3,'highest-cost',1)):(tier%2?P('opening-cpu-shield',Math.min(2,v),'always',1):P('turn-shield-cond',v,'trap'))}},
+ courier:{offense:function(){return act?(tier===10?A('damage-draw-all',2,5,'all',2):A('damage-draw',v,v+1,'random',1)):(tier%2?P('first-unit-atk',v):P('turn-atk',v))},
+  guard:function(){return act?(tier===10?A('shield-heal-draw',6,5,'self',1):A('shield-copy',v+1,v,'lowest-cost',1)):(tier%2?P('opening-shield',v):P('turn-heal',v,'lowHp'))},
+  arcane:function(){return act?(tier===10?A('copy-draw',1,5,'lowest-cost',2):A('draw',v,v+1,'self')):(tier%2?P('opening-draw',1):P('turn-draw-cond',1,'handLow'))}}};
+ var fx=T[fid][route](),cond=COND[fx.condition||'always'],x=fx.value,e=fx.extra;
+ var B={'turn-atk':['回合開始隨機我方單位本回合攻擊 +'+x,'Turn start: random friendly unit +'+x+' Attack'],
+  'first-unit-atk':['本局首個單位攻擊 +'+x,'First unit +'+x+' Attack'],
+  'opening-shield':['開局主堡護盾 +'+x,'Start: Bastion Shield +'+x],
+  'turn-heal':['回合開始主堡回復 '+x,'Heal Bastion '+x+' at turn start'],
+  'opening-cpu':['首回合 CPU +'+x,'First turn +'+x+' CPU'],
+  'turn-shield-cond':['回合開始主堡護盾 +'+x,'+'+x+' Shield at turn start'],
+  'turn-draw-cond':['回合開始抽 '+x+' 張','Draw '+x+' at turn start'],
+  'first-unit-hp':['本局首個單位生命 +'+x,'First unit +'+x+' Health'],
+  'first-unit-haste':['本局首個單位解除召喚暈眩，攻擊 +'+x,'First unit loses summoning sickness, +'+x+' Attack'],
+  'opening-shield-draw':['開局主堡護盾 +'+x+'，抽 '+e+' 張','Start: Shield +'+x+', draw '+e],
+  'opening-cpu-shield':['首回合 CPU +'+x+'，主堡護盾 +'+e,'First turn +'+x+' CPU, Shield +'+e],
+  'opening-draw':['開局抽 '+x+' 張','Start: draw '+x],
+  'damage':['對'+(fx.target==='highest-atk'?'攻擊最高':fx.target==='lowest-hp'?'生命最低':'隨機')+'敵方單位造成 '+x+' 點傷害。每局 1 次。','Deal '+x+' damage to an enemy unit. Once/game.'],
+  'damage-all':['對所有敵方單位造成 '+x+' 點傷害。每局 1 次。','Deal '+x+' damage to all enemy units. Once/game.'],
+  'damage-all-heal':['對所有敵方單位造成 '+x+' 點傷害，主堡回復 '+e+'。每局 1 次。','Deal '+x+' to all enemy units, heal '+e+'. Once/game.'],
+  'damage-draw':['對隨機敵方單位造成 '+x+' 點傷害，抽 '+e+' 張。每局 1 次。','Deal '+x+' to a random enemy unit, draw '+e+'. Once/game.'],
+  'damage-draw-all':['對所有敵方單位造成 '+x+' 點傷害，抽 '+e+' 張。每局 1 次。','Deal '+x+' to all enemy units, draw '+e+'. Once/game.'],
+  'damage-all-seal':['對所有敵方單位造成 '+x+' 點傷害，封緘對手費用最高的手牌。每局 1 次。','Deal '+x+' to all, Seal enemy hand card. Once/game.'],
+  'damage-all-shield':['對所有敵方單位造成 '+x+' 點傷害，主堡護盾 +'+e+'。每局 1 次。','Deal '+x+' to all, Shield +'+e+'. Once/game.'],
+  'damage-all-haste':['對所有敵方單位造成 '+x+' 點傷害，我方全單位解除暈眩並攻擊 +'+e+'。每局 1 次。','Deal '+x+' to all, friendly haste. Once/game.'],
+  'shield':['主堡護盾 +'+x+'。每局 1 次。','Bastion Shield +'+x+'. Once/game.'],
+  'shield-heal':['主堡護盾 +'+x+' 並回復 '+e+'。每局 1 次。','Shield +'+x+' and heal '+e+'. Once/game.'],
+  'shield-draw':['主堡護盾 +'+x+'，抽 '+e+' 張。每局 1 次。','Shield +'+x+', draw '+e+'. Once/game.'],
+  'shield-heal-draw':['主堡護盾 +'+x+'，回復 4，抽 '+e+' 張。每局 1 次。','Shield +'+x+', heal 4, draw '+e+'. Once/game.'],
+  'shield-atk':['主堡護盾 +'+x+'，我方全單位本回合攻擊 +'+e+'。每局 1 次。','Shield +'+x+', friendly units +'+e+' Attack. Once/game.'],
+  'shield-copy':['主堡護盾 +'+x+'，複製手牌中費用最低的卡。每局 1 次。','Shield +'+x+', copy lowest-cost hand card. Once/game.'],
+  'judgment':['移除對手 1 張蓋放陷阱（無陷阱則護盾 +'+x+'）'+(tier===10?'，護盾 +6 並回復 4':'')+'。每局 1 次。','Remove 1 enemy Trap (or Shield +'+x+'). Once/game.'],
+  'draw':['抽 '+x+' 張。每局 1 次。','Draw '+x+'. Once/game.'],
+  'draw-cpu':['抽 '+x+' 張，本回合 CPU +'+e+'。每局 1 次。','Draw '+x+', +'+e+' CPU this turn. Once/game.'],
+  'seal':['封緘對手費用最高的手牌（費用 +2）。每局 1 次。','Seal enemy highest-cost hand card. Once/game.'],
+  'seal-draw':['封緘對手費用最高的手牌，抽 '+e+' 張。每局 1 次。','Seal enemy highest-cost hand card, draw '+e+'. Once/game.'],
+  'foe-cpu':['對手下回合 CPU -'+x+'。每局 1 次。','Enemy -'+x+' CPU next turn. Once/game.'],
+  'haste':['我方全部單位解除召喚暈眩'+(x?'，本回合攻擊 +1':'')+'。每局 1 次。','All friendly units lose summoning sickness. Once/game.'],
+  'return-grave':['從我方墓地取回費用最高的卡到手牌。每局 1 次。','Return highest-cost Graveyard card. Once/game.'],
+  'return-draw':['從墓地取回費用最高的卡，抽 '+e+' 張。每局 1 次。','Return Graveyard card, draw '+e+'. Once/game.'],
+  'return-heal':['從墓地取回費用最高的卡，主堡回復 '+e+'。每局 1 次。','Return Graveyard card, heal '+e+'. Once/game.'],
+  'heal-draw':['主堡回復 '+x+'，抽 '+e+' 張。每局 1 次。','Heal '+x+', draw '+e+'. Once/game.'],
+  'copy-draw':['複製手牌中費用最低的卡，抽 '+e+' 張。每局 1 次。','Copy lowest-cost hand card, draw '+e+'. Once/game.']};
+ var b=B[fx.effect];
+ fx.text=cond[0]+b[0]+(fx.kind==='passive'?'（同路線僅最高階生效）。':'');
+ fx.textEn=cond[1]+b[1]+(fx.kind==='passive'?' (highest tier in route only).':'');
+ return fx}
 var FNODE={},FTREES=Object.keys(FFLAVOR).map(function(fid){var f=FFLAVOR[fid];
- return{id:fid,name:f[0],en:f[1],token:f[2],routes:FROUTES.map(function(r,ri){
-  return{id:r[0],name:r[1],en:r[2],flavor:f[3][ri],flavorEn:f[4][ri],
-   nodes:Array.from({length:10},function(_,i){var tier=i+1,fx=fEffect(r[0],tier);
-    var n={id:fid+'-'+r[0]+'-'+tier,faction:fid,route:r[0],tier:tier,
+ return{id:fid,name:f.name,en:f.en,token:f.token,identity:f.identity,weakness:f.weakness,
+  routes:FROUTES.map(function(r,ri){
+  return{id:r[0],name:r[1],en:r[2],flavor:f.routes[ri],flavorEn:f.routesEn[ri],
+   alignment:f.alignment[ri],role:f.roles[ri],
+   nodes:Array.from({length:10},function(_,i){var tier=i+1,fx=fEffect(fid,r[0],tier);
+    var n={id:fid+'-'+r[0]+'-'+tier,faction:fid,route:r[0],tier:tier,alignment:f.alignment[ri],
      prereq:tier>1?fid+'-'+r[0]+'-'+(tier-1):null,pointCost:1,
-     name:f[3][ri]+TIERT[i],en:f[4][ri]+' '+TIERTEN[i],icon:f[2]};
+     name:f.routes[ri]+TIERT[i],en:f.routesEn[ri]+' '+TIERTEN[i],icon:f.token};
     Object.assign(n,fx);FNODE[n.id]=n;return n})}})}});
 var STARTER=['postmark-chain'];
 var S={version:1,enabled:true,totalUsed:0,unlocked:STARTER.slice(),unlockedFaction:{},factionTab:null};
@@ -149,18 +202,36 @@ function applyFactionOpening(){if(!on()||!spirit().battleEffects||typeof G==='un
   if(n.effect==='opening-shield'){G.p.shield=(G.p.shield||0)+n.value;
    note('陣營技能樹「'+n.name+'」：開局護盾 +'+n.value,'Faction tree: Shield +'+n.value)}
   else if(n.effect==='opening-cpu'){G.p.cpu+=n.value;
-   note('陣營技能樹「'+n.name+'」：首回合 CPU +'+n.value,'Faction tree: +'+n.value+' CPU')}})}
+   note('陣營技能樹「'+n.name+'」：首回合 CPU +'+n.value,'Faction tree: +'+n.value+' CPU')}
+  else if(n.effect==='opening-shield-draw'){G.p.shield=(G.p.shield||0)+n.value;
+   note('陣營技能樹「'+n.name+'」：開局護盾 +'+n.value+'，抽 '+draw(n.extra)+' 張','Faction tree: Shield + draw')}
+  else if(n.effect==='opening-cpu-shield'){G.p.cpu+=n.value;G.p.shield=(G.p.shield||0)+n.extra;
+   note('陣營技能樹「'+n.name+'」：首回合 CPU +'+n.value+'，護盾 +'+n.extra,'Faction tree: CPU + Shield')}
+  else if(n.effect==='opening-draw'){
+   note('陣營技能樹「'+n.name+'」：開局抽 '+draw(n.value)+' 張','Faction tree: opening draw')}})}
+function condMet(n){var env=G.env||G.environment||(G.p&&G.p.env);
+ switch(n.condition||'always'){
+  case 'synergy2':return G.p.units.length>=2;
+  case 'units3':return G.p.units.length>=3;
+  case 'trap':return G.e.traps.length>0;
+  case 'env':return !!env;
+  case 'grave2':return (G.p.grave||[]).length>=2;
+  case 'handLow':return G.p.hand.length<=4;
+  case 'lowHp':return G.p.hp>0&&G.p.hp<=15;
+  default:return true}}
 function applyFactionTurnStart(){if(!on()||!spirit().battleEffects||typeof G==='undefined'||!G)return;
- highestPassives().forEach(function(n){
+ highestPassives().forEach(function(n){if(!condMet(n))return;
   if(n.effect==='turn-atk'&&G.p.units.length){
    var u=G.p.units[Math.floor(Math.random()*G.p.units.length)];
    u.tempAtk=(u.tempAtk||0)+n.value;gainXp(1);
    note('陣營技能樹「'+n.name+'」：「'+u.name+'」攻擊 +'+n.value,'Faction tree: +'+n.value+' Attack')}
-  else if(n.effect==='turn-heal'&&G.p.hp>0&&G.p.hp<=15){G.p.hp+=n.value;gainXp(1);
+  else if(n.effect==='turn-heal'){G.p.hp+=n.value;gainXp(1);
    note('陣營技能樹「'+n.name+'」：主堡回復 '+n.value,'Faction tree: heal '+n.value)}
-  else if(n.effect==='turn-shield-cond'&&((G.env||G.environment)||G.e.traps.length)){
+  else if(n.effect==='turn-shield-cond'){
    G.p.shield=(G.p.shield||0)+n.value;gainXp(1);
-   note('陣營技能樹「'+n.name+'」：護盾 +'+n.value,'Faction tree: Shield +'+n.value)}})}
+   note('陣營技能樹「'+n.name+'」：護盾 +'+n.value,'Faction tree: Shield +'+n.value)}
+  else if(n.effect==='turn-draw-cond'){gainXp(1);
+   note('陣營技能樹「'+n.name+'」：抽 '+draw(n.value)+' 張','Faction tree: drew '+n.value)}})}
 function activateF(id){var s=st(),n=FNODE[id];
  if(!s||!n||n.kind!=='active')return false;
  if(!on()||!spirit().battleEffects){if(typeof toast==='function')toast(T('技能樹戰局效果已關閉','Skill tree battle effects are off'));return false}
@@ -170,22 +241,72 @@ function activateF(id){var s=st(),n=FNODE[id];
  var cost=Math.max(0,n.cost-(s.resonance?1:0));
  if(G.p.cpu<cost){if(typeof toast==='function')toast(T('CPU 不足（需 '+cost+'，目前 '+G.p.cpu+'）','Not enough CPU'));return false}
  var p=G.p,e=G.e,msg=null,msgEn=n.en;
- if(n.effect==='damage'){if(!e.units.length)return fail('沒有敵方單位','No enemy units');
-  var u=e.units[Math.floor(Math.random()*e.units.length)];
-  u.curHp=(u.curHp!=null?u.curHp:(u.hp||1))-n.value;
-  msg='「'+u.name+'」受到 '+n.value+' 點傷害';
-  if(u.curHp<=0){e.units.splice(e.units.indexOf(u),1);(e.grave=e.grave||[]).push(u);msg+='，陣亡'}}
- else if(n.effect==='damage-all'){if(!e.units.length)return fail('沒有敵方單位','No enemy units');
-  e.units.forEach(function(x){x.curHp=(x.curHp!=null?x.curHp:(x.hp||1))-n.value});
-  var dead=e.units.filter(function(x){return x.curHp<=0});
-  e.units=e.units.filter(function(x){return x.curHp>0});
-  dead.forEach(function(x){(e.grave=e.grave||[]).push(x)});
-  msg='所有敵方單位受到 '+n.value+' 點傷害'+(dead.length?'，'+dead.length+' 個陣亡':'')}
+ function hurt(u,dmg){u.curHp=(u.curHp!=null?u.curHp:(u.hp||1))-dmg;
+  var m='「'+u.name+'」受到 '+dmg+' 點傷害';
+  if(u.curHp<=0){e.units.splice(e.units.indexOf(u),1);(e.grave=e.grave||[]).push(u);m+='，陣亡'}return m}
+ function pick(){if(n.target==='highest-atk')return e.units.reduce(function(a,u){return!a||(u.atk||0)>(a.atk||0)?u:a},null);
+  if(n.target==='lowest-hp')return e.units.reduce(function(a,u){return!a||(u.curHp!=null?u.curHp:(u.hp||1))<(a.curHp!=null?a.curHp:(a.hp||1))?u:a},null);
+  return e.units[Math.floor(Math.random()*e.units.length)]}
+ function hurtAll(dmg){var dead=[];
+  e.units.slice().forEach(function(u){u.curHp=(u.curHp!=null?u.curHp:(u.hp||1))-dmg;
+   if(u.curHp<=0)dead.push(u)});
+  e.units=e.units.filter(function(u){return u.curHp>0});
+  dead.forEach(function(u){(e.grave=e.grave||[]).push(u)});
+  return '所有敵方單位受到 '+dmg+' 點傷害'+(dead.length?'，'+dead.length+' 個陣亡':'')}
+ function retGrave(){var c=highest(p.grave||[]);if(!c)return null;
+  p.grave.splice(p.grave.indexOf(c),1);p.hand.push(c);return '取回「'+c.name+'」到手牌'}
+ var c2;
+ if(n.effect==='damage'||n.effect==='damage-draw'){
+  if(!e.units.length)return fail('沒有敵方單位','No enemy units');
+  msg=hurt(pick(),n.value);
+  if(n.effect==='damage-draw')msg+='，抽 '+draw(n.extra)+' 張'}
+ else if(n.effect==='damage-all'||n.effect==='damage-all-heal'||n.effect==='damage-draw-all'||n.effect==='damage-all-seal'||n.effect==='damage-all-shield'||n.effect==='damage-all-haste'){
+  if(!e.units.length)return fail('沒有敵方單位','No enemy units');
+  msg=hurtAll(n.value);
+  if(n.effect==='damage-all-heal'){p.hp+=n.extra;msg+='，主堡回復 '+n.extra}
+  if(n.effect==='damage-draw-all')msg+='，抽 '+draw(n.extra)+' 張';
+  if(n.effect==='damage-all-seal'){c2=highest(e.hand);
+   if(c2){c2.sealed=true;msg+='，封緘對手 1 張手牌'}}
+  if(n.effect==='damage-all-shield'){p.shield=(p.shield||0)+n.extra;msg+='，護盾 +'+n.extra}
+  if(n.effect==='damage-all-haste'){p.units.forEach(function(u){u.sick=false;
+   u.tempAtk=(u.tempAtk||0)+n.extra});msg+='，全單位疾風攻擊 +1'}}
  else if(n.effect==='shield'){p.shield=(p.shield||0)+n.value;msg='主堡護盾 +'+n.value}
- else if(n.effect==='shield-heal'){p.shield=(p.shield||0)+n.value;p.hp+=4;
-  msg='主堡護盾 +'+n.value+'，回復 4'}
+ else if(n.effect==='shield-heal'){p.shield=(p.shield||0)+n.value;p.hp+=n.extra;
+  msg='主堡護盾 +'+n.value+'，回復 '+n.extra}
+ else if(n.effect==='shield-draw'){p.shield=(p.shield||0)+n.value;
+  msg='主堡護盾 +'+n.value+'，抽 '+draw(n.extra)+' 張'}
+ else if(n.effect==='shield-heal-draw'){p.shield=(p.shield||0)+n.value;p.hp+=4;
+  msg='主堡護盾 +'+n.value+'，回復 4，抽 '+draw(n.extra)+' 張'}
+ else if(n.effect==='shield-atk'){p.shield=(p.shield||0)+n.value;
+  p.units.forEach(function(u){u.tempAtk=(u.tempAtk||0)+n.extra});
+  msg='主堡護盾 +'+n.value+'，全單位攻擊 +'+n.extra}
+ else if(n.effect==='shield-copy'){c2=lowest(p.hand);p.shield=(p.shield||0)+n.value;
+  msg='主堡護盾 +'+n.value+(c2?'，複製「'+c2.name+'」':'');
+  if(c2)p.hand.push(Object.assign({},c2))}
+ else if(n.effect==='judgment'){
+  if(e.traps.length){(e.grave=e.grave||[]).push(e.traps.pop());msg='審判：移除對手 1 張陷阱'}
+  else{p.shield=(p.shield||0)+n.value;msg='審判：護盾 +'+n.value}
+  if(n.tier===10){p.shield=(p.shield||0)+6;p.hp+=n.extra;msg+='，護盾 +6，回復 4'}}
  else if(n.effect==='draw'){msg='抽 '+draw(n.value)+' 張'}
- else if(n.effect==='draw-cpu'){msg='抽 '+draw(n.value)+' 張，CPU +2';p.cpu+=2}
+ else if(n.effect==='draw-cpu'){msg='抽 '+draw(n.value)+' 張，CPU +'+n.extra;p.cpu+=n.extra}
+ else if(n.effect==='seal'||n.effect==='seal-draw'){c2=highest(e.hand);
+  if(!c2)return fail('對手手牌為空','Enemy hand is empty');
+  c2.sealed=true;msg='對手 1 張手牌被封緘';
+  if(n.effect==='seal-draw')msg+='，抽 '+draw(n.extra)+' 張'}
+ else if(n.effect==='foe-cpu'){s.foePenalty+=n.value;msg='對手下回合 CPU -'+n.value}
+ else if(n.effect==='haste'){if(!p.units.length)return fail('沒有我方單位','No friendly units');
+  var cnt=0;p.units.forEach(function(u){if(u.sick){u.sick=false;cnt++}
+   if(n.value)u.tempAtk=(u.tempAtk||0)+n.value});
+  if(!cnt&&!n.value)return fail('沒有召喚暈眩的單位','No sick units');
+  msg=cnt+' 個單位解除召喚暈眩'+(n.value?'，全單位攻擊 +1':'')}
+ else if(n.effect==='return-grave'||n.effect==='return-draw'||n.effect==='return-heal'){
+  msg=retGrave();if(!msg)return fail('墓地為空','Graveyard is empty');
+  if(n.effect==='return-draw')msg+='，抽 '+draw(n.extra)+' 張';
+  if(n.effect==='return-heal'){p.hp+=n.extra;msg+='，主堡回復 '+n.extra}}
+ else if(n.effect==='heal-draw'){p.hp+=n.value;msg='主堡回復 '+n.value+'，抽 '+draw(n.extra)+' 張'}
+ else if(n.effect==='copy-draw'){c2=lowest(p.hand);
+  if(!c2)return fail('手牌為空','Hand is empty');
+  p.hand.push(Object.assign({},c2));msg='複製「'+c2.name+'」，抽 '+draw(n.extra)+' 張'}
  else return false;
  p.cpu-=cost;s.used[id]=true;S.totalUsed=(S.totalUsed||0)+1;save();gainXp(3);
  note('🌳 '+n.name+'：'+msg,'🌳 '+msgEn);renderCast();renderTree();
@@ -317,6 +438,7 @@ function renderTree(){ensureZones();if(!treeZone)return;
  BR.map(function(br){var res=br[0]===sp.faction;
   return '<div class="branch'+(res?' res':'')+'"><b>'+esc(br[1])+' '+esc(T(br[2],br[3]))+
    (res?' <span class="learned">✦ '+T('陣營共鳴','Resonance')+'</span>':'')+'</b>'+
+   '<small>'+esc(br[5]||'')+'</small>'+
    br[4].map(function(id,i){var el=NODE[id].el;
     return (i?'<p class="link">↓</p>':'')+
     '<div class="node"><div class="ic">'+esc(el[1])+'</div><div class="grow"><b>'+
@@ -333,9 +455,15 @@ function renderTree(){ensureZones();if(!treeZone)return;
  '<div>'+FTREES.map(function(x){return '<button data-ftab="'+x.id+'"'+
    (x.id===tab?' class="learned"':'')+'>'+esc(x.token)+' '+esc(T(x.name,x.en))+
    ' '+(S.unlockedFaction[x.id]||[]).length+'/30'+(x.id===sp.faction?' ✦':'')+'</button>'}).join(' ')+'</div>'+
+ '<div><b>'+esc(ftree.token)+' '+esc(T(ftree.name,ftree.en))+'</b> <small>'+
+ esc(T('相應核心：'+ftree.identity+'｜互補短板：'+ftree.weakness,
+  'Core: '+ftree.identity+' | Complement: '+ftree.weakness))+'</small></div>'+
  ftree.routes.map(function(r){
   return '<div class="branch'+(tab===sp.faction?' res':'')+'"><b>'+esc(ftree.token)+' '+
-   esc(T(r.flavor+'・'+r.name,r.flavorEn+' · '+r.en))+'</b>'+
+   esc(T(r.flavor+'・'+r.name,r.flavorEn+' · '+r.en))+'</b> '+
+   '<span class="learned">'+T(r.alignment==='core'?'✦ 相應核心':'◐ 互補短板',
+    r.alignment==='core'?'✦ Core':'◐ Complement')+'</span>'+
+   '<small>'+esc(r.role)+'</small>'+
    r.nodes.map(function(n,i){
     return (i?'<p class="link">↓</p>':'')+
     '<div class="node"><div class="ic">'+esc(n.icon)+'</div><div class="grow"><b>'+
@@ -372,7 +500,7 @@ function renderCast(){ensureZones();if(!castZone)return;
  var fact=curFactionNodes().map(function(id){return FNODE[id]})
   .filter(function(n){return n&&n.kind==='active'});
  if(fact.length)castZone.innerHTML+='<h3 style="margin:12px 0 4px">🌳 '+
-  T('陣營小奧義（'+FFLAVOR[spirit().faction][0]+'）','Faction Arts')+'</h3>'+
+  T('陣營小奧義（'+FFLAVOR[spirit().faction].name+'）','Faction Arts')+'</h3>'+
   fact.map(function(n){var used=s&&s.used[n.id];
    var cost=Math.max(0,n.cost-(s&&s.resonance?1:0));
    return '<div class="node"><div class="ic">'+esc(n.icon)+'</div><div class="grow"><b>'+
@@ -403,9 +531,15 @@ if(typeof play==='function'){var _play=play;
    factionBonus('courier-footprint');gainXp(1);
    note('信使足跡：「'+u.name+'」生命 +1','Courier Footprint: +1 Health')}
   if(G.p.units.length>before&&!s.firstUnitDone){s.firstUnitDone=true;
-   highestPassives().forEach(function(n){if(n.effect==='first-unit-atk'&&on()&&spirit().battleEffects){
-    var fu=G.p.units[G.p.units.length-1];fu.atk=(fu.atk||0)+n.value;
-    note('陣營技能樹「'+n.name+'」：「'+fu.name+'」攻擊 +'+n.value,'Faction tree: first unit +'+n.value+' Attack')}})}
+   highestPassives().forEach(function(n){if(!on()||!spirit().battleEffects)return;
+    var fu=G.p.units[G.p.units.length-1];
+    if(n.effect==='first-unit-atk'){fu.atk=(fu.atk||0)+n.value;
+     note('陣營技能樹「'+n.name+'」：「'+fu.name+'」攻擊 +'+n.value,'Faction tree: first unit Attack')}
+    else if(n.effect==='first-unit-hp'){fu.hp=(fu.hp||0)+n.value;
+     fu.curHp=(fu.curHp!=null?fu.curHp:fu.hp)+n.value;
+     note('陣營技能樹「'+n.name+'」：「'+fu.name+'」生命 +'+n.value,'Faction tree: first unit Health')}
+    else if(n.effect==='first-unit-haste'){fu.sick=false;fu.atk=(fu.atk||0)+n.value;
+     note('陣營技能樹「'+n.name+'」：「'+fu.name+'」疾風攻擊 +'+n.value,'Faction tree: first unit haste')}})}
   s.lastUnits=G.p.units.length;
   if(typeof render==='function')render()}}
 if(typeof endTurn==='function'){var _et=endTurn;

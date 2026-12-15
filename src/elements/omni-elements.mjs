@@ -50,15 +50,15 @@ export const elementById = (id) => ELEMENTS.find((e) => e.id === id) || null;
 
 /* ---------- 角色技能樹：5 分支 × 4 階（節點順序＝前置鏈） ---------- */
 export const SKILL_BRANCHES = [
-  { id:'olympus', name:'奧林匹斯・攻勢', en:'Olympus · Offense', token:'⚡',
+  { id:'olympus', alignment:'core', fit:'相應：全神協同展開＋疾風點殺，補慢速展開', fitEn:'Core: synergy board + swift sniping; covers slow setup', name:'奧林匹斯・攻勢', en:'Olympus · Offense', token:'⚡',
     nodes:['dimension-drift','courier-footprint','tailwind-route','rift-mailbox'] },
-  { id:'asgard', name:'阿斯嘉・守護', en:'Asgard · Guard', token:'ᚱ',
+  { id:'asgard', alignment:'core', fit:'相應：鐵壁站場＋守望拆陷阱，補後期續航', fitEn:'Core: iron wall + trap watch; covers late-game sustain', name:'阿斯嘉・守護', en:'Asgard · Guard', token:'ᚱ',
     nodes:['bastion-heartbeat','env-resonance','shield-stamp','silent-postmark'] },
-  { id:'heliopolis', name:'太陽城・奉獻', en:'Heliopolis · Devotion', token:'☀',
+  { id:'heliopolis', alignment:'core', fit:'相應：奉獻審判＋墓地新生，補爆發不足', fitEn:'Core: devotion, judgment, rebirth; covers low burst', name:'太陽城・奉獻', en:'Heliopolis · Devotion', token:'☀',
     nodes:['devotion-spark','graveyard-reply','return-address','alpha-omega'] },
-  { id:'takamagahara', name:'高天原・封緘', en:'Takamagahara · Seal', token:'⛩',
+  { id:'takamagahara', alignment:'core', fit:'相應：封緘控費＋陷阱預感，補站場薄弱', fitEn:'Core: Seal control + trap sense; covers thin board', name:'高天原・封緘', en:'Takamagahara · Seal', token:'⛩',
     nodes:['seal-echo','trap-premonition','keyhole','reverse-postmark'] },
-  { id:'courier', name:'維度信使・郵務', en:'Dimension Courier · Post', token:'✉',
+  { id:'courier', alignment:'core', fit:'相應：郵務抽濾＋複製維度，補直接解場', fitEn:'Core: post filtering + copying; covers weak removal', name:'維度信使・郵務', en:'Dimension Courier · Post', token:'✉',
     nodes:['postmark-chain','reverse-postage','time-mailbox','twin-envelope'] },
 ];
 export const STARTER_NODES = ['postmark-chain']; // 角色初始技能（免費）
@@ -100,49 +100,158 @@ export const FACTION_ROUTES = [
   { id:'guard', name:'守護', en:'Guard' },
   { id:'arcane', name:'奧義', en:'Arcane' },
 ];
+/* 陣營相應／互補原則（2026-12-15 檢核調整）：
+   每陣營先定「相應核心」（強化該陣營牌組既有打法）與「互補短板」（補其弱點），
+   三路線各標 alignment core/complement＋role；效果依陣營分化（條件／目標／結算不同），
+   同階預算相近、差異在觸發條件與取捨，不再是同一模板換名。 */
 const FACTION_FLAVOR = {
-  olympus:{ name:'奧林匹斯', en:'Olympus', token:'⚡', routes:['雷霆','榮光','神殿'], routesEn:['Thunder','Glory','Temple'] },
-  asgard:{ name:'阿斯嘉', en:'Asgard', token:'ᚱ', routes:['盧恩','霜寒','英靈'], routesEn:['Rune','Frost','Einherjar'] },
-  heliopolis:{ name:'太陽城', en:'Heliopolis', token:'☀', routes:['日輪','審判','新生'], routesEn:['Sun Disc','Judgment','Rebirth'] },
-  takamagahara:{ name:'高天原', en:'Takamagahara', token:'⛩', routes:['夜櫻','鳥居','霓虹'], routesEn:['Night Sakura','Torii','Neon'] },
-  courier:{ name:'維度信使', en:'Dimension Courier', token:'✉', routes:['郵路','信物','維度'], routesEn:['Post Road','Token','Dimension'] },
+  olympus:{ name:'奧林匹斯', en:'Olympus', token:'⚡', routes:['雷霆','榮光','神殿'], routesEn:['Thunder','Glory','Temple'],
+    identity:'全神協同・點殺控費', identityEn:'Pantheon synergy, sniping, cost control',
+    weakness:'展開偏慢', weaknessEn:'slow setup',
+    alignment:['core','complement','core'],
+    roles:['相應：協同站場後雷霆點殺最高攻敵單位','互補：埃癸斯榮光護盾＋抽牌，撐過展開期','相應：神殿封緘控費＋環境共鳴'],
+    rolesEn:['Core: synergy board, thunder snipes highest-Attack enemy','Complement: Aegis shield + draw to survive setup','Core: temple Seal control + environment resonance'] },
+  asgard:{ name:'阿斯嘉', en:'Asgard', token:'ᚱ', routes:['盧恩','霜寒','英靈'], routesEn:['Rune','Frost','Einherjar'],
+    identity:'中速壓場・鐵壁站場', identityEn:'midrange pressure, iron wall',
+    weakness:'收尾爆發與手牌續航', weaknessEn:'finishing burst and hand sustain',
+    alignment:['complement','core','core'],
+    roles:['互補：盧恩強化首單位與直傷，補收尾爆發','相應：霜寒開局護盾＋低血回復，鐵壁站場','相應：英靈殿墓地回歸，戰死者再戰'],
+    rolesEn:['Complement: runes buff first unit + direct damage for finishing','Core: frost opening shield + low-health healing wall','Core: Valhalla graveyard return, the fallen fight again'] },
+  heliopolis:{ name:'太陽城', en:'Heliopolis', token:'☀', routes:['日輪','審判','新生'], routesEn:['Sun Disc','Judgment','Rebirth'],
+    identity:'冥界審判・拖回合新生', identityEn:'underworld judgment, stall and rebirth',
+    weakness:'直接爆發低', weaknessEn:'low direct burst',
+    alignment:['complement','core','core'],
+    roles:['互補：日輪處決低血敵單位，補直接爆發','相應：審判對陷阱／環境結界護盾並拆陷阱','相應：新生回復＋墓地回歸，拖回合輪替收尾'],
+    rolesEn:['Complement: sun disc executes low-Health enemies','Core: judgment shields vs Traps/Environment and removes Traps','Core: rebirth healing + graveyard return to outlast'] },
+  takamagahara:{ name:'高天原', en:'Takamagahara', token:'⛩', routes:['夜櫻','鳥居','霓虹'], routesEn:['Night Sakura','Torii','Neon'],
+    identity:'快攻連攜・封印居合', identityEn:'aggro combos, sealing iaido',
+    weakness:'站場薄、怕清場', weaknessEn:'thin board, weak to wipes',
+    alignment:['core','complement','core'],
+    roles:['相應：夜櫻連攜疾風，全單位解除暈眩搶攻','互補：鳥居結界護盾，鋪場越多越穩，補站場','相應：霓虹封緘＋陷阱感應，封印控場'],
+    rolesEn:['Core: night-sakura haste combos for tempo attacks','Complement: torii barrier shield scaling with board, covers thin board','Core: neon Seal + trap sense for lockdown'] },
+  courier:{ name:'維度信使', en:'Dimension Courier', token:'✉', routes:['郵路','信物','維度'], routesEn:['Post Road','Token','Dimension'],
+    identity:'郵務抽濾・維度複製', identityEn:'post filtering, dimension copying',
+    weakness:'直接解場與護盾薄', weaknessEn:'weak removal and shielding',
+    alignment:['complement','complement','core'],
+    roles:['互補：郵路直傷同時抽牌，補直接解場','互補：信物護盾＋抽牌，補主堡防護','相應：維度抽濾＋複製，郵務引擎全開'],
+    rolesEn:['Complement: post-road damage while drawing, covers removal','Complement: token shield + draw, covers Bastion defense','Core: dimension filtering + copying, full post engine'] },
 };
 const TIER_TITLES = ['萌芽','修習','銘刻','精進','熟練','專精','大師','宗師','傳承','奧義'];
 const TIER_TITLES_EN = ['Spark','Study','Inscription','Advance','Mastery','Expertise','Master','Grandmaster','Legacy','Secret Art'];
-/* 效果模板：[kind, effect, value(tier), cost, text, textEn]；value 隨階成長 */
-function factionEffect(route, tier) {
+const COND_TEXT = { always:['',''], synergy2:['我方單位 ≥2：','2+ friendly units: '],
+  units3:['我方單位 ≥3：','3+ friendly units: '], trap:['對手有陷阱：','Enemy has a Trap: '],
+  env:['環境存在：','Environment in play: '], trapEnv:['環境存在或對手有陷阱：','Environment or enemy Trap: '],
+  grave2:['我方墓地 ≥2：','Your Graveyard 2+: '], handLow:['手牌 ≤4：','Hand 4 or less: '],
+  lowHp:['主堡 ≤15：','Bastion ≤15: '] };
+/* 效果依陣營分化：[effect, value, cost, condition, target, extra]；同階預算相近 */
+function factionEffect(fid, route, tier) {
   const v = Math.ceil(tier / 3); // 1,1,1,2,2,2,3,3,3,4
   const active = [3,6,9,10].includes(tier);
-  if (route === 'offense') {
-    if (active) return tier === 10
-      ? { kind:'active', effect:'damage-all', value:3, cost:5, text:'對所有敵方單位造成 3 點傷害。每局 1 次。', textEn:'Deal 3 damage to all enemy units. Once/game.' }
-      : { kind:'active', effect:'damage', value:v+1, cost:v+1, text:`對隨機敵方單位造成 ${v+1} 點傷害。每局 1 次。`, textEn:`Deal ${v+1} damage to a random enemy unit. Once/game.` };
-    return tier % 2
-      ? { kind:'passive', effect:'turn-atk', value:v, text:`回合開始隨機我方單位本回合攻擊 +${v}（同路線僅最高階生效）。`, textEn:`Turn start: random friendly unit +${v} Attack (highest tier in route only).` }
-      : { kind:'passive', effect:'first-unit-atk', value:v, text:`本局首個單位攻擊 +${v}（同路線僅最高階生效）。`, textEn:`First unit +${v} Attack (highest tier in route only).` };
-  }
-  if (route === 'guard') {
-    if (active) return tier === 10
-      ? { kind:'active', effect:'shield-heal', value:6, cost:5, text:'主堡護盾 +6 並回復 4。每局 1 次。', textEn:'Shield +6 and heal 4. Once/game.' }
-      : { kind:'active', effect:'shield', value:v+2, cost:v, text:`主堡護盾 +${v+2}。每局 1 次。`, textEn:`Bastion Shield +${v+2}. Once/game.` };
-    return tier % 2
-      ? { kind:'passive', effect:'opening-shield', value:v, text:`開局主堡護盾 +${v}（同路線僅最高階生效）。`, textEn:`Start: Bastion Shield +${v} (highest tier in route only).` }
-      : { kind:'passive', effect:'turn-heal', value:v, text:`主堡 ≤15：回合開始回復 ${v}（同路線僅最高階生效）。`, textEn:`Bastion ≤15: heal ${v} at turn start (highest tier in route only).` };
-  }
-  if (active) return tier === 10
-    ? { kind:'active', effect:'draw-cpu', value:3, cost:5, text:'抽 3 張，本回合 CPU +2。每局 1 次。', textEn:'Draw 3, +2 CPU this turn. Once/game.' }
-    : { kind:'active', effect:'draw', value:v, cost:v+1, text:`抽 ${v} 張。每局 1 次。`, textEn:`Draw ${v}. Once/game.` };
-  return tier % 2
-    ? { kind:'passive', effect:'opening-cpu', value:Math.min(2,v), text:`首回合 CPU +${Math.min(2,v)}（同路線僅最高階生效）。`, textEn:`First turn +${Math.min(2,v)} CPU (highest tier in route only).` }
-    : { kind:'passive', effect:'turn-shield-cond', value:v, text:`環境存在或對手有陷阱：回合開始護盾 +${v}（同路線僅最高階生效）。`, textEn:`Environment or enemy Trap: +${v} Shield at turn start (highest tier in route only).` };
+  const P = (effect, value, condition='always', extra=0) => ({ kind:'passive', effect, value, condition, extra });
+  const A = (effect, value, cost, target='random', extra=0) => ({ kind:'active', effect, value, cost, target, extra });
+  const table = {
+    olympus: {
+      offense: () => active ? (tier===10 ? A('damage-all-seal',3,5,'all',1) : A('damage',v+1,v+1,'highest-atk'))
+        : (tier%2 ? P('turn-atk',v,'synergy2') : P('turn-atk',v,'units3')),
+      guard: () => active ? A('shield-draw',tier===10?6:v+1,tier===10?5:v,'self',tier===10?2:1)
+        : (tier%2 ? P('opening-shield-draw',v,'always',1) : P('turn-shield-cond',v,'synergy2')),
+      arcane: () => active ? (tier===10 ? A('draw-cpu',3,5,'self',2) : A('seal',1,v,'highest-cost'))
+        : (tier%2 ? P('turn-draw-cond',1,'env') : P('turn-shield-cond',v,'env')),
+    },
+    asgard: {
+      offense: () => active ? (tier===10 ? A('damage-all-shield',3,5,'all',3) : A('damage',v+1,v+1))
+        : (tier%2 ? P('first-unit-atk',v) : P('turn-atk',v,'handLow')),
+      guard: () => active ? (tier===10 ? A('shield-heal',6,5,'self',4) : A('shield',v+2,v,'self'))
+        : (tier%2 ? P('turn-shield-cond',v,'handLow') : P('turn-heal',v,'lowHp')),
+      arcane: () => active ? (tier===10 ? A('return-draw',1,5,'grave',2) : A('return-grave',1,v+1,'grave'))
+        : (tier%2 ? P('opening-cpu',Math.min(2,v)) : P('turn-heal',v,'grave2')),
+    },
+    heliopolis: {
+      offense: () => active ? (tier===10 ? A('damage-all-heal',2,5,'all',2) : A('damage',v+1,v+1,'lowest-hp'))
+        : (tier%2 ? P('turn-atk',v,'env') : P('first-unit-hp',v)),
+      guard: () => active ? (tier===10 ? A('judgment',6,5,'trap',4) : A('judgment',v+2,v,'trap'))
+        : (tier%2 ? P('turn-shield-cond',v,'trap') : P('opening-shield',v)),
+      arcane: () => active ? (tier===10 ? A('return-heal',1,5,'grave',4) : A('heal-draw',v+1,v,'self',1))
+        : (tier%2 ? P('turn-heal',v,'lowHp') : P('opening-cpu',Math.min(2,v))),
+    },
+    takamagahara: {
+      offense: () => active ? (tier===10 ? A('damage-all-haste',2,5,'all',1) : A('haste',v>=2?1:0,v,'self'))
+        : (tier%2 ? P('turn-atk',v,'units3') : P('first-unit-haste',v)),
+      guard: () => active ? A('shield-atk',tier===10?6:v+1,tier===10?5:v,'self',1)
+        : (tier%2 ? P('first-unit-hp',v) : P('turn-shield-cond',v,'units3')),
+      arcane: () => active ? (tier===10 ? A('seal-draw',1,5,'highest-cost',2)
+          : tier===3 ? A('foe-cpu',1,2,'enemy')
+          : tier===6 ? A('seal',1,2,'highest-cost') : A('seal-draw',1,3,'highest-cost',1))
+        : (tier%2 ? P('opening-cpu-shield',Math.min(2,v),'always',1) : P('turn-shield-cond',v,'trap')),
+    },
+    courier: {
+      offense: () => active ? (tier===10 ? A('damage-draw-all',2,5,'all',2) : A('damage-draw',v,v+1,'random',1))
+        : (tier%2 ? P('first-unit-atk',v) : P('turn-atk',v)),
+      guard: () => active ? (tier===10 ? A('shield-heal-draw',6,5,'self',1) : A('shield-copy',v+1,v,'lowest-cost',1))
+        : (tier%2 ? P('opening-shield',v) : P('turn-heal',v,'lowHp')),
+      arcane: () => active ? (tier===10 ? A('copy-draw',1,5,'lowest-cost',2) : A('draw',v,v+1,'self'))
+        : (tier%2 ? P('opening-draw',1) : P('turn-draw-cond',1,'handLow')),
+    },
+  };
+  const fx = table[fid][route]();
+  const cond = COND_TEXT[fx.condition || 'always'];
+  const tail = '（同路線僅最高階生效）。', tailEn = ' (highest tier in route only).';
+  const bodies = {
+    'turn-atk': [`回合開始隨機我方單位本回合攻擊 +${fx.value}`, `Turn start: random friendly unit +${fx.value} Attack`],
+    'first-unit-atk': [`本局首個單位攻擊 +${fx.value}`, `First unit +${fx.value} Attack`],
+    'opening-shield': [`開局主堡護盾 +${fx.value}`, `Start: Bastion Shield +${fx.value}`],
+    'turn-heal': [`回合開始主堡回復 ${fx.value}`, `Heal Bastion ${fx.value} at turn start`],
+    'opening-cpu': [`首回合 CPU +${fx.value}`, `First turn +${fx.value} CPU`],
+    'turn-shield-cond': [`回合開始主堡護盾 +${fx.value}`, `+${fx.value} Shield at turn start`],
+    'turn-draw-cond': [`回合開始抽 ${fx.value} 張`, `Draw ${fx.value} at turn start`],
+    'first-unit-hp': [`本局首個單位生命 +${fx.value}`, `First unit +${fx.value} Health`],
+    'first-unit-haste': [`本局首個單位解除召喚暈眩，攻擊 +${fx.value}`, `First unit loses summoning sickness, +${fx.value} Attack`],
+    'opening-shield-draw': [`開局主堡護盾 +${fx.value}，抽 ${fx.extra} 張`, `Start: Shield +${fx.value}, draw ${fx.extra}`],
+    'opening-cpu-shield': [`首回合 CPU +${fx.value}，主堡護盾 +${fx.extra}`, `First turn +${fx.value} CPU, Shield +${fx.extra}`],
+    'opening-draw': [`開局抽 ${fx.value} 張`, `Start: draw ${fx.value}`],
+    'damage': [`對${fx.target==='highest-atk'?'攻擊最高':fx.target==='lowest-hp'?'生命最低':'隨機'}敵方單位造成 ${fx.value} 點傷害。每局 1 次。`,
+      `Deal ${fx.value} damage to ${fx.target==='highest-atk'?'highest-Attack':fx.target==='lowest-hp'?'lowest-Health':'a random'} enemy unit. Once/game.`],
+    'damage-all': [`對所有敵方單位造成 ${fx.value} 點傷害。每局 1 次。`, `Deal ${fx.value} damage to all enemy units. Once/game.`],
+    'damage-all-heal': [`對所有敵方單位造成 ${fx.value} 點傷害，主堡回復 ${fx.extra}。每局 1 次。`, `Deal ${fx.value} to all enemy units, heal ${fx.extra}. Once/game.`],
+    'damage-draw': [`對隨機敵方單位造成 ${fx.value} 點傷害，抽 ${fx.extra} 張。每局 1 次。`, `Deal ${fx.value} to a random enemy unit, draw ${fx.extra}. Once/game.`],
+    'damage-draw-all': [`對所有敵方單位造成 ${fx.value} 點傷害，抽 ${fx.extra} 張。每局 1 次。`, `Deal ${fx.value} to all enemy units, draw ${fx.extra}. Once/game.`],
+    'damage-all-seal': [`對所有敵方單位造成 ${fx.value} 點傷害，封緘對手費用最高的手牌。每局 1 次。`, `Deal ${fx.value} to all enemy units, Seal highest-cost enemy hand card. Once/game.`],
+    'damage-all-shield': [`對所有敵方單位造成 ${fx.value} 點傷害，主堡護盾 +${fx.extra}。每局 1 次。`, `Deal ${fx.value} to all enemy units, Shield +${fx.extra}. Once/game.`],
+    'damage-all-haste': [`對所有敵方單位造成 ${fx.value} 點傷害，我方全單位解除暈眩並攻擊 +${fx.extra}。每局 1 次。`, `Deal ${fx.value} to all enemy units, friendly units lose sickness and +${fx.extra} Attack. Once/game.`],
+    'shield': [`主堡護盾 +${fx.value}。每局 1 次。`, `Bastion Shield +${fx.value}. Once/game.`],
+    'shield-heal': [`主堡護盾 +${fx.value} 並回復 ${fx.extra}。每局 1 次。`, `Shield +${fx.value} and heal ${fx.extra}. Once/game.`],
+    'shield-draw': [`主堡護盾 +${fx.value}，抽 ${fx.extra} 張。每局 1 次。`, `Shield +${fx.value}, draw ${fx.extra}. Once/game.`],
+    'shield-heal-draw': [`主堡護盾 +${fx.value}，回復 4，抽 ${fx.extra} 張。每局 1 次。`, `Shield +${fx.value}, heal 4, draw ${fx.extra}. Once/game.`],
+    'shield-atk': [`主堡護盾 +${fx.value}，我方全單位本回合攻擊 +${fx.extra}。每局 1 次。`, `Shield +${fx.value}, friendly units +${fx.extra} Attack this turn. Once/game.`],
+    'shield-copy': [`主堡護盾 +${fx.value}，複製手牌中費用最低的卡。每局 1 次。`, `Shield +${fx.value}, copy your lowest-cost hand card. Once/game.`],
+    'judgment': [`移除對手 1 張蓋放陷阱（無陷阱則護盾 +${fx.value}）${tier===10?'，護盾 +6 並回復 4':''}。每局 1 次。`,
+      `Remove 1 enemy Trap (or Shield +${fx.value})${tier===10?', Shield +6 and heal 4':''}. Once/game.`],
+    'draw': [`抽 ${fx.value} 張。每局 1 次。`, `Draw ${fx.value}. Once/game.`],
+    'draw-cpu': [`抽 ${fx.value} 張，本回合 CPU +${fx.extra}。每局 1 次。`, `Draw ${fx.value}, +${fx.extra} CPU this turn. Once/game.`],
+    'seal': [`封緘對手費用最高的手牌（費用 +2）。每局 1 次。`, `Seal enemy highest-cost hand card (+2 cost). Once/game.`],
+    'seal-draw': [`封緘對手費用最高的手牌，抽 ${fx.extra} 張。每局 1 次。`, `Seal enemy highest-cost hand card, draw ${fx.extra}. Once/game.`],
+    'foe-cpu': [`對手下回合 CPU -${fx.value}。每局 1 次。`, `Enemy -${fx.value} CPU next turn. Once/game.`],
+    'haste': [`我方全部單位解除召喚暈眩${fx.value?'，本回合攻擊 +1':''}。每局 1 次。`, `All friendly units lose summoning sickness${fx.value?', +1 Attack this turn':''}. Once/game.`],
+    'return-grave': [`從我方墓地取回費用最高的卡到手牌。每局 1 次。`, `Return your highest-cost Graveyard card to hand. Once/game.`],
+    'return-draw': [`從墓地取回費用最高的卡，抽 ${fx.extra} 張。每局 1 次。`, `Return highest-cost Graveyard card, draw ${fx.extra}. Once/game.`],
+    'return-heal': [`從墓地取回費用最高的卡，主堡回復 ${fx.extra}。每局 1 次。`, `Return highest-cost Graveyard card, heal ${fx.extra}. Once/game.`],
+    'heal-draw': [`主堡回復 ${fx.value}，抽 ${fx.extra} 張。每局 1 次。`, `Heal ${fx.value}, draw ${fx.extra}. Once/game.`],
+    'copy-draw': [`複製手牌中費用最低的卡，抽 ${fx.extra} 張。每局 1 次。`, `Copy your lowest-cost hand card, draw ${fx.extra}. Once/game.`],
+  };
+  const [zh, en] = bodies[fx.effect];
+  return { ...fx, text: cond[0] + zh + (fx.kind==='passive' ? tail : ''),
+    textEn: cond[1] + en + (fx.kind==='passive' ? tailEn : '') };
 }
 export const FACTION_TREES = Object.entries(FACTION_FLAVOR).map(([fid, f]) => ({
   id: fid, name: f.name, en: f.en, token: f.token,
+  identity: f.identity, identityEn: f.identityEn, weakness: f.weakness, weaknessEn: f.weaknessEn,
   routes: FACTION_ROUTES.map((r, ri) => ({
     ...r, flavor: f.routes[ri], flavorEn: f.routesEn[ri],
+    alignment: f.alignment[ri], role: f.roles[ri], roleEn: f.rolesEn[ri],
     nodes: Array.from({ length: 10 }, (_, i) => {
-      const tier = i + 1, fx = factionEffect(r.id, tier);
+      const tier = i + 1, fx = factionEffect(fid, r.id, tier);
       return { id:`${fid}-${r.id}-${tier}`, faction:fid, route:r.id, tier,
+        alignment: f.alignment[ri],
         prereq: tier > 1 ? `${fid}-${r.id}-${tier-1}` : null, pointCost:1,
         name:`${f.routes[ri]}${TIER_TITLES[i]}`, en:`${f.routesEn[ri]} ${TIER_TITLES_EN[i]}`,
         icon:f.token, ...fx };
@@ -179,6 +288,21 @@ export function highestPassives(unlockedIds = []) {
     if (n && n.kind === 'passive' && (!best[n.route] || n.tier > best[n.route].tier)) best[n.route] = n; }
   return Object.values(best);
 }
+/* 被動條件判定（state {p,e}，env 為全場環境或 null） */
+export function passiveConditionMet(n, state, env = null) {
+  const { p, e } = state;
+  switch (n.condition || 'always') {
+    case 'synergy2': return p.units.length >= 2;
+    case 'units3': return p.units.length >= 3;
+    case 'trap': return e.traps.length > 0;
+    case 'env': return !!env;
+    case 'trapEnv': return !!env || e.traps.length > 0;
+    case 'grave2': return (p.grave || []).length >= 2;
+    case 'handLow': return p.hand.length <= 4;
+    case 'lowHp': return p.hp > 0 && p.hp <= 15;
+    default: return true;
+  }
+}
 /* 陣營主動小奧義結算（opts 同 applyActive：resonance 費用 -1） */
 export function applyFactionActive(state, id, opts = {}) {
   const n = factionNodeById(id);
@@ -188,28 +312,87 @@ export function applyFactionActive(state, id, opts = {}) {
   if ((p.cpu || 0) < cost) return { ok:false, reason:'cpu' };
   const rng = opts.rng || Math.random;
   let note = '';
+  const hurt = (u, dmg) => { u.curHp = (u.curHp ?? u.hp ?? 1) - dmg;
+    let m = `「${u.name}」受到 ${dmg} 點傷害`;
+    if (u.curHp <= 0) { e.units.splice(e.units.indexOf(u),1); (e.grave=e.grave||[]).push(u); m += '，陣亡'; }
+    return m; };
+  const pick = () => n.target === 'highest-atk'
+    ? e.units.reduce((a,u) => (!a || (u.atk||0) > (a.atk||0) ? u : a), null)
+    : n.target === 'lowest-hp'
+    ? e.units.reduce((a,u) => (!a || (u.curHp ?? u.hp ?? 1) < (a.curHp ?? a.hp ?? 1) ? u : a), null)
+    : e.units[Math.floor(rng() * e.units.length)];
+  const hurtAll = (dmg) => { const dead = [];
+    [...e.units].forEach((u) => { u.curHp = (u.curHp ?? u.hp ?? 1) - dmg;
+      if (u.curHp <= 0) dead.push(u); });
+    e.units = e.units.filter((u) => u.curHp > 0);
+    dead.forEach((u) => (e.grave=e.grave||[]).push(u));
+    return `所有敵方單位受到 ${dmg} 點傷害${dead.length ? `，${dead.length} 個陣亡` : ''}`; };
+  const returnGrave = () => { const c = highest(p.grave || []);
+    if (!c) return null; p.grave.splice(p.grave.indexOf(c),1); p.hand.push(c);
+    return `取回「${c.name}」到手牌`; };
   switch (n.effect) {
-    case 'damage': {
+    case 'damage': case 'damage-draw': {
       if (!e.units.length) return { ok:false, reason:'no-unit' };
-      const u = e.units[Math.floor(rng() * e.units.length)];
-      u.curHp = (u.curHp ?? u.hp ?? 1) - n.value;
-      note = `「${u.name}」受到 ${n.value} 點傷害`;
-      if (u.curHp <= 0) { e.units.splice(e.units.indexOf(u),1); (e.grave=e.grave||[]).push(u); note += '，陣亡'; }
+      note = hurt(pick(), n.value);
+      if (n.effect === 'damage-draw') note += `，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`;
       break; }
-    case 'damage-all': {
+    case 'damage-all': case 'damage-all-heal': case 'damage-draw-all': case 'damage-all-seal': case 'damage-all-shield': case 'damage-all-haste': {
       if (!e.units.length) return { ok:false, reason:'no-unit' };
-      e.units.forEach((u) => { u.curHp = (u.curHp ?? u.hp ?? 1) - n.value; });
-      const dead = e.units.filter((u) => u.curHp <= 0);
-      e.units = e.units.filter((u) => u.curHp > 0);
-      dead.forEach((u) => (e.grave=e.grave||[]).push(u));
-      note = `所有敵方單位受到 ${n.value} 點傷害${dead.length ? `，${dead.length} 個陣亡` : ''}`;
+      note = hurtAll(n.value);
+      if (n.effect === 'damage-all-heal') { p.hp += n.extra; note += `，主堡回復 ${n.extra}`; }
+      if (n.effect === 'damage-draw-all') note += `，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`;
+      if (n.effect === 'damage-all-seal') { const c = highest(e.hand);
+        if (c) { c.sealed = true; note += '，封緘對手 1 張手牌'; } }
+      if (n.effect === 'damage-all-shield') { p.shield = (p.shield||0) + n.extra; note += `，護盾 +${n.extra}`; }
+      if (n.effect === 'damage-all-haste') { p.units.forEach((u)=>{ u.sick=false;
+        u.tempAtk=(u.tempAtk||0)+n.extra; }); note += '，全單位疾風攻擊 +1'; }
       break; }
     case 'shield': p.shield = (p.shield||0) + n.value; note = `主堡護盾 +${n.value}`; break;
-    case 'shield-heal': p.shield = (p.shield||0) + n.value; p.hp += 4;
-      note = `主堡護盾 +${n.value}，回復 4`; break;
+    case 'shield-heal': p.shield = (p.shield||0) + n.value; p.hp += n.extra;
+      note = `主堡護盾 +${n.value}，回復 ${n.extra}`; break;
+    case 'shield-draw': p.shield = (p.shield||0) + n.value;
+      note = `主堡護盾 +${n.value}，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`; break;
+    case 'shield-heal-draw': p.shield = (p.shield||0) + n.value; p.hp += 4;
+      note = `主堡護盾 +${n.value}，回復 4，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`; break;
+    case 'shield-atk': p.shield = (p.shield||0) + n.value;
+      p.units.forEach((u)=>{ u.tempAtk=(u.tempAtk||0)+n.extra; });
+      note = `主堡護盾 +${n.value}，全單位攻擊 +${n.extra}`; break;
+    case 'shield-copy': { const c = lowest(p.hand);
+      p.shield = (p.shield||0) + n.value;
+      note = `主堡護盾 +${n.value}` + (c ? `，複製「${c.name}」` : '');
+      if (c) p.hand.push({ ...c }); break; }
+    case 'judgment': {
+      if (e.traps.length) { (e.grave=e.grave||[]).push(e.traps.pop()); note = '審判：移除對手 1 張陷阱'; }
+      else { p.shield = (p.shield||0) + n.value; note = `審判：護盾 +${n.value}`; }
+      if (n.tier === 10) { p.shield = (p.shield||0) + 6; p.hp += n.extra; note += '，護盾 +6，回復 4'; }
+      break; }
     case 'draw': note = `抽 ${drawCards(p, n.value, opts.markSeen)} 張`; break;
-    case 'draw-cpu': { const d = drawCards(p, n.value, opts.markSeen); p.cpu += 2;
-      note = `抽 ${d} 張，CPU +2`; break; }
+    case 'draw-cpu': { const d = drawCards(p, n.value, opts.markSeen); p.cpu += n.extra;
+      note = `抽 ${d} 張，CPU +${n.extra}`; break; }
+    case 'seal': case 'seal-draw': {
+      const c = highest(e.hand); if (!c) return { ok:false, reason:'empty-hand' };
+      c.sealed = true; note = '對手 1 張手牌被封緘（費用 +2）';
+      if (n.effect === 'seal-draw') note += `，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`;
+      break; }
+    case 'foe-cpu': state.foeCpuPenalty = (state.foeCpuPenalty || 0) + n.value;
+      note = `對手下回合 CPU -${n.value}`; break;
+    case 'haste': {
+      let cnt = 0; p.units.forEach((u) => { if (u.sick) { u.sick = false; cnt++; }
+        if (n.value) u.tempAtk = (u.tempAtk || 0) + n.value; });
+      if (!cnt && !n.value) return { ok:false, reason:'no-sick-unit' };
+      if (!p.units.length) return { ok:false, reason:'no-unit' };
+      note = `${cnt} 個單位解除召喚暈眩${n.value ? '，全單位攻擊 +1' : ''}`; break; }
+    case 'return-grave': case 'return-draw': case 'return-heal': {
+      note = returnGrave(); if (!note) return { ok:false, reason:'empty-grave' };
+      if (n.effect === 'return-draw') note += `，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`;
+      if (n.effect === 'return-heal') { p.hp += n.extra; note += `，主堡回復 ${n.extra}`; }
+      break; }
+    case 'heal-draw': p.hp += n.value;
+      note = `主堡回復 ${n.value}，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`; break;
+    case 'copy-draw': {
+      const c = lowest(p.hand); if (!c) return { ok:false, reason:'empty-hand' };
+      p.hand.push({ ...c });
+      note = `複製「${c.name}」，抽 ${drawCards(p, n.extra, opts.markSeen)} 張`; break; }
     default: return { ok:false, reason:'unknown' };
   }
   p.cpu -= cost;
