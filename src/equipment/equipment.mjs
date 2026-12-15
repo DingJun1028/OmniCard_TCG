@@ -23,7 +23,7 @@ return { ok: false, reason: '只能裝備於友方單位'};
 return { ok: true, reason: ''};
 }
 
-// 裝上（同槽舊裝備回傳 replaced，呼叫端送墓地）。生命同步增減，下限 1（卸除不致死，待裁決）。
+// 裝上（同槽舊裝備回傳 replaced，呼叫端送墓地）。生命同步增減，卸裝 HP 至少 1、不因卸裝死亡（2026-12-15 定版）。
 export function applyEquipment(unit, card) {
 const chk = canEquip(unit, card);
 if (!chk.ok) return chk;
@@ -36,6 +36,7 @@ if (card.id === 'DC01-013') unit.armor = (unit.armor || 0) + 3; // 簡化：進�
 return { ok: true, slot, replaced, mods: equipMods(card)};
 }
 
+// 卸裝：扣除生命修正後 HP 至少 1（2026-12-15 定版）。
 export function removeEquipment(unit, slot) {
 const old = unit?.equipment?.[slot] || null;
 if (!old) return null;

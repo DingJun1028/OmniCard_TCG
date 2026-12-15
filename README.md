@@ -20,7 +20,7 @@
 - `src/decks/` DC01 31 張 MVP 與三神預組（主30/覺醒4/備牌6，旗艦平均 2.67 費）
 - `src/awakening/` 覺醒打出／姿態切換結算（本體在場＋付費、保留已受傷害（2026-12-15 定版），見 `docs/AWAKENING.md`）
 - `src/i18n/` 英文卡面與雙語介面（`CARD_EN` 240 筆：68＋DC01 31＋試玩 26＋專屬池 76＋124 全池＋六式奧義；戰鬥 log／34 關標題／收藏獎勵牆／alert 雙語，見 `docs/ENGLISH-CARD-FACES.md`）
-- `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
+- `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換（卸裝 HP 至少 1，2026-12-15 定版）／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
 - `src/pools/` 維度信使 124 全池競技場資料（`courier124`，英文來源池對照）
 - `src/campaign/` 正傳小說遊戲關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖；DC02–DC05／NS01／EG01／TK01 關卡專屬卡池 76 張逐關換池，見 `docs/CAMPAIGN.md`、`sets/stage-pools/`）
 - `assets/card-design/` 卡面範本＋雙卡背（信使紋主牌庫／覺醒月白）＋24 陣營信物 SVG，見 `docs/CARD-FACE-BACK-DESIGN.md`
