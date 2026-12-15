@@ -1,6 +1,6 @@
 /* 萬能精靈 Omni Spirit — 嚮導 AI（競技場內嵌版；核心邏輯同步 src/spirit/omni-spirit.mjs，規格 docs/OMNI-SPIRIT.md）
    初次教學／出牌提示／關鍵詞提示／隨進度變聰明／RPG 養成／選陣營信物風格／裝備能力影響戰局。
-   存檔 omnicard.spirit.v1；戰局效果僅我方（單人／本地），可在信使面板關閉（雙人對戰建議關閉）。 */
+   存檔 omnicard.spirit.v1；五陣營形象圖 arena/spirit-art.js 懶載入（480×480，等比例 cover 不變形）；戰局效果僅我方（單人／本地），可在信使面板關閉（雙人對戰建議關閉）。 */
 (function(){
 'use strict';
 var KEY='omnicard.spirit.v1',SLOTS=2;
@@ -172,6 +172,10 @@ style.textContent=
  '.spiritZone .facbtn.on,.spiritZone .eqbtn.on{outline:2px solid var(--sp-color,#2dd4bf);font-weight:800}'+
  '.spiritZone .xpbar{height:8px;background:#ffffff1c;border-radius:999px;overflow:hidden;margin:6px 0}'+
  '.spiritZone .xpfill{height:100%;background:var(--sp-color,#2dd4bf)}'+
+ '#spiritBtn img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;display:block}'+
+ '.spArt{width:76px;height:76px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1.5px solid var(--sp-color,#2dd4bf);float:right;margin:0 0 6px 10px}'+
+ '.spArtTut{width:128px;height:128px;aspect-ratio:1/1;object-fit:cover;border-radius:18px;border:1.5px solid var(--sp-color,#2dd4bf);display:block;margin:0 auto}'+
+ '.spiritZone .facbtn img{width:44px;height:44px;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;margin:0 auto 2px}'+
  '@media (prefers-reduced-motion:reduce){#spiritBtn,#spiritBubble{transition:none}}';
 document.head.appendChild(style);
 var btn=document.createElement('button');btn.id='spiritBtn';btn.type='button';
@@ -182,14 +186,22 @@ var tut=document.createElement('div');tut.id='spiritTut';tut.setAttribute('role'
 tut.setAttribute('aria-modal','true');tut.setAttribute('aria-label','萬能精靈教學');
 document.body.appendChild(btn);document.body.appendChild(bubble);document.body.appendChild(tut);
 var tutStep=0,kwOpen=null;
+var artLoading=false;
+function art(id){return (window.SPIRIT_ART&&window.SPIRIT_ART[id])||''}
+function artImg(id,cls){var a=art(id);return a?'<img class="'+cls+'" src="'+a+'" alt="" loading="lazy">':''}
+function loadArt(){if(window.SPIRIT_ART||artLoading)return;artLoading=true;
+ var sc=document.createElement('script');sc.src='spirit-art.js';
+ sc.onload=function(){applyStyle();if(bubble.classList.contains('open'))renderBubble();
+  if(tut.classList.contains('open'))renderTut();renderPanel()};
+ sc.onerror=function(){artLoading=false};document.head.appendChild(sc)}
 function applyStyle(){var f=faction();
  [btn,bubble,tut].forEach(function(el){el.style.setProperty('--sp-color',f.color);el.style.setProperty('--sp-color2',f.color2)});
- btn.innerHTML=esc(f.token)+'<span class="lv">Lv.'+level(S.xp).level+'</span>';
+ btn.innerHTML=(art(f.id)?artImg(f.id,''):esc(f.token))+'<span class="lv">Lv.'+level(S.xp).level+'</span>';
  btn.title=T('萬能精靈・'+f.name+'（'+f.tokenName+'）','Omni Spirit · '+f.en)}
 function renderBubble(){var f=faction(),lv=level(S.xp),ti=tier();
  var hs=hints().slice(0,ti.tier+1);
  var kws=keywordsPresent();
- bubble.innerHTML='<h3>'+esc(f.token)+' '+T('萬能精靈・'+f.name+'（'+f.tokenName+'）','Omni Spirit · '+f.en)+
+ bubble.innerHTML=artImg(f.id,'spArt')+'<h3>'+esc(f.token)+' '+T('萬能精靈・'+f.name+'（'+f.tokenName+'）','Omni Spirit · '+f.en)+
   '</h3><div style="font-size:12px;opacity:.85">Lv.'+lv.level+'・'+T('智慧','Intel')+' '+T(ti.name,ti.en)+
   '（'+ti.tier+'/4）・'+T('羈絆','Bond')+' '+S.bond+'・'+esc(f.style)+'</div>'+
   hs.map(function(h){return '<div class="hint">'+esc(T(h.zh,h.en))+'</div>'}).join('')+
@@ -214,7 +226,7 @@ btn.onclick=function(){var open=bubble.classList.toggle('open');
  if(open){askHint();renderBubble()}};
 function startTutorial(){tutStep=0;renderTut();tut.classList.add('open')}
 function renderTut(){var f=faction();
- tut.innerHTML='<div class="card"><div class="token">'+esc(f.token)+'</div>'+
+ tut.innerHTML='<div class="card">'+(art(f.id)?artImg(f.id,'spArtTut'):'<div class="token">'+esc(f.token)+'</div>')+
   '<h3 style="text-align:center;margin:4px 0;color:'+f.color+'">'+
   T('萬能精靈教學','Omni Spirit Tutorial')+' '+(tutStep+1)+'/'+TUT.length+'</h3>'+
   '<p>'+esc(T(TUT[tutStep][0],TUT[tutStep][1]))+'</p>'+
@@ -248,7 +260,7 @@ function renderPanel(){var panel=document.getElementById('panel-rpg');if(!panel)
    'Grows smarter with level and games: tiers unlock deeper hints.')+'</div>'+
   '<h3 style="margin:10px 0 4px">'+T('選擇陣營（信物相隨・陣營風格）','Faction (token & style)')+'</h3>'+
   FACTIONS.map(function(x){return '<button class="facbtn'+(x.id===S.faction?' on':'')+'" data-fac="'+x.id+
-   '" title="'+esc(x.style)+'">'+esc(x.token)+' '+T(x.name,x.en)+'</button>'}).join('')+
+   '" title="'+esc(x.style)+'">'+artImg(x.id,'')+esc(x.token)+' '+T(x.name,x.en)+'</button>'}).join('')+
   '<div style="font-size:12px;margin-top:4px">'+esc(f.tokenName)+'・'+esc(f.style)+'・'+
   T('陣營效果（下局生效）：','Faction perk (next game): ')+esc(T(f.perkText,f.perkEn))+'</div>'+
   '<h3 style="margin:10px 0 4px">'+T('裝備能力（最多 '+SLOTS+' 件，下局生效）','Equipment (max '+SLOTS+', next game)')+'</h3>'+
@@ -309,7 +321,7 @@ if(typeof render==='function'){var _render=render;
 if(typeof applyLang==='function'){var _lang=applyLang;
  applyLang=function(){_lang();applyStyle();renderPanel();
   if(bubble.classList.contains('open'))renderBubble()}}
-applyStyle();renderPanel();applyOpening();
+applyStyle();renderPanel();applyOpening();loadArt();
 if(!S.tutorialDone)setTimeout(function(){if(!S.tutorialDone)startTutorial()},700);
 window.OmniSpirit={state:function(){return S},hints:hints,faction:faction,tier:tier,
  openingEffects:openingEffects,startTutorial:startTutorial};
