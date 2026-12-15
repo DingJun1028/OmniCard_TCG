@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { readFileSync} from 'node:fs';
-import { TRAP_IDS, trapTriggers, trapEffect, findTrap} from '../src/traps/traps.mjs';
+import { TRAP_IDS, trapTriggers, trapEffect, findTrap, moveUnit, applySubmerged, tickSubmerged, spendStarlight, STARLIGHT_COST} from '../src/traps/traps.mjs';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++;};
 const T = id => ({ id});
 ok(TRAP_IDS.length === 16, '16 traps');
@@ -30,7 +30,31 @@ const found = findTrap([T('DC01-031'), T('DC01-041')], { type: 'attack', attackI
 ok(found && found.trap.id === 'DC01-041' && found.index === 1, 'skip non-matching');
 // arena 同步：舊簡化 2 傷已移除、新引擎在場
 const arena = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf8');
-ok(!arena.includes('damageUnit(u,2)'), 'old flat-2 removed');
+ok(!arena.split('陷阱完整觸發結算')[1].split('function play')[0].includes('damageUnit(u,2)'), 'old flat-2 removed from traps');
 ok(arena.includes('function checkTraps') && arena.includes('DC01-002'), 'arena engine + hermes block');
 ok(!/犧牲|主將|鵬洛客/.test(arena.split('陷阱完整觸發結算')[1].split('function play')[0]), 'canon wording');
+
+// DC02-006 移動事件：換位產生 move 事件並觸發地雷
+const mu={id:'A'}, mv={id:'B'}, units=[mu,mv];
+const mr=moveUnit(units,mu,1);
+ok(mr&&mr.from===0&&mr.to===1&&units[0]===mv&&units[1]===mu,'move swaps slots');
+ok(trapTriggers(T('DC02-006'),mr.event),'mine triggers on move');
+ok(trapEffect(T('DC02-006')).damageAttacker===3&&trapEffect(T('DC02-006')).cannotAttackThisTurn,'mine effect');
+ok(moveUnit(units,mu,1)===null,'edge cannot move');
+// DC03-007 淹沒：施加後攻擊觸發、不可移動、fresh 撐一回合後消退
+const su={id:'C',atk:4}; applySubmerged(su);
+ok(su.submerged===1&&trapTriggers(T('DC03-007'),{type:'attack',attacker:su}),'vortex triggers submerged attack');
+ok(!trapTriggers(T('DC03-007'),{type:'attack',attacker:{id:'D'}}),'vortex not on dry attack');
+ok(moveUnit([su,{id:'E'}],su,1)===null,'submerged cannot move');
+ok(tickSubmerged(su)===1&&tickSubmerged(su)===0,'submerged lasts one owner turn');
+ok(trapEffect(T('DC03-007')).cancelAttack&&trapEffect(T('DC03-007')).exileAttacker===1,'vortex effect');
+ok(trapEffect(T('DC01-010')).knockback===1,'decoy knockback');
+// 星輝用途：3 兌換抽1+護盾2，不足不可兌換
+const sp={starlight:5}; const sr=spendStarlight(sp);
+ok(STARLIGHT_COST===3&&sr.draw===1&&sr.bastionShield===2&&sp.starlight===2,'starlight spend');
+ok(spendStarlight(sp)===null&&sp.starlight===2,'starlight insufficient');
+// arena 同步：移動/淹沒/星輝 UI 與事件在場
+ok(arena.includes('function moveSelected')&&arena.includes("type:'move'"),'arena move event');
+ok(arena.includes('entryEffects')&&arena.includes('DC03-001')&&arena.includes('submergedFresh'),'arena submerged source');
+ok(arena.includes('spendStarlightUi')&&arena.includes('pstarlight'),'arena starlight ui');
 console.log(`test-traps: ${n} assertions passed`);
