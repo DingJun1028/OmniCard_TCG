@@ -25,10 +25,13 @@ assert.equal(validateCards([...cards, cards[0]]).ok, false, '重複 ID 須報錯
 assert.equal(validateCards([{...cards[0], Theme_Style: 'Nope'}]).ok, false, '未知主題須報錯');
 assert.equal(Object.keys(SPEC.themes).length, 9);
 assert.equal(SPEC.sections.reduce((s, x) => s + x.heightPct, 0), 100);
+assert.equal(SPEC.export.paper, '350gsm black-core', '紙材定版 350gsm 黑芯');
+assert.deepEqual(SPEC.export.frameBreakRarities, ['legendary', 'mythic', 'cosmic'], '破框限傳說以上');
 
 const list = renderChecklist(cards).join('\n');
 assert.match(list, /750×1050/);
 assert.match(list, /678×978/);
+assert.match(list, /350gsm 黑芯/);
 assert.match(list, /空值隱藏：1 張/);
 
 // API smoke
