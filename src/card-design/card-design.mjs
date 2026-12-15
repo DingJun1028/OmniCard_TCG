@@ -5,7 +5,7 @@
 export const CANVAS = { width: 750, height: 1050, dpi: 300, bleed: 36, safeWidth: 678, safeHeight: 978, cornerRadius: 42 };
 
 // 正典版式（卡面 v2）：標題 12%／插畫 48%／類型+規則 28%／底部 12%。
-// 註：ShuffleKit 規格為 9/51/6/26/8，插畫 51% vs 正典 48% 待 DingJun 裁決，本設計稿採正典 48%。
+// 定版（2026-12-15）：插畫 48%；ShuffleKit 原規格 9/51/6/26/8 不再採用。
 export const FACE_ZONES = [
   { id: "title", label: "標題（費用／卡名／稀有度）", y: 0, height: 126 },
   { id: "artwork", label: "插畫（cover 等比例裁切）", y: 126, height: 504 },

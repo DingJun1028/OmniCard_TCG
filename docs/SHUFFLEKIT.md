@@ -6,8 +6,8 @@ ShuffleKit 無現成連接器/技能；本工具依 `shufflekit.pdf` 規格自�
 ## 規格摘要（shufflekit.pdf）
 
 - 畫布 750×1050px @300DPI（63×88mm），出血四周 36px/3mm，安全區 678×978px（距邊 ≥4mm）
-- 垂直區塊：標題 9% / 插畫 51% / 類型姿態 6% / 技能風味 26% / 數值卡號 8%
-  （註：插畫 51% 與正典 48% 衝突、破框條件原文截斷，皆待 DingJun 裁決，工具先照規格記錄）
+- 垂直區塊（2026-12-15 定版，正典 12/48/28/12）：標題 12% / 插畫 48% / 類型姿態 6% / 技能風味 22% / 數值卡號 12%
+  （註：原 shufflekit.pdf 規格 9/51/6/26/8 之插畫 51% 不再採用；破框條件原文截斷仍待裁決）
 - 欄位綁定：`{{Mana_Cost}} {{Card_Name}} {{Rarity}}` / `{{Artwork}}` /
   `{{Card_Type}} {{Faction}} {{Subtype}}` / `{{Keywords}} {{Rules_Text}} {{Flavor_Text}}` /
   `{{Attack}} {{Card_ID}} {{Health}}`
