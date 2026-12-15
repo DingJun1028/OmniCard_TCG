@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
-import {isEquipment,equipSlot,equipMods,applyEquipment,collectEquipment,attackModifiers,effAtkOf,effMaxHpOf,canEquip} from '../src/equipment/equipment.mjs';
+import {isEquipment,equipSlot,equipMods,applyEquipment,removeEquipment,collectEquipment,attackModifiers,effAtkOf,effMaxHpOf,canEquip} from '../src/equipment/equipment.mjs';
 
 const pool=JSON.parse(fs.readFileSync(new URL('../sets/stage-pools/cards.json',import.meta.url),'utf8')).cards;
 const eq=pool.filter(isEquipment);
@@ -18,8 +18,13 @@ assert.equal(r.slot,'weapon');assert.equal(effAtkOf(unit),5);assert.equal(effMax
 applyEquipment(unit,lamp); // 不同槽可並存
 assert.equal(effAtkOf(unit),5);assert.equal(effMaxHpOf(unit),7);assert.equal(unit.curHp,7);
 unit.curHp=2;
-r=applyEquipment(unit,gun); // 同槽更換：舊武器回收、生命同步（下限 1）
+r=applyEquipment(unit,gun); // 同槽更換：舊武器回收、生命同步（卸裝 HP 至少 1，2026-12-15 定版）
 assert.equal(r.replaced.id,'DC02-003');assert.equal(effAtkOf(unit),6);assert.equal(unit.curHp,1);
+const uFloor={id:'UF',name:'卸裝單位',type:'隨從',atk:3,hp:4,curHp:4,kw:''};
+applyEquipment(uFloor,{id:'DC01-013',name:'埃癸斯全息神盾',type:'專屬防具',atk:0,hp:3});
+uFloor.curHp=2;
+assert.equal(removeEquipment(uFloor,'armor').id,'DC01-013');
+assert.equal(uFloor.curHp,1);assert.equal(uFloor.armor,0); // 卸裝 HP 至少 1、不致死（定版）
 assert.equal(canEquip({type:'JunAiKey'},spear).ok,false);
 assert.equal(canEquip(null,spear).ok,false);
 
@@ -57,4 +62,5 @@ assert.ok(arena.includes(fn),fn);
 assert.ok(arena.includes('"專屬聖物": "Signature Relic"'));
 for(const c of eq)assert.ok(arena.includes(`"id": "${c.id}"`),c.id);
 assert.ok(!arena.includes("kind(c)==='equipment'?'spell'"));
+assert.ok(arena.includes('unit.curHp=Math.max(1,(unit.curHp??unit.hp)-(replaced?equipMods(replaced).hp:0)+equipMods(card).hp)')); // 競技場卸裝 HP 至少 1
 console.log('equipment ok 14 stage + DC01 slots/triggers');
