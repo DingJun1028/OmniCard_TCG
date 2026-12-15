@@ -5,7 +5,7 @@ import { ELEMENTS, elementById, chainDraws, reversePostage, sealEchoShield,
   SKILL_BRANCHES, STARTER_NODES, skillPoints, spentPoints, canUnlock, unlockNode,
   resonanceCost, resonanceShield, FACTION_TREES, ALL_FACTION_NODES, factionNodeById,
   factionPoints, factionSpent, canUnlockFaction, unlockFactionNode, highestPassives,
-  applyFactionActive } from '../src/elements/omni-elements.mjs';
+  applyFactionActive, passiveConditionMet } from '../src/elements/omni-elements.mjs';
 
 /* 恰好 20 種、id 唯一、9 自動＋11 主動、中英齊全 */
 assert.equal(ELEMENTS.length, 20);
@@ -140,9 +140,53 @@ assert.ok(r.ok && r.cost === 4 && s.e.units.length === 0, '陣營奧義全體傷
 s = mk(); r = applyFactionActive(s, 'asgard-guard-10');
 assert.ok(r.ok && s.p.shield === 6 && s.p.hp === 16 && s.p.cpu === 5);
 s = mk(); r = applyFactionActive(s, 'courier-arcane-10');
-assert.ok(r.ok && s.p.hand.length === 4, '抽 3（牌組僅 2）');
+assert.ok(r.ok && s.p.hand.length === 5, '維度奧義：複製最低費＋抽 2（牌組僅 2）');
 assert.equal(applyFactionActive(mk(), 'courier-offense-1').ok, false, '被動不可施放');
-for (const hook of ['FTREES', 'unlockF', 'activateF', '每陣營 30', 'data-ftab'])
+/* 陣營相應／互補：每陣營有核心與互補路線、定位齊全、同路線同階效果分化 */
+for (const t of FACTION_TREES) {
+  assert.ok(t.identity && t.weakness, t.id + ' 需相應核心與互補短板定位');
+  const aligns = t.routes.map((x) => x.alignment);
+  assert.ok(aligns.includes('core') && aligns.includes('complement'), t.id + ' 需相應＋互補');
+  for (const rt of t.routes) {
+    assert.ok(rt.role && rt.roleEn, t.id + rt.id + ' 需路線定位');
+    for (const nd of rt.nodes) assert.equal(nd.alignment, rt.alignment);
+  }
+}
+for (const br of SKILL_BRANCHES) assert.ok(br.fit && br.fitEn, br.id + ' 通用分支需相應定位');
+for (const route of ['offense','guard','arcane']) for (let tier = 1; tier <= 10; tier++) {
+  const sigs = FACTION_TREES.map((t) => { const n = t.routes.find((x)=>x.id===route).nodes[tier-1];
+    return [n.effect,n.condition||'',n.target||'',n.value,n.cost||0,n.extra||0].join('|'); });
+  assert.ok(new Set(sigs).size >= 4, `${route} 階${tier} 五陣營效果應分化：${sigs.join(' / ')}`);
+}
+/* 分化結算：點殺最高攻、處決最低血、封緘、審判拆陷阱、英靈回歸、郵路傷＋抽、疾風 */
+s = mk(); s.e.units.push({ id:'W', name:'強敵', atk:5, hp:9, curHp:9 });
+r = applyFactionActive(s, 'olympus-offense-3', { rng: () => 0 });
+assert.ok(r.ok && s.e.units.find((u)=>u.id==='W').curHp === 7, '雷霆點殺最高攻');
+s = mk(); s.e.units.push({ id:'W', name:'強敵', atk:5, hp:9, curHp:9 });
+r = applyFactionActive(s, 'heliopolis-offense-3', { rng: () => 0.99 });
+assert.ok(r.ok && s.e.units.length === 1 && s.e.units[0].id === 'W', '日輪處決最低血');
+s = mk(); r = applyFactionActive(s, 'olympus-arcane-3');
+assert.ok(r.ok && s.e.hand[0].sealed, '神殿封緘控費');
+s = mk(); r = applyFactionActive(s, 'heliopolis-guard-3');
+assert.ok(r.ok && s.e.traps.length === 0, '審判拆陷阱');
+s = mk(); s.e.traps = []; r = applyFactionActive(s, 'heliopolis-guard-3');
+assert.ok(r.ok && s.p.shield === 3, '審判無陷阱轉護盾');
+s = mk(); r = applyFactionActive(s, 'asgard-arcane-3');
+assert.ok(r.ok && s.p.hand.some((c)=>c.id==='E'), '英靈墓地回歸');
+s = mk(); r = applyFactionActive(s, 'courier-offense-3', { rng: () => 0 });
+assert.ok(r.ok && s.e.units[0].curHp === 1 && s.p.hand.length === 3, '郵路直傷＋抽牌');
+s = mk(); r = applyFactionActive(s, 'takamagahara-offense-6');
+assert.ok(r.ok && s.p.units[0].sick === false && s.p.units[0].tempAtk === 1, '夜櫻疾風＋攻擊');
+s = mk(); r = applyFactionActive(s, 'takamagahara-arcane-3');
+assert.ok(r.ok && s.foeCpuPenalty === 1, '霓虹逆轉 CPU');
+/* 被動條件 */
+s = mk();
+assert.equal(passiveConditionMet(factionNodeById('olympus-offense-1'), s), false, '協同需 2 單位');
+s.p.units.push({ id:'U2', name:'二', atk:1, hp:1, curHp:1 });
+assert.equal(passiveConditionMet(factionNodeById('olympus-offense-1'), s), true);
+assert.equal(passiveConditionMet(factionNodeById('heliopolis-guard-1'), s), true, '審判感應陷阱');
+assert.equal(passiveConditionMet(factionNodeById('courier-arcane-2'), s), true, '手牌 ≤4 抽濾');
+for (const hook of ['FTREES', 'unlockF', 'activateF', '每陣營 30', 'data-ftab', '相應核心', '互補短板', 'condMet'])
   assert.ok(arena.includes(hook), `arena 缺陣營樹 ${hook}`);
 
 console.log('test-omni-elements: spirit faction skill tree 170 nodes (20 generic + 30x5) OK');
