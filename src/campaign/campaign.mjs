@@ -479,7 +479,30 @@ export const CAMPAIGN_STAGES=[
 ];
 
 export const CAMPAIGN_KEY='omnicard.campaign.v1';
-export function campaignNew(){return{version:1,cleared:[],attempts:{},updatedAt:new Date().toISOString()}}
+/* 星級與獎勵（2026-12-15）：1★通關；+1★主堡生命≥上限一半；+1★回合≤標準回合。
+   獎勵只發「新增星數」：每顆新星碎片+20；單關首次3★卡包+1；總星里程碑稱號。
+   總量有界（34關×3=102星），重打不刷獎勵；不改對戰平衡。 */
+export const STAR_SHARDS=20;
+export const STAR_MILESTONES=[{stars:34,title:'維度信使・星途'},{stars:68,title:'維度信使・星輝'},{stars:102,title:'維度信使・滿星'}];
+export function starPar(stage){return 6+Math.ceil(stage.enemyHp/5)}
+export function rateStars(stage,detail={}){if(!detail.win)return 0;let n=1;
+ if((detail.playerHp??0)>=Math.ceil((detail.playerMaxHp??25)/2))n++;
+ if((detail.turns??Infinity)<=starPar(stage))n++;return n}
+export function totalStars(progress){return Object.values(progress.stars||{}).reduce((a,b)=>a+(b|0),0)}
+export function campaignNew(){return{version:1,cleared:[],attempts:{},stars:{},titles:[],updatedAt:new Date().toISOString()}}
+export function normalizeCampaign(progress){progress.cleared??=[];progress.attempts??={};progress.stars??={};progress.titles??=[];return progress}
 export function isUnlocked(progress,stage){const i=CAMPAIGN_STAGES.findIndex(s=>s.id===stage.id);return i===0||progress.cleared.includes(CAMPAIGN_STAGES[i-1].id)}
-export function recordResult(progress,stageId,win){progress.attempts[stageId]=(progress.attempts[stageId]||0)+1;if(win&&!progress.cleared.includes(stageId))progress.cleared.push(stageId);progress.updatedAt=new Date().toISOString();return progress}
+export function recordResult(progress,stageId,win,detail={}){normalizeCampaign(progress);
+ progress.attempts[stageId]=(progress.attempts[stageId]||0)+1;
+ const stage=CAMPAIGN_STAGES.find(s=>s.id===stageId);
+ const stars=stage?rateStars(stage,{...detail,win}):0;
+ const prev=progress.stars[stageId]|0;const best=Math.max(prev,stars);
+ if(best>0)progress.stars[stageId]=best;
+ if(win&&!progress.cleared.includes(stageId))progress.cleared.push(stageId);
+ const newStars=Math.max(0,best-prev);
+ const reward={shards:newStars*STAR_SHARDS,pack:(prev<3&&best===3)?1:0,titles:[]};
+ const total=totalStars(progress);
+ for(const m of STAR_MILESTONES)if(total>=m.stars&&!progress.titles.includes(m.title)){progress.titles.push(m.title);reward.titles.push(m.title)}
+ progress.updatedAt=new Date().toISOString();
+ return{progress,stars,best,newStars,totalStars:total,reward}}
 export function nextStage(progress){return CAMPAIGN_STAGES.find(s=>!progress.cleared.includes(s.id))||null}
