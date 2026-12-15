@@ -1,13 +1,13 @@
 import assert from 'node:assert';
 import { readFileSync} from 'node:fs';
-import { bodyPb, budgetBand, classify, keywordWeight, normalizeCard, scanPools} from '../src/engine/pb-balance.mjs';
+import { bodyPb, budgetBand, classify, keywordWeight, normalizeCard, scanPools, UNDERWATCH_VALUATIONS} from '../src/engine/pb-balance.mjs';
 
 // 公式與預算帶
 assert.equal(bodyPb({ atk: 3, hp: 3}), 5.7);
 assert.deepEqual(budgetBand(2), { low: 4.4, high: 5});
-assert.equal(keywordWeight({ kw: '、'}), 1.5);
+assert.equal(keywordWeight({ kw: '【速攻】、【嘲諷】'}), 1.5);
 assert.equal(keywordWeight({ kw: ['帷幕']}), 1);
-assert.equal(keywordWeight({ kw: ''}), 1.2); // 未列表專屬關鍵字
+assert.equal(keywordWeight({ kw: '【專屬技能】'}), 1.2); // 未列表專屬關鍵字
 
 // 分類：超帶 / 帶內 / 技能額度大
 assert.equal(classify({ cost: 1, atk: 1, hp: 2, kw: ['飛行']}).verdict, 'over');
@@ -37,4 +37,15 @@ assert.equal(scan.underWatch.length, 23);
 assert.equal(scan.inBand.length, 99);
 assert.ok(!scan.over.some(c => c.id === 'EG01-012'));
 assert.ok(!JSON.stringify(scan).match(/主將|犧牲|鵬洛客|Planeswalker/));
+// under-watch 23 人工估值表須與掃描逐卡對應（pool+id+name）
+assert.equal(UNDERWATCH_VALUATIONS.length, 23);
+const scanKeys = new Set(scan.underWatch.map(c => `${c.pool}|${c.id}|${c.name}`));
+for (const v of UNDERWATCH_VALUATIONS) {
+assert.ok(scanKeys.has(`${v.pool}|${v.id}|${v.name}`), `估值表多出掃描外卡 ${v.id}`);
+assert.ok(v.skillWeight > 0 && v.note.length > 0);
+if (v.verdict === 'under') assert.ok(v.fix, `${v.id} 真未達標須附修正建議`);
+}
+assert.equal(new Set(UNDERWATCH_VALUATIONS.map(v => `${v.pool}|${v.id}|${v.name}`)).size, 23);
+const verdicts = UNDERWATCH_VALUATIONS.reduce((a, v) => ((a[v.verdict] = (a[v.verdict] || 0) + 1), a), {});
+assert.deepEqual(verdicts, { filled: 13, borderline: 5, under: 5 });
 console.log('test-pb-balance ok', scan.totalCards, scan.uniqueBody, scan.over.length, scan.underWatch.length);
