@@ -21,12 +21,12 @@ var EL=[
  ['devotion-spark','🕯','奉獻火花','Devotion Spark','active',0,'奉獻最高費手牌，抽 2','Devote highest-cost hand card, draw 2'],
  ['keyhole','🔑','萬能鑰匙孔','Omni Keyhole','active',2,'封緘對手最高費手牌','Seal enemy highest-cost hand card'],
  ['time-mailbox','📮','時空郵筒','Time Mailbox','active',1,'最高費手牌洗回牌組，抽 1','Shuffle highest-cost card back, draw 1'],
- ['twin-envelope','✉✉','雙生信封','Twin Envelope','active',3,'複製最低費手牌','Copy lowest-cost hand card'],
+ ['twin-envelope','📩','雙生信封','Twin Envelope','active',3,'複製最低費手牌','Copy lowest-cost hand card'],
  ['reverse-postmark','🕐','逆轉郵戳','Reverse Postmark','active',2,'對手下回合 CPU -1','Enemy -1 CPU next turn'],
  ['shield-stamp','🛡','護盾郵票','Shield Stamp','active',1,'主堡護盾 +3','Shield +3'],
  ['tailwind-route','🌬','疾風郵路','Tailwind Route','active',1,'全單位解除召喚暈眩','All units lose summoning sickness'],
  ['silent-postmark','🤫','靜默郵戳','Silent Postmark','active',2,'移除對手 1 張陷阱','Remove 1 enemy Trap'],
- ['return-address','↩✉','回信地址','Return Address','active',2,'墓地最高費卡回手牌','Return highest-cost Graveyard card'],
+ ['return-address','📨','回信地址','Return Address','active',2,'墓地最高費卡回手牌','Return highest-cost Graveyard card'],
  ['rift-mailbox','🌌','維度裂縫郵箱','Rift Mailbox','active',3,'隨機敵單位 2 傷','2 damage to a random enemy unit'],
  ['alpha-omega','♾','終始郵戳','Alpha-Omega Postmark','active',5,'主堡 ≤15：護盾 +5、抽 2、全單位攻擊 +1','Bastion ≤15: Shield +5, draw 2, +1 Attack']];
 var BR=[['olympus','⚡','奧林匹斯・攻勢','Olympus · Offense',['dimension-drift','courier-footprint','tailwind-route','rift-mailbox'],'相應：全神協同展開＋疾風點殺，補慢速展開'],
@@ -92,36 +92,69 @@ function fEffect(fid,route,tier){var v=Math.ceil(tier/3),act=[3,6,9,10].indexOf(
   'opening-shield-draw':['開局主堡護盾 +'+x+'，抽 '+e+' 張','Start: Shield +'+x+', draw '+e],
   'opening-cpu-shield':['首回合 CPU +'+x+'，主堡護盾 +'+e,'First turn +'+x+' CPU, Shield +'+e],
   'opening-draw':['開局抽 '+x+' 張','Start: draw '+x],
-  'damage':['對'+(fx.target==='highest-atk'?'攻擊最高':fx.target==='lowest-hp'?'生命最低':'隨機')+'敵方單位造成 '+x+' 點傷害。每局 1 次。','Deal '+x+' damage to an enemy unit. Once/game.'],
-  'damage-all':['對所有敵方單位造成 '+x+' 點傷害。每局 1 次。','Deal '+x+' damage to all enemy units. Once/game.'],
-  'damage-all-heal':['對所有敵方單位造成 '+x+' 點傷害，主堡回復 '+e+'。每局 1 次。','Deal '+x+' to all enemy units, heal '+e+'. Once/game.'],
-  'damage-draw':['對隨機敵方單位造成 '+x+' 點傷害，抽 '+e+' 張。每局 1 次。','Deal '+x+' to a random enemy unit, draw '+e+'. Once/game.'],
-  'damage-draw-all':['對所有敵方單位造成 '+x+' 點傷害，抽 '+e+' 張。每局 1 次。','Deal '+x+' to all enemy units, draw '+e+'. Once/game.'],
-  'damage-all-seal':['對所有敵方單位造成 '+x+' 點傷害，封緘對手費用最高的手牌。每局 1 次。','Deal '+x+' to all, Seal enemy hand card. Once/game.'],
-  'damage-all-shield':['對所有敵方單位造成 '+x+' 點傷害，主堡護盾 +'+e+'。每局 1 次。','Deal '+x+' to all, Shield +'+e+'. Once/game.'],
-  'damage-all-haste':['對所有敵方單位造成 '+x+' 點傷害，我方全單位解除暈眩並攻擊 +'+e+'。每局 1 次。','Deal '+x+' to all, friendly haste. Once/game.'],
-  'shield':['主堡護盾 +'+x+'。每局 1 次。','Bastion Shield +'+x+'. Once/game.'],
-  'shield-heal':['主堡護盾 +'+x+' 並回復 '+e+'。每局 1 次。','Shield +'+x+' and heal '+e+'. Once/game.'],
-  'shield-draw':['主堡護盾 +'+x+'，抽 '+e+' 張。每局 1 次。','Shield +'+x+', draw '+e+'. Once/game.'],
-  'shield-heal-draw':['主堡護盾 +'+x+'，回復 4，抽 '+e+' 張。每局 1 次。','Shield +'+x+', heal 4, draw '+e+'. Once/game.'],
-  'shield-atk':['主堡護盾 +'+x+'，我方全單位本回合攻擊 +'+e+'。每局 1 次。','Shield +'+x+', friendly units +'+e+' Attack. Once/game.'],
-  'shield-copy':['主堡護盾 +'+x+'，複製手牌中費用最低的卡。每局 1 次。','Shield +'+x+', copy lowest-cost hand card. Once/game.'],
-  'judgment':['移除對手 1 張蓋放陷阱（無陷阱則護盾 +'+x+'）'+(tier===10?'，護盾 +6 並回復 4':'')+'。每局 1 次。','Remove 1 enemy Trap (or Shield +'+x+'). Once/game.'],
-  'draw':['抽 '+x+' 張。每局 1 次。','Draw '+x+'. Once/game.'],
-  'draw-cpu':['抽 '+x+' 張，本回合 CPU +'+e+'。每局 1 次。','Draw '+x+', +'+e+' CPU this turn. Once/game.'],
-  'seal':['封緘對手費用最高的手牌（費用 +2）。每局 1 次。','Seal enemy highest-cost hand card. Once/game.'],
-  'seal-draw':['封緘對手費用最高的手牌，抽 '+e+' 張。每局 1 次。','Seal enemy highest-cost hand card, draw '+e+'. Once/game.'],
-  'foe-cpu':['對手下回合 CPU -'+x+'。每局 1 次。','Enemy -'+x+' CPU next turn. Once/game.'],
-  'haste':['我方全部單位解除召喚暈眩'+(x?'，本回合攻擊 +1':'')+'。每局 1 次。','All friendly units lose summoning sickness. Once/game.'],
-  'return-grave':['從我方墓地取回費用最高的卡到手牌。每局 1 次。','Return highest-cost Graveyard card. Once/game.'],
-  'return-draw':['從墓地取回費用最高的卡，抽 '+e+' 張。每局 1 次。','Return Graveyard card, draw '+e+'. Once/game.'],
-  'return-heal':['從墓地取回費用最高的卡，主堡回復 '+e+'。每局 1 次。','Return Graveyard card, heal '+e+'. Once/game.'],
-  'heal-draw':['主堡回復 '+x+'，抽 '+e+' 張。每局 1 次。','Heal '+x+', draw '+e+'. Once/game.'],
-  'copy-draw':['複製手牌中費用最低的卡，抽 '+e+' 張。每局 1 次。','Copy lowest-cost hand card, draw '+e+'. Once/game.']};
+  'damage':['對'+(fx.target==='highest-atk'?'攻擊最高':fx.target==='lowest-hp'?'生命最低':'隨機')+'敵方單位造成 '+x+' 點傷害。','Deal '+x+' damage to an enemy unit..'],
+  'damage-all':['對所有敵方單位造成 '+x+' 點傷害。','Deal '+x+' damage to all enemy units..'],
+  'damage-all-heal':['對所有敵方單位造成 '+x+' 點傷害，主堡回復 '+e+'。','Deal '+x+' to all enemy units, heal '+e+'..'],
+  'damage-draw':['對隨機敵方單位造成 '+x+' 點傷害，抽 '+e+' 張。','Deal '+x+' to a random enemy unit, draw '+e+'..'],
+  'damage-draw-all':['對所有敵方單位造成 '+x+' 點傷害，抽 '+e+' 張。','Deal '+x+' to all enemy units, draw '+e+'..'],
+  'damage-all-seal':['對所有敵方單位造成 '+x+' 點傷害，封緘對手費用最高的手牌。','Deal '+x+' to all, Seal enemy hand card..'],
+  'damage-all-shield':['對所有敵方單位造成 '+x+' 點傷害，主堡護盾 +'+e+'。','Deal '+x+' to all, Shield +'+e+'..'],
+  'damage-all-haste':['對所有敵方單位造成 '+x+' 點傷害，我方全單位解除暈眩並攻擊 +'+e+'。','Deal '+x+' to all, friendly haste..'],
+  'shield':['主堡護盾 +'+x+'。','Bastion Shield +'+x+'..'],
+  'shield-heal':['主堡護盾 +'+x+' 並回復 '+e+'。','Shield +'+x+' and heal '+e+'..'],
+  'shield-draw':['主堡護盾 +'+x+'，抽 '+e+' 張。','Shield +'+x+', draw '+e+'..'],
+  'shield-heal-draw':['主堡護盾 +'+x+'，回復 4，抽 '+e+' 張。','Shield +'+x+', heal 4, draw '+e+'..'],
+  'shield-atk':['主堡護盾 +'+x+'，我方全單位本回合攻擊 +'+e+'。','Shield +'+x+', friendly units +'+e+' Attack..'],
+  'shield-copy':['主堡護盾 +'+x+'，複製手牌中費用最低的卡。','Shield +'+x+', copy lowest-cost hand card..'],
+  'judgment':['移除對手 1 張蓋放陷阱（無陷阱則護盾 +'+x+'）'+(tier===10?'，護盾 +6 並回復 4':'')+'。','Remove 1 enemy Trap (or Shield +'+x+')..'],
+  'draw':['抽 '+x+' 張。','Draw '+x+'..'],
+  'draw-cpu':['抽 '+x+' 張，本回合 CPU +'+e+'。','Draw '+x+', +'+e+' CPU this turn..'],
+  'seal':['封緘對手費用最高的手牌（費用 +2）。','Seal enemy highest-cost hand card..'],
+  'seal-draw':['封緘對手費用最高的手牌，抽 '+e+' 張。','Seal enemy highest-cost hand card, draw '+e+'..'],
+  'foe-cpu':['對手下回合 CPU -'+x+'。','Enemy -'+x+' CPU next turn..'],
+  'haste':['我方全部單位解除召喚暈眩'+(x?'，本回合攻擊 +1':'')+'。','All friendly units lose summoning sickness..'],
+  'return-grave':['從我方墓地取回費用最高的卡到手牌。','Return highest-cost Graveyard card..'],
+  'return-draw':['從墓地取回費用最高的卡，抽 '+e+' 張。','Return Graveyard card, draw '+e+'..'],
+  'return-heal':['從墓地取回費用最高的卡，主堡回復 '+e+'。','Return Graveyard card, heal '+e+'..'],
+  'heal-draw':['主堡回復 '+x+'，抽 '+e+' 張。','Heal '+x+', draw '+e+'..'],
+  'copy-draw':['複製手牌中費用最低的卡，抽 '+e+' 張。','Copy lowest-cost hand card, draw '+e+'..']};
  var b=B[fx.effect];
- fx.text=cond[0]+b[0]+(fx.kind==='passive'?'（同路線僅最高階生效）。':'');
- fx.textEn=cond[1]+b[1]+(fx.kind==='passive'?' (highest tier in route only).':'');
+ fx.text=cond[0]+b[0]+(fx.kind==='passive'?'（同路線僅最高階生效）':'');
+ fx.textEn=cond[1]+b[1]+(fx.kind==='passive'?' (highest tier in route only)':'');
  return fx}
+
+/* 170 節點圖示皆不同：通用 20 各一符號；陣營 150＝15 路線母題 × 階級刻點（1-10）× 陣營色，SVG 內嵌、比例固定 */
+var FACTION_COLORS = { olympus:'#facc15', asgard:'#7dd3fc', heliopolis:'#fb923c',
+  takamagahara:'#f9a8d4', courier:'#2dd4bf' };
+var ROUTE_MOTIF = {
+  'olympus-offense':'M13 2 5 13h5l-1 9 8-11h-5z',              /* 雷霆 */
+  'olympus-guard':'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',   /* 埃癸斯盾 */
+  'olympus-arcane':'M4 21h16M6 21V10m4 11V10m4 11V10m4 11V10M3 10l9-6 9 6z', /* 神殿柱 */
+  'asgard-offense':'M8 3v18M8 6l7-3M8 12l7-3',               /* 盧恩 */
+  'asgard-guard':'M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3', /* 霜花 */
+  'asgard-arcane':'M3 15c6 1 12-3 15-10-1 7-4 12-9 14l6 2-8 1-4-7z', /* 英靈翼 */
+  'heliopolis-offense':'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2', /* 日輪 */
+  'heliopolis-guard':'M12 3v18M6 21h12M12 6H5m7 0h7M5 6l-2 6a4 4 0 0 0 6 0L7 6M19 6l-2 6a4 4 0 0 0 6 0l-2-6', /* 審判秤 */
+  'heliopolis-arcane':'M12 22V12m0 0C12 8 9 5 5 5c0 4 3 7 7 7zm0-3c0-4 3-7 7-7 0 4-3 7-7 7z', /* 新生芽 */
+  'takamagahara-offense':'M12 21c-5-3-8-7-8-12 3 1 5 0 6-3 1 2 3 3 5 3-1 4-2 8-3 12z', /* 夜櫻瓣 */
+  'takamagahara-guard':'M3 6h18M6 6v15m12-15v15M6 12h12M12 6v6', /* 鳥居 */
+  'takamagahara-arcane':'M12 3l6 9-6 9-6-9zM6 12h12',       /* 霓虹菱 */
+  'courier-offense':'M5 21c6-4-2-7 4-11 4-3 3-5 6-8M3 21h18', /* 郵路 */
+  'courier-guard':'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', /* 信物環 */
+  'courier-arcane':'M12 12a2 2 0 1 1 2 2 4 4 0 1 1-4-4 7 7 0 1 1 7 7', /* 維度渦 */
+};
+function factionNodeIcon(fid, route, tier) {
+  var c = FACTION_COLORS[fid] || '#e2e8f0';
+  var d = ROUTE_MOTIF[`${fid}-${route}`] || ROUTE_MOTIF['courier-arcane'];
+  var pips = Array.from({ length: tier }, (_, i) => {
+    const a = Math.PI * (0.15 + 0.7 * (tier === 1 ? 0.5 : i / (tier - 1) * 0.999));
+    return `<circle cx="${(12 + 10.2 * Math.cos(a)).toFixed(1)}" cy="${(12 + 10.2 * Math.sin(a)).toFixed(1)}" r="1.15" fill="${c}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label="${fid} ${route} tier ${tier}">`
+    + `<circle cx="12" cy="12" r="11" fill="${c}22" stroke="${c}" stroke-width="${tier >= 9 ? 1.8 : 1.1}"/>`
+    + `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.4 2.4) scale(0.8)"/>${pips}</svg>`;
+}
+
 var FNODE={},FTREES=Object.keys(FFLAVOR).map(function(fid){var f=FFLAVOR[fid];
  return{id:fid,name:f.name,en:f.en,token:f.token,identity:f.identity,weakness:f.weakness,
   routes:FROUTES.map(function(r,ri){
@@ -130,7 +163,7 @@ var FNODE={},FTREES=Object.keys(FFLAVOR).map(function(fid){var f=FFLAVOR[fid];
    nodes:Array.from({length:10},function(_,i){var tier=i+1,fx=fEffect(fid,r[0],tier);
     var n={id:fid+'-'+r[0]+'-'+tier,faction:fid,route:r[0],tier:tier,alignment:f.alignment[ri],
      prereq:tier>1?fid+'-'+r[0]+'-'+(tier-1):null,pointCost:1,
-     name:f.routes[ri]+TIERT[i],en:f.routesEn[ri]+' '+TIERTEN[i],icon:f.token};
+     name:f.routes[ri]+TIERT[i],en:f.routesEn[ri]+' '+TIERTEN[i],icon:factionNodeIcon(fid,r[0],tier)};
     Object.assign(n,fx);FNODE[n.id]=n;return n})}})}});
 var STARTER=['postmark-chain'];
 var S={version:1,enabled:true,totalUsed:0,unlocked:STARTER.slice(),unlockedFaction:{},factionTab:null};
@@ -399,11 +432,12 @@ var style=document.createElement('style');
 style.textContent=
  '.skillTree .branch{border:1px solid #ffffff22;border-radius:12px;padding:8px 10px;margin:8px 0}'+
  '.skillTree .branch.res{border-color:#d4af37;box-shadow:0 0 0 1px #d4af3755 inset}'+
- '.skillTree .node{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #ffffff14}'+
+ '.skillTree{padding-right:64px;padding-bottom:76px}'+'.skillTree .node{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-top:1px solid #ffffff14}'+
  '.skillTree .node:first-of-type{border-top:none}'+
- '.skillTree .ic{font-size:18px;min-width:30px;text-align:center}'+
+ '.skillTree .ic{font-size:18px;min-width:30px;text-align:center;line-height:1}'+
+ '.skillTree .ic svg{display:block;margin:0 auto}'+'.skillTree button{background:#1d4ed8;color:#fff}'+'.skillTree button:disabled{background:#475569!important;color:#f8fafc!important;opacity:1!important;filter:none!important}'+
  '.skillTree .grow{flex:1;min-width:0}.skillTree small{opacity:.85;display:block}'+
- '.skillTree .link{text-align:center;opacity:.5;line-height:1;margin:0}'+
+ '.skillTree .link{text-align:center;opacity:.5;line-height:1;margin:-2px 0;font-size:11px}'+
  '.skillTree button{white-space:nowrap}'+
  '.skillTree .learned{color:#ffd76a;font-weight:800}'+
  '@media (prefers-reduced-motion:reduce){.skillTree *{transition:none}}';

@@ -23,28 +23,28 @@ export const ELEMENTS = [
   { id:'trap-premonition', icon:'🔮', name:'陷阱預感', en:'Trap Premonition', kind:'auto',
     text:'對手有蓋放陷阱時，每回合開始主堡護盾 +1 並提示陷阱數。', textEn:'Enemy has set Traps: +1 Shield at turn start and a warning.' },
   { id:'devotion-spark', icon:'🕯', name:'奉獻火花', en:'Devotion Spark', kind:'active', cost:0,
-    text:'奉獻 1 張手牌（最高費，進墓地），抽 2 張。每局 1 次。', textEn:'Devote your highest-cost hand card, draw 2. Once/game.' },
+    text:'奉獻 1 張手牌（最高費，進墓地），抽 2 張。', textEn:'Devote your highest-cost hand card, draw 2..' },
   { id:'keyhole', icon:'🔑', name:'萬能鑰匙孔', en:'Omni Keyhole', kind:'active', cost:2,
-    text:'封緘對手手牌中費用最高的一張（費用 +2）。每局 1 次。', textEn:'Seal the highest-cost card in the enemy hand (+2 cost). Once/game.' },
+    text:'封緘對手手牌中費用最高的一張（費用 +2）。', textEn:'Seal the highest-cost card in the enemy hand (+2 cost)..' },
   { id:'time-mailbox', icon:'📮', name:'時空郵筒', en:'Time Mailbox', kind:'active', cost:1,
-    text:'將手牌最高費卡洗回牌組，抽 1 張。每局 1 次。', textEn:'Shuffle your highest-cost hand card back, draw 1. Once/game.' },
-  { id:'twin-envelope', icon:'✉✉', name:'雙生信封', en:'Twin Envelope', kind:'active', cost:3,
-    text:'複製手牌中費用最低的一張加入手牌。每局 1 次。', textEn:'Copy your lowest-cost hand card into your hand. Once/game.' },
+    text:'將手牌最高費卡洗回牌組，抽 1 張。', textEn:'Shuffle your highest-cost hand card back, draw 1..' },
+  { id:'twin-envelope', icon:'📩', name:'雙生信封', en:'Twin Envelope', kind:'active', cost:3,
+    text:'複製手牌中費用最低的一張加入手牌。', textEn:'Copy your lowest-cost hand card into your hand..' },
   { id:'reverse-postmark', icon:'🕐', name:'逆轉郵戳', en:'Reverse Postmark', kind:'active', cost:2,
-    text:'對手下回合 CPU -1。每局 1 次。', textEn:'Enemy gets -1 CPU next turn. Once/game.' },
+    text:'對手下回合 CPU -1。', textEn:'Enemy gets -1 CPU next turn..' },
   { id:'shield-stamp', icon:'🛡', name:'護盾郵票', en:'Shield Stamp', kind:'active', cost:1,
-    text:'主堡護盾 +3。每局 1 次。', textEn:'Bastion Shield +3. Once/game.' },
+    text:'主堡護盾 +3。', textEn:'Bastion Shield +3..' },
   { id:'tailwind-route', icon:'🌬', name:'疾風郵路', en:'Tailwind Route', kind:'active', cost:1,
-    text:'我方全部單位解除召喚暈眩，可立即攻擊。每局 1 次。', textEn:'All friendly units lose summoning sickness. Once/game.' },
+    text:'我方全部單位解除召喚暈眩，可立即攻擊。', textEn:'All friendly units lose summoning sickness..' },
   { id:'silent-postmark', icon:'🤫', name:'靜默郵戳', en:'Silent Postmark', kind:'active', cost:2,
-    text:'移除對手 1 張蓋放陷阱（進其墓地）。每局 1 次。', textEn:'Remove 1 enemy set Trap. Once/game.' },
-  { id:'return-address', icon:'↩✉', name:'回信地址', en:'Return Address', kind:'active', cost:2,
-    text:'從我方墓地取回費用最高的一張卡到手牌。每局 1 次。', textEn:'Return your highest-cost Graveyard card to hand. Once/game.' },
+    text:'移除對手 1 張蓋放陷阱（進其墓地）。', textEn:'Remove 1 enemy set Trap..' },
+  { id:'return-address', icon:'📨', name:'回信地址', en:'Return Address', kind:'active', cost:2,
+    text:'從我方墓地取回費用最高的一張卡到手牌。', textEn:'Return your highest-cost Graveyard card to hand..' },
   { id:'rift-mailbox', icon:'🌌', name:'維度裂縫郵箱', en:'Rift Mailbox', kind:'active', cost:3,
-    text:'對隨機 1 個敵方單位造成 2 點傷害。每局 1 次。', textEn:'Deal 2 damage to a random enemy unit. Once/game.' },
+    text:'對隨機 1 個敵方單位造成 2 點傷害。', textEn:'Deal 2 damage to a random enemy unit..' },
   { id:'alpha-omega', icon:'♾', name:'終始郵戳', en:'Alpha-Omega Postmark', kind:'active', cost:5,
-    text:'主堡生命 ≤15 時：護盾 +5、抽 2、我方全單位本回合攻擊 +1。每局 1 次。',
-    textEn:'Bastion ≤15: Shield +5, draw 2, friendly units +1 Attack this turn. Once/game.' },
+    text:'主堡生命 ≤15 時：護盾 +5、抽 2、我方全單位本回合攻擊 +1。',
+    textEn:'Bastion ≤15: Shield +5, draw 2, friendly units +1 Attack this turn..' },
 ];
 export const elementById = (id) => ELEMENTS.find((e) => e.id === id) || null;
 
@@ -195,7 +195,7 @@ function factionEffect(fid, route, tier) {
   };
   const fx = table[fid][route]();
   const cond = COND_TEXT[fx.condition || 'always'];
-  const tail = '（同路線僅最高階生效）。', tailEn = ' (highest tier in route only).';
+  const tail = '（同路線僅最高階生效）', tailEn = ' (highest tier in route only)';
   const bodies = {
     'turn-atk': [`回合開始隨機我方單位本回合攻擊 +${fx.value}`, `Turn start: random friendly unit +${fx.value} Attack`],
     'first-unit-atk': [`本局首個單位攻擊 +${fx.value}`, `First unit +${fx.value} Attack`],
@@ -209,39 +209,72 @@ function factionEffect(fid, route, tier) {
     'opening-shield-draw': [`開局主堡護盾 +${fx.value}，抽 ${fx.extra} 張`, `Start: Shield +${fx.value}, draw ${fx.extra}`],
     'opening-cpu-shield': [`首回合 CPU +${fx.value}，主堡護盾 +${fx.extra}`, `First turn +${fx.value} CPU, Shield +${fx.extra}`],
     'opening-draw': [`開局抽 ${fx.value} 張`, `Start: draw ${fx.value}`],
-    'damage': [`對${fx.target==='highest-atk'?'攻擊最高':fx.target==='lowest-hp'?'生命最低':'隨機'}敵方單位造成 ${fx.value} 點傷害。每局 1 次。`,
-      `Deal ${fx.value} damage to ${fx.target==='highest-atk'?'highest-Attack':fx.target==='lowest-hp'?'lowest-Health':'a random'} enemy unit. Once/game.`],
-    'damage-all': [`對所有敵方單位造成 ${fx.value} 點傷害。每局 1 次。`, `Deal ${fx.value} damage to all enemy units. Once/game.`],
-    'damage-all-heal': [`對所有敵方單位造成 ${fx.value} 點傷害，主堡回復 ${fx.extra}。每局 1 次。`, `Deal ${fx.value} to all enemy units, heal ${fx.extra}. Once/game.`],
-    'damage-draw': [`對隨機敵方單位造成 ${fx.value} 點傷害，抽 ${fx.extra} 張。每局 1 次。`, `Deal ${fx.value} to a random enemy unit, draw ${fx.extra}. Once/game.`],
-    'damage-draw-all': [`對所有敵方單位造成 ${fx.value} 點傷害，抽 ${fx.extra} 張。每局 1 次。`, `Deal ${fx.value} to all enemy units, draw ${fx.extra}. Once/game.`],
-    'damage-all-seal': [`對所有敵方單位造成 ${fx.value} 點傷害，封緘對手費用最高的手牌。每局 1 次。`, `Deal ${fx.value} to all enemy units, Seal highest-cost enemy hand card. Once/game.`],
-    'damage-all-shield': [`對所有敵方單位造成 ${fx.value} 點傷害，主堡護盾 +${fx.extra}。每局 1 次。`, `Deal ${fx.value} to all enemy units, Shield +${fx.extra}. Once/game.`],
-    'damage-all-haste': [`對所有敵方單位造成 ${fx.value} 點傷害，我方全單位解除暈眩並攻擊 +${fx.extra}。每局 1 次。`, `Deal ${fx.value} to all enemy units, friendly units lose sickness and +${fx.extra} Attack. Once/game.`],
-    'shield': [`主堡護盾 +${fx.value}。每局 1 次。`, `Bastion Shield +${fx.value}. Once/game.`],
-    'shield-heal': [`主堡護盾 +${fx.value} 並回復 ${fx.extra}。每局 1 次。`, `Shield +${fx.value} and heal ${fx.extra}. Once/game.`],
-    'shield-draw': [`主堡護盾 +${fx.value}，抽 ${fx.extra} 張。每局 1 次。`, `Shield +${fx.value}, draw ${fx.extra}. Once/game.`],
-    'shield-heal-draw': [`主堡護盾 +${fx.value}，回復 4，抽 ${fx.extra} 張。每局 1 次。`, `Shield +${fx.value}, heal 4, draw ${fx.extra}. Once/game.`],
-    'shield-atk': [`主堡護盾 +${fx.value}，我方全單位本回合攻擊 +${fx.extra}。每局 1 次。`, `Shield +${fx.value}, friendly units +${fx.extra} Attack this turn. Once/game.`],
-    'shield-copy': [`主堡護盾 +${fx.value}，複製手牌中費用最低的卡。每局 1 次。`, `Shield +${fx.value}, copy your lowest-cost hand card. Once/game.`],
-    'judgment': [`移除對手 1 張蓋放陷阱（無陷阱則護盾 +${fx.value}）${tier===10?'，護盾 +6 並回復 4':''}。每局 1 次。`,
-      `Remove 1 enemy Trap (or Shield +${fx.value})${tier===10?', Shield +6 and heal 4':''}. Once/game.`],
-    'draw': [`抽 ${fx.value} 張。每局 1 次。`, `Draw ${fx.value}. Once/game.`],
-    'draw-cpu': [`抽 ${fx.value} 張，本回合 CPU +${fx.extra}。每局 1 次。`, `Draw ${fx.value}, +${fx.extra} CPU this turn. Once/game.`],
-    'seal': [`封緘對手費用最高的手牌（費用 +2）。每局 1 次。`, `Seal enemy highest-cost hand card (+2 cost). Once/game.`],
-    'seal-draw': [`封緘對手費用最高的手牌，抽 ${fx.extra} 張。每局 1 次。`, `Seal enemy highest-cost hand card, draw ${fx.extra}. Once/game.`],
-    'foe-cpu': [`對手下回合 CPU -${fx.value}。每局 1 次。`, `Enemy -${fx.value} CPU next turn. Once/game.`],
-    'haste': [`我方全部單位解除召喚暈眩${fx.value?'，本回合攻擊 +1':''}。每局 1 次。`, `All friendly units lose summoning sickness${fx.value?', +1 Attack this turn':''}. Once/game.`],
-    'return-grave': [`從我方墓地取回費用最高的卡到手牌。每局 1 次。`, `Return your highest-cost Graveyard card to hand. Once/game.`],
-    'return-draw': [`從墓地取回費用最高的卡，抽 ${fx.extra} 張。每局 1 次。`, `Return highest-cost Graveyard card, draw ${fx.extra}. Once/game.`],
-    'return-heal': [`從墓地取回費用最高的卡，主堡回復 ${fx.extra}。每局 1 次。`, `Return highest-cost Graveyard card, heal ${fx.extra}. Once/game.`],
-    'heal-draw': [`主堡回復 ${fx.value}，抽 ${fx.extra} 張。每局 1 次。`, `Heal ${fx.value}, draw ${fx.extra}. Once/game.`],
-    'copy-draw': [`複製手牌中費用最低的卡，抽 ${fx.extra} 張。每局 1 次。`, `Copy your lowest-cost hand card, draw ${fx.extra}. Once/game.`],
+    'damage': [`對${fx.target==='highest-atk'?'攻擊最高':fx.target==='lowest-hp'?'生命最低':'隨機'}敵方單位造成 ${fx.value} 點傷害。`,
+      `Deal ${fx.value} damage to ${fx.target==='highest-atk'?'highest-Attack':fx.target==='lowest-hp'?'lowest-Health':'a random'} enemy unit..`],
+    'damage-all': [`對所有敵方單位造成 ${fx.value} 點傷害。`, `Deal ${fx.value} damage to all enemy units..`],
+    'damage-all-heal': [`對所有敵方單位造成 ${fx.value} 點傷害，主堡回復 ${fx.extra}。`, `Deal ${fx.value} to all enemy units, heal ${fx.extra}..`],
+    'damage-draw': [`對隨機敵方單位造成 ${fx.value} 點傷害，抽 ${fx.extra} 張。`, `Deal ${fx.value} to a random enemy unit, draw ${fx.extra}..`],
+    'damage-draw-all': [`對所有敵方單位造成 ${fx.value} 點傷害，抽 ${fx.extra} 張。`, `Deal ${fx.value} to all enemy units, draw ${fx.extra}..`],
+    'damage-all-seal': [`對所有敵方單位造成 ${fx.value} 點傷害，封緘對手費用最高的手牌。`, `Deal ${fx.value} to all enemy units, Seal highest-cost enemy hand card..`],
+    'damage-all-shield': [`對所有敵方單位造成 ${fx.value} 點傷害，主堡護盾 +${fx.extra}。`, `Deal ${fx.value} to all enemy units, Shield +${fx.extra}..`],
+    'damage-all-haste': [`對所有敵方單位造成 ${fx.value} 點傷害，我方全單位解除暈眩並攻擊 +${fx.extra}。`, `Deal ${fx.value} to all enemy units, friendly units lose sickness and +${fx.extra} Attack..`],
+    'shield': [`主堡護盾 +${fx.value}。`, `Bastion Shield +${fx.value}..`],
+    'shield-heal': [`主堡護盾 +${fx.value} 並回復 ${fx.extra}。`, `Shield +${fx.value} and heal ${fx.extra}..`],
+    'shield-draw': [`主堡護盾 +${fx.value}，抽 ${fx.extra} 張。`, `Shield +${fx.value}, draw ${fx.extra}..`],
+    'shield-heal-draw': [`主堡護盾 +${fx.value}，回復 4，抽 ${fx.extra} 張。`, `Shield +${fx.value}, heal 4, draw ${fx.extra}..`],
+    'shield-atk': [`主堡護盾 +${fx.value}，我方全單位本回合攻擊 +${fx.extra}。`, `Shield +${fx.value}, friendly units +${fx.extra} Attack this turn..`],
+    'shield-copy': [`主堡護盾 +${fx.value}，複製手牌中費用最低的卡。`, `Shield +${fx.value}, copy your lowest-cost hand card..`],
+    'judgment': [`移除對手 1 張蓋放陷阱（無陷阱則護盾 +${fx.value}）${tier===10?'，護盾 +6 並回復 4':''}。`,
+      `Remove 1 enemy Trap (or Shield +${fx.value})${tier===10?', Shield +6 and heal 4':''}..`],
+    'draw': [`抽 ${fx.value} 張。`, `Draw ${fx.value}..`],
+    'draw-cpu': [`抽 ${fx.value} 張，本回合 CPU +${fx.extra}。`, `Draw ${fx.value}, +${fx.extra} CPU this turn..`],
+    'seal': [`封緘對手費用最高的手牌（費用 +2）。`, `Seal enemy highest-cost hand card (+2 cost)..`],
+    'seal-draw': [`封緘對手費用最高的手牌，抽 ${fx.extra} 張。`, `Seal enemy highest-cost hand card, draw ${fx.extra}..`],
+    'foe-cpu': [`對手下回合 CPU -${fx.value}。`, `Enemy -${fx.value} CPU next turn..`],
+    'haste': [`我方全部單位解除召喚暈眩${fx.value?'，本回合攻擊 +1':''}。`, `All friendly units lose summoning sickness${fx.value?', +1 Attack this turn':''}..`],
+    'return-grave': [`從我方墓地取回費用最高的卡到手牌。`, `Return your highest-cost Graveyard card to hand..`],
+    'return-draw': [`從墓地取回費用最高的卡，抽 ${fx.extra} 張。`, `Return highest-cost Graveyard card, draw ${fx.extra}..`],
+    'return-heal': [`從墓地取回費用最高的卡，主堡回復 ${fx.extra}。`, `Return highest-cost Graveyard card, heal ${fx.extra}..`],
+    'heal-draw': [`主堡回復 ${fx.value}，抽 ${fx.extra} 張。`, `Heal ${fx.value}, draw ${fx.extra}..`],
+    'copy-draw': [`複製手牌中費用最低的卡，抽 ${fx.extra} 張。`, `Copy your lowest-cost hand card, draw ${fx.extra}..`],
   };
   const [zh, en] = bodies[fx.effect];
   return { ...fx, text: cond[0] + zh + (fx.kind==='passive' ? tail : ''),
     textEn: cond[1] + en + (fx.kind==='passive' ? tailEn : '') };
 }
+
+/* 170 節點圖示皆不同：通用 20 各一符號；陣營 150＝15 路線母題 × 階級刻點（1-10）× 陣營色，SVG 內嵌、比例固定 */
+export const FACTION_COLORS = { olympus:'#facc15', asgard:'#7dd3fc', heliopolis:'#fb923c',
+  takamagahara:'#f9a8d4', courier:'#2dd4bf' };
+const ROUTE_MOTIF = {
+  'olympus-offense':'M13 2 5 13h5l-1 9 8-11h-5z',              /* 雷霆 */
+  'olympus-guard':'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',   /* 埃癸斯盾 */
+  'olympus-arcane':'M4 21h16M6 21V10m4 11V10m4 11V10m4 11V10M3 10l9-6 9 6z', /* 神殿柱 */
+  'asgard-offense':'M8 3v18M8 6l7-3M8 12l7-3',               /* 盧恩 */
+  'asgard-guard':'M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3', /* 霜花 */
+  'asgard-arcane':'M3 15c6 1 12-3 15-10-1 7-4 12-9 14l6 2-8 1-4-7z', /* 英靈翼 */
+  'heliopolis-offense':'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2', /* 日輪 */
+  'heliopolis-guard':'M12 3v18M6 21h12M12 6H5m7 0h7M5 6l-2 6a4 4 0 0 0 6 0L7 6M19 6l-2 6a4 4 0 0 0 6 0l-2-6', /* 審判秤 */
+  'heliopolis-arcane':'M12 22V12m0 0C12 8 9 5 5 5c0 4 3 7 7 7zm0-3c0-4 3-7 7-7 0 4-3 7-7 7z', /* 新生芽 */
+  'takamagahara-offense':'M12 21c-5-3-8-7-8-12 3 1 5 0 6-3 1 2 3 3 5 3-1 4-2 8-3 12z', /* 夜櫻瓣 */
+  'takamagahara-guard':'M3 6h18M6 6v15m12-15v15M6 12h12M12 6v6', /* 鳥居 */
+  'takamagahara-arcane':'M12 3l6 9-6 9-6-9zM6 12h12',       /* 霓虹菱 */
+  'courier-offense':'M5 21c6-4-2-7 4-11 4-3 3-5 6-8M3 21h18', /* 郵路 */
+  'courier-guard':'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', /* 信物環 */
+  'courier-arcane':'M12 12a2 2 0 1 1 2 2 4 4 0 1 1-4-4 7 7 0 1 1 7 7', /* 維度渦 */
+};
+export function factionNodeIcon(fid, route, tier) {
+  const c = FACTION_COLORS[fid] || '#e2e8f0';
+  const d = ROUTE_MOTIF[`${fid}-${route}`] || ROUTE_MOTIF['courier-arcane'];
+  const pips = Array.from({ length: tier }, (_, i) => {
+    const a = Math.PI * (0.15 + 0.7 * (tier === 1 ? 0.5 : i / (tier - 1) * 0.999));
+    return `<circle cx="${(12 + 10.2 * Math.cos(a)).toFixed(1)}" cy="${(12 + 10.2 * Math.sin(a)).toFixed(1)}" r="1.15" fill="${c}"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label="${fid} ${route} tier ${tier}">`
+    + `<circle cx="12" cy="12" r="11" fill="${c}22" stroke="${c}" stroke-width="${tier >= 9 ? 1.8 : 1.1}"/>`
+    + `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.4 2.4) scale(0.8)"/>${pips}</svg>`;
+}
+
 export const FACTION_TREES = Object.entries(FACTION_FLAVOR).map(([fid, f]) => ({
   id: fid, name: f.name, en: f.en, token: f.token,
   identity: f.identity, identityEn: f.identityEn, weakness: f.weakness, weaknessEn: f.weaknessEn,
@@ -254,7 +287,7 @@ export const FACTION_TREES = Object.entries(FACTION_FLAVOR).map(([fid, f]) => ({
         alignment: f.alignment[ri],
         prereq: tier > 1 ? `${fid}-${r.id}-${tier-1}` : null, pointCost:1,
         name:`${f.routes[ri]}${TIER_TITLES[i]}`, en:`${f.routesEn[ri]} ${TIER_TITLES_EN[i]}`,
-        icon:f.token, ...fx };
+        icon:factionNodeIcon(fid, r.id, tier), ...fx };
     }),
   })),
 }));
