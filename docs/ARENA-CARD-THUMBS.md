@@ -1,8 +1,9 @@
-# 競技場卡面圖套用（192 張）
+# 競技場卡面圖套用（192+24 張，分片懶載入）
 
-- 縮圖檔：`arena/card-thumbs.js`，192 張 240×336 WebP data URI，與 `gallery/` 圖鑑同批縮圖（750×1050 卡面等比例縮小）。
+- 縮圖分片：`arena/thumbs/*.js`，192+24 張 240×336 WebP data URI（750×1050 卡面等比例縮小），依卡號群組分片（DC01 再依編號細分五片），單片 <600KB。
+- 懶載入：`arena/card-thumbs.js` 為載入器（不內嵌縮圖）；`cardImg()` 需要某卡時才載入該片，未到達前顯示 5/7 佔位，分片到達後自動重繪。首屏不再一次載入約 4.8MB 縮圖。CC01 24 張同走分片（`arena/thumbs/cc01.js`），舊 `card-thumbs-cc01.js` 僅保留相容空殼。
 - 鍵值：`卡號|正規化卡名`（去除 `·・-：:` 與空白），同編號跨池不同卡不誤配；母牌「萬能元鑰核心」另含競技場資料舊名「萬用元鑰核心」別名，指向同一縮圖。
 - 套入點：`cardHtml()`（手牌／單位區）、對局結算掉落、收藏冊圖鑑（未見卡保持「？？？」不顯示圖）。
-- 不變形鐵律：`.cimg{width:100%;aspect-ratio:5/7;object-fit:contain}`，圖片只等比例縮放、永不拉伸。
-- 覆蓋驗證：`tests/test-arena-thumbs.mjs` 斷言 192 張齊全，且競技場五組卡池（維度信使試玩 26＋OmniCard 68＋DC01 31＋關卡專屬 76＋維度信使 124＝325 筆）全數對應到縮圖。
-- 備註：縮圖以獨立 JS 檔載入，競技場主檔維持輕量；離線開啟 `arena/index.html` 時需同目錄 `card-thumbs.js`。
+- 不變形鐵律：`.cimg{width:100%;aspect-ratio:5/7;object-fit:contain}`，圖片只等比例縮放、永不拉伸；佔位圖同為 240×336（5/7），不造成版面跳動。
+- 覆蓋驗證：`tests/test-arena-thumbs.mjs` 斷言分片 216 張齊全、單片大小上限，且競技場六組卡池（26＋68＋31＋76＋124＋24＝349 筆）全數對應到縮圖。
+- 備註：離線開啟 `arena/index.html` 或 itch.io 打包時，需一併包含 `arena/card-thumbs.js` 與 `arena/thumbs/` 目錄。
