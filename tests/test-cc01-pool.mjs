@@ -17,5 +17,5 @@ const arena = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf
 const embedded = JSON.parse(arena.match(/const CC01_POOL=(\[.*?\]);\nconst POOLS/s)[1]);
 assert.deepEqual(embedded, CC01_POOL);
 assert.ok(arena.includes('value="cc01"') && arena.includes('cc01:CC01_POOL'));
-assert.ok(arena.includes('card-thumbs-cc01.js'));
+assert.ok(arena.includes('ensureCardThumb(c.id)'), 'CC01 縮圖走分片懶載入（arena/thumbs/cc01.js）');
 console.log('test-cc01-pool: all assertions passed (24 cards)');
