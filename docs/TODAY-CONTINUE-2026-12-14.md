@@ -21,7 +21,7 @@
 ## 二、其餘部分 → 各自項目設計（待裁決歸屬）
 | 待辦 | 歸屬設計 | 說明 |
 |---|---|---|
-| 封緘 Seal vs Embargo | `docs/MAIN-STORY.md`、`docs/SECRET-ARTS.md` | 英文名未定，暫用中文「封緘」 |
+| 封緘 = Seal（2026-12-15 定版） | `docs/MAIN-STORY.md`、`docs/SECRET-ARTS.md` | 已定版，全域寫回 |
 | PB 與既有 balance 對齊 | `src/engine/`、`docs/BATTLEFIELD.md` | PB 公式 vs ceil(power/2) |
 | 插畫 51% vs 48% | `docs/SHUFFLEKIT.md` | 雙軌保留：正傳軌 51%、正典軌 48% |
 | 紙材 310–330gsm vs 350gsm | `docs/SHUFFLEKIT.md` | 印刷規格待裁決 |

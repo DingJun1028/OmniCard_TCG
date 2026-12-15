@@ -43,4 +43,4 @@ JunAiKey、主堡 Core Bastion、奉獻 Devotion；萬能元鑰核心 OMNI-CORE-
 ## 待補／待裁決
 - 聖典後續發展（12/13–14）尚未入典；Drive 重複聖典（v8.0/v4.9 各 2）去重需逐組核准。
 - 聖典／融合版 .docx 是否公開入庫，待 DingJun 裁決（目前僅譜系索引）。
-- 封緘英文名（Seal vs Embargo）未定，本文只用中文「封緘」。
+- 封緘英文名定版 **Seal**（2026-12-15）。

@@ -1,5 +1,5 @@
 // English card faces (2026-12-14; stage pools 76 and Dimension Courier 124 completed same day). Key: `${pool}:${id}` — ids collide across pools.
-// Canon: JunAiKey / Core Bastion / Devotion / Omni Finale; 封緘 = Seal (pending ruling vs Embargo).
+// Canon: JunAiKey / Core Bastion / Devotion / Omni Finale; 封緘 = Seal（2026-12-15 定版）.
 export const CARD_EN = {
  "courier:DC01-001": {
   "name": "Standard Dispatch · Hermes",

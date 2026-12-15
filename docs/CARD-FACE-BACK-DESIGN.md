@@ -35,7 +35,7 @@
 
 - 收藏獎勵框（外觀、不影響數值）：晨曦／稜鏡／宇宙（一至滿冊階）＋真見／信約／終始（收藏分 50/100/200）。
 - 9 Theme_Style 條件邊框：Platinum_Teal、Silver_Mono、Auric_Gold、Urban_Green、Aegis_Indigo、Solar_Amber、Styx_Obsidian、Ares_Crimson、Ocean_Abyssal（色票以 ShuffleKit `spec` 為準）。
-- 正典用字：JunAiKey／主堡 Core Bastion／奉獻 Devotion；封緘英文名 Seal（暫用）vs Embargo 待裁決。
+- 正典用字：JunAiKey／主堡 Core Bastion／奉獻 Devotion；封緘英文名 **Seal**（2026-12-15 定版）。
 
 ## 圖片不變形鐵律
 
@@ -47,5 +47,5 @@
 
 1. 插畫占比 48%（正典，現行）vs 51%（ShuffleKit）。
 2. 破框適用稀有度範圍（暫定 legendary/mythic/cosmic）。
-3. 紙材 350gsm vs 310–330gsm；封緘 Seal vs Embargo。
+3. 紙材 350gsm vs 310–330gsm。
 4. 母牌異圖／背景「維度之間」美術素材遷移（收藏獎勵現僅解鎖記錄）。

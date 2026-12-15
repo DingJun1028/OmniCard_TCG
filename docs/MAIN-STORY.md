@@ -39,7 +39,7 @@ FSM 六步結算：合法性驗證→陷阱中斷（敵陷阱＞防禦被動＞�
 
 ## 七、正傳路線
 M1 正傳總綱（本文件）→ M2 DC01 31張 MVP 可玩＋三神預組（已建：`docs/DC01-DECKS.md`，競技場可選） → M3 124卡全池競技場（現26張試玩）＋AI沙盒5000場校準（先後手±1.5%、6–7回合）→ M4 試玩回饋30 → M5 英文卡面／itch.io／實體印刷。
-待裁決：封緘 Seal vs Embargo、PB對齊、插畫51% vs 48%（雙軌保留）、紙材310–330gsm vs 350gsm、低階稀有度補齊、陷阱完整觸發條件。
+待裁決：PB對齊、插畫51% vs 48%（雙軌保留）、紙材310–330gsm vs 350gsm、低階稀有度補齊、陷阱完整觸發條件。
 
 ## 八、素材譜系
 四檔（2026-12-14）：`upload-c2fd7b33.pdf`（38頁設計最佳實踐）、`dimension_courier_shufflekit_master_124.csv`（124卡主表）、`upload-2e9799d7.pdf`（完整彙整，DC01 31張）、`shufflekit.pdf`（卡面卡背指南）。盤點詳見 `docs/REFERENCE-INVENTORY.md`。
