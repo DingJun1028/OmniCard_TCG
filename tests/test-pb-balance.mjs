@@ -32,9 +32,9 @@ assert.equal(scan.perPool['68'].body, 24);
 assert.equal(scan.perPool.stage76.body, 50);
 assert.equal(scan.perPool.cc01.body, 19);
 assert.equal(scan.uniqueBody, 122);
-assert.equal(scan.over.length, 8);
+assert.equal(scan.over.length, 0); // 2026-12-15 超帶 8 張已修正
 assert.equal(scan.underWatch.length, 23);
-assert.equal(scan.inBand.length, 91);
-assert.ok(scan.over.some(c => c.id === 'EG01-012'));
+assert.equal(scan.inBand.length, 99);
+assert.ok(!scan.over.some(c => c.id === 'EG01-012'));
 assert.ok(!JSON.stringify(scan).match(/主將|犧牲|鵬洛客|Planeswalker/));
 console.log('test-pb-balance ok', scan.totalCards, scan.uniqueBody, scan.over.length, scan.underWatch.length);
