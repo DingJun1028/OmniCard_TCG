@@ -341,17 +341,95 @@ html[lang="en"] #bottomnav button{font-size:10.5px}
  #hand .card img.cimg{height:74px}
  #bottomnav button{font-size:11px}
 }
+
+/* === LoR 化戰場介面 2026-12-15（呈現層 only，不改規則/數值/存檔）===
+   全屏戰場場景、主堡英雄列、單位站場大圖＋攻/血徽章、手牌扇形、
+   CPU 法力水晶、右側圓形結束回合、攻擊指示物、回合橫幅、敵手牌背 */
+body{background:
+ radial-gradient(120% 55% at 50% -5%,rgba(146,24,251,.28),transparent 60%),
+ radial-gradient(120% 60% at 50% 108%,rgba(1,238,253,.20),transparent 60%),
+ linear-gradient(180deg,#141b3d 0%,#0a0d1f 38%,#0d1430 62%,#131a3a 100%)}
+#battlefield{display:flex;flex-direction:column;min-height:calc(100dvh - var(--nav-h) - var(--safe-b) - 118px)}
+#battlefield>.zone{border:0;background:transparent;box-shadow:none;margin:0;padding:2px 4px;flex:0 0 auto}
+#battlefield>.zone.foe,#battlefield>.zone.me{flex:1 1 auto;display:flex;flex-direction:column}
+#battlefield .zone h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin:2px 0}
+#battlefield .hp{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#2a3a7a,#0d1430 70%);border:2px solid var(--gold);
+ color:#fff;font-size:20px;font-weight:900;box-shadow:var(--glow-gold)}
+#ehandbacks i{display:inline-block;width:15px;height:21px;margin-left:-6px;border-radius:3px;vertical-align:middle;
+ background:linear-gradient(160deg,#2a3a7a,#101736);border:1px solid var(--gold)}
+#ehandbacks i:first-child{margin-left:0}
+#envzone{text-align:center;padding:0}
+#envzone h2{justify-content:center;font-size:11px;color:var(--gold-hi);opacity:.85}
+#envzone h2::before,#envzone h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.55),transparent)}
+#eunits,#punits{flex:1;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;
+ background:none;border:0;min-height:148px;padding:10px 2px}
+#eunits .card,#punits .card{position:relative;width:104px;flex:0 0 104px;padding:5px 5px 16px;text-align:center;
+ border-radius:14px;background:linear-gradient(180deg,rgba(28,42,94,.92),rgba(13,20,48,.95))}
+#eunits .card img.cimg,#punits .card img.cimg{height:96px;width:100%;object-fit:contain}
+#eunits .card b,#punits .card b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#eunits .cmeta,#punits .cmeta,#eunits .ckw,#punits .ckw,#eunits .ctext,#punits .ctext{display:none}
+.badge{display:none}
+#eunits .badge,#punits .badge{display:inline-flex;align-items:center;justify-content:center;position:absolute;bottom:-9px;
+ width:32px;height:32px;border-radius:50%;font-weight:900;font-size:15px;color:#fff;border:2px solid #0a0d1f;z-index:2}
+#eunits .badge.atk,#punits .badge.atk{left:-7px;background:radial-gradient(circle at 35% 30%,#f5c542,#b8860b)}
+#eunits .badge.hp2,#punits .badge.hp2{right:-7px;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c)}
+#punits .card.ready{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(255,215,106,.75);animation:lorpulse 1.6s ease-in-out infinite}
+#punits .card.sel{transform:translateY(-10px) scale(1.06)}
+@keyframes lorpulse{0%,100%{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(255,215,106,.5)}50%{box-shadow:0 0 0 2px var(--gold-hi),0 0 22px rgba(255,215,106,.95)}}
+#etraps,#ptraps{text-align:center;font-size:11px;color:var(--faint);min-height:16px}
+#cpupips{letter-spacing:2px;font-size:15px;color:var(--cyan);text-shadow:0 0 8px rgba(1,238,253,.8)}
+#cpupips .off{color:#33406e;text-shadow:none}
+#handzone h2{justify-content:center;font-size:11px;opacity:.75}
+#hand{display:flex;justify-content:center;align-items:flex-end;flex-wrap:nowrap;overflow:visible;
+ padding:26px 6px 4px;min-height:0}
+#hand .card{position:relative;width:104px;flex:0 1 104px;min-width:0;height:196px;margin-left:-30px;
+ transform:rotate(calc((var(--i,0) - (var(--n,1) - 1) / 2) * 4deg));transform-origin:50% 115%;
+ transition:transform .16s;box-shadow:0 10px 22px rgba(0,0,0,.6)}
+#hand .card:first-child{margin-left:0}
+#hand .card:hover,#hand .card.sel{transform:translateY(-30px) scale(1.16) rotate(0deg);z-index:6}
+#attackrow{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 70px 2px 70px}
+#attackrow button{border-radius:var(--r-pill)}
+#endturn{position:fixed;right:10px;bottom:calc(var(--nav-h) + var(--safe-b) + 196px);z-index:9;
+ width:86px;height:86px;border-radius:50%;padding:6px;font-size:15px;font-weight:900;color:#1a1405;
+ background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 65%,#a87f1f);border:3px solid #fff3c4;
+ box-shadow:0 8px 24px rgba(0,0,0,.6),var(--glow-gold)}
+#attacktoken{position:fixed;left:10px;bottom:calc(var(--nav-h) + var(--safe-b) + 206px);z-index:9;
+ width:58px;height:58px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:27px;
+ background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 65%,#a87f1f);border:3px solid #fff3c4;
+ box-shadow:0 8px 24px rgba(0,0,0,.6),var(--glow-gold);animation:lorpulse 1.6s ease-in-out infinite}
+#attacktoken.on{display:flex}
+body.panelopen #endturn,body.panelopen #attacktoken{display:none}
+#turnbanner{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:none;
+ font-size:clamp(30px,9vw,52px);font-weight:900;letter-spacing:.14em;color:var(--gold-hi);
+ text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 34px rgba(212,175,55,.65);opacity:0}
+#turnbanner.show{animation:lorbanner 1.7s ease forwards}
+@keyframes lorbanner{0%{opacity:0;transform:scale(.86)}18%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+@media (max-width:360px){
+ #eunits .card,#punits .card{width:88px;flex-basis:88px}
+ #eunits .card img.cimg,#punits .card img.cimg{height:80px}
+ #hand .card{width:92px;flex-basis:92px;height:182px;margin-left:-34px}
+ #endturn{width:76px;height:76px;bottom:calc(var(--nav-h) + var(--safe-b) + 182px)}
+ #attacktoken{bottom:calc(var(--nav-h) + var(--safe-b) + 192px)}
+ #battlefield .hp{width:40px;height:40px;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+ #punits .card.ready,#attacktoken{animation:none}
+ #turnbanner.show{animation:none;opacity:0}
+ #hand .card{transition:none}
+}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
 <main id="battlefield">
-<div class="zone"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span id="eshield" aria-label="對手主堡護盾"></span> 星輝 <span id="estarlight">0</span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
+<div class="zone foe"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span id="eshield" aria-label="對手主堡護盾"></span> 星輝 <span id="estarlight">0</span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span> <span id="ehandbacks" aria-hidden="true"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
 <div class="zone" id="envzone"><h2>環境（全場共用）</h2><div id="env">無</div></div>
-<div class="zone"><h2>我方 主堡 <span class="hp" id="php" aria-label="我方主堡生命">30</span> <span id="pshield" aria-label="我方主堡護盾"></span> 星輝 <span id="pstarlight">0</span> 費用 CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
-<div class="zone"><h2>手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
+<div class="zone me"><h2>我方 主堡 <span class="hp" id="php" aria-label="我方主堡生命">30</span> <span id="pshield" aria-label="我方主堡護盾"></span> 星輝 <span id="pstarlight">0</span> 費用 CPU <span id="cpu"></span> <span id="cpupips" aria-hidden="true"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
+<div class="zone" id="handzone"><h2>手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
 
 <div id="attackrow"><button id="attackbtn" disabled onclick="attackBastion()">攻擊主堡</button> <button id="moveleftbtn" onclick="moveSelected(-1)">◀ 移動</button> <button id="moverightbtn" onclick="moveSelected(1)">移動 ▶</button> <button id="starlightbtn" onclick="spendStarlightUi()">星輝兌換（3）</button> <span id="mytitle"></span>
 </div>
+<div id="attacktoken" aria-hidden="true" title="攻擊指示物">⚔</div><div id="turnbanner" aria-hidden="true"></div>
 </main>
 <section class="panel" id="panel-campaign"><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
 </section>
@@ -418,7 +496,7 @@ html[lang="en"] #bottomnav button{font-size:10.5px}
 <button onclick="showPanel('panel-settings',this)">設定</button>
 </div></nav>
 <script>
-function showPanel(id,btn){document.querySelectorAll('.panel').forEach(p=>{const open=p.id===id;p.classList.toggle('open',open);p.setAttribute('aria-hidden',String(!open))});document.querySelectorAll('#bottomnav button').forEach(b=>{b.classList.toggle('on',b===btn);if(b===btn)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg()}
+function showPanel(id,btn){document.body.classList.toggle('panelopen',!!id);document.querySelectorAll('.panel').forEach(p=>{const open=p.id===id;p.classList.toggle('open',open);p.setAttribute('aria-hidden',String(!open))});document.querySelectorAll('#bottomnav button').forEach(b=>{b.classList.toggle('on',b===btn);if(b===btn)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg()}
 function goBattlefield(){showPanel(null,document.querySelector('#bottomnav button'));window.scrollTo(0,0)}
 </script>
 
@@ -813,21 +891,22 @@ function playSecretArt(who='p'){if(!G||G.winner)return;
   log(a.name+'：'+a.rules+'（奧義移出對局）',SECRET_ART_EN[a.id].name+': '+SECRET_ART_EN[a.id].rules+' (Secret Art removed from the game)')});
  if(who==='p'){if(!COLL.secretArtsUsed.includes(a.id))COLL.secretArtsUsed.push(a.id);collSave()}
  render()}
-function cardHtml(c,onclick,extra=''){const d=disp(c),en=LANG==='en';
+function cardHtml(c,onclick,extra='',style=''){const d=disp(c),en=LANG==='en';
  const stat=kind(c)==='equipment'?('+'+equipMods(c).atk+'/+' +equipMods(c).hp)
   :kind(c)==='junaikey'?(en?'Loyalty ':'忠誠 ')+(c.curHp??c.hp)
   :effAtk(c)+'/'+(c.curHp??c.hp)+(c.equipment&&equipList(c).length?tr('（上限 '+effMaxHp(c)+'）',' (max '+effMaxHp(c)+')'):'');
  const eq=c.equipment&&equipList(c).length?'<br>'+(en?'Equipped: ':'裝備：')+equipList(c).map(x=>dispName(x)).join(en?', ':'、'):'';
- return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}" onclick="${onclick}" title="${d.text.replace(/"/g,'&quot;')}">${cardImg(c)}<b>${d.name}</b><span class="cmeta">${d.type} <span class="cost">${en?'Cost':'費'}${effCost(c)}</span>${c.sealed?(en?' (Seal +2)':'（封緘+2）'):''} ${stat}${c.armor?(en?' Armor':' 護甲')+c.armor:''}${c.awakened?(en?' Awakened':' 覺醒'):''}${c.submerged?(en?' 🌊Submerged':' 🌊淹沒'):''} ${c.rarity}</span><span class="ckw">${d.kw}</span><span class="ctext">${d.text.slice(0,en?90:40)}</span>${eq}</span>`}
+ const _ba=kind(c)==='equipment'?'+'+equipMods(c).atk:effAtk(c),_bh=kind(c)==='equipment'?'+'+equipMods(c).hp:(c.curHp??c.hp);
+ return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}"${style?` style="${style}"`:''} onclick="${onclick}" title="${d.text.replace(/"/g,'&quot;')}"><span class="badge atk">${_ba}</span><span class="badge hp2">${_bh}</span>${cardImg(c)}<b>${d.name}</b><span class="cmeta">${d.type} <span class="cost">${en?'Cost':'費'}${effCost(c)}</span>${c.sealed?(en?' (Seal +2)':'（封緘+2）'):''} ${stat}${c.armor?(en?' Armor':' 護甲')+c.armor:''}${c.awakened?(en?' Awakened':' 覺醒'):''}${c.submerged?(en?' 🌊Submerged':' 🌊淹沒'):''} ${c.rarity}</span><span class="ckw">${d.kw}</span><span class="ctext">${d.text.slice(0,en?90:40)}</span>${eq}</span>`}
 function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('eshield').textContent='🛡'+(G.e.shield||0);$('pshield').textContent='🛡'+(G.p.shield||0);const _ab=$('attackbtn');if(_ab)_ab.disabled=!(sel>=0&&G.p.units[sel]&&!G.p.units[sel].sick&&!G.p.units[sel].atkd&&kind(G.p.units[sel])!=='junaikey'&&!G.winner);$('edeck').textContent=G.e.deck.length;
  $('estarlight').textContent=G.e.starlight||0;$('pstarlight').textContent=G.p.starlight||0;const _su=sel>=0?G.p.units[sel]:null;for(const _id of['moveleftbtn','moverightbtn']){const _b=$(_id);if(_b){_b.disabled=!(_su&&!_su.submerged&&!_su.movedThisTurn&&G.p.units.length>=2&&!G.winner);_b.textContent=(_id==='moveleftbtn'?'◀ ':'')+tr('移動','Move')+(_id==='moverightbtn'?' ▶':'')}}const _sb=$('starlightbtn');if(_sb){_sb.disabled=!((G.p.starlight||0)>=3&&!G.winner);_sb.textContent=tr('星輝兌換（3→抽1＋護盾2）','Starlight (3→draw+2 Shield)')}$('ehand').textContent=G.e.hand.length;$('pdeck').textContent=G.p.deck.length;$('cpu').textContent=G.p.cpu+'/'+G.p.cpuMax;
  $('status').textContent=G.winner?winnerText(G.winner):tr('第 '+G.turn+' 回合','Turn '+G.turn);
  $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`)).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
  $('etraps').textContent=tr('陷阱區 ','Trap zone ')+G.e.traps.length+'/'+G.r.trap;
- $('punits').innerHTML=G.p.units.map((c,i)=>cardHtml(c,`equipTarget(${i})`,sel===i||pendingEquip!=null?'sel':'')+(c.sick?tr(' 疲勞',' Exhausted'):'')).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
+ $('punits').innerHTML=G.p.units.map((c,i)=>cardHtml(c,`equipTarget(${i})`,(sel===i||pendingEquip!=null?'sel ':'')+(!c.sick&&!c.atkd&&kind(c)==='unit'&&!G.winner?'ready':''))+(c.sick?tr(' 疲勞',' Exhausted'):'')).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
  $('ptraps').innerHTML=tr('陷阱區 ','Trap zone ')+G.p.traps.map(c=>dispName(c)).join(tr('、',', '))+' ('+G.p.traps.length+'/'+G.r.trap+')';
  $('env').textContent=G.env?dispName(G.env)+(LANG==='en'?(G.envOwner==='e'?' (Opponent)':' (You)'):(G.envOwner==='e'?'（對手）':'（我方）')):(LANG==='en'?'None':'無');
- $('hand').innerHTML=G.p.hand.map((c,i)=>cardHtml(c,`play(${i})`,(pendingEquip===i?'sel ':'')+((G.p.handLocked||effCost(c)>G.p.cpu)?'unaffordable':''))).join('');
+ $('hand').innerHTML=G.p.hand.map((c,i)=>cardHtml(c,`play(${i})`,(pendingEquip===i?'sel ':'')+((G.p.handLocked||effCost(c)>G.p.cpu)?'unaffordable':''),`--i:${i};--n:${G.p.hand.length}`)).join('');
  if(pendingEquip!=null&&G.p.hand[pendingEquip])$('status').textContent=tr('選擇裝備目標：點選友方單位裝上 ','Choose equip target: click a friendly unit to equip ')+dispName(G.p.hand[pendingEquip]);
  const sc=secretCond(G.p,G.e);
  const sa=G.p.secret,san=sa?(LANG==='en'?SECRET_ART_EN[sa.id].name:sa.name):'',sar=sa?(LANG==='en'?SECRET_ART_EN[sa.id].rules:sa.rules):'';
@@ -837,6 +916,10 @@ function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('esh
  $('awakeninfo').textContent=awk.length||G.e.awakening?.length?tr('你的覺醒區 '+awk.length+' 張／對手覺醒區 '+(G.e.awakening||[]).length+' 張'+(G.p.postureLock?'（姿態切換被封鎖）':''),'Your Awakening zone '+awk.length+' / Opponent Awakening zone '+(G.e.awakening||[]).length+(G.p.postureLock?' (stance shift blocked)':'')):tr('本模式無覺醒區（選 DC01／124 預組啟用覺醒 4）','No Awakening zone in this mode (pick a DC01 / 124 deck to enable Awakening 4)');
  $('awakenbtns').innerHTML=awk.map(c=>{const ac=awakeningCond(G.p,c);
   return `<button ${ac.ok&&!G.winner?'':'disabled'} title="${ac.ok?disp(c).text:tr(ac.reason,reasonEn(ac.reason))}" onclick="playAwakening('${c.id}')">${dispName(c)}（${c.cost} ${LANG==='en'?'Cost':'費'} ${c.atk}/${c.hp}）${ac.ok?'':' — '+tr(ac.reason,reasonEn(ac.reason))}</button>`}).join(' ');
+ const _pips=$('cpupips');if(_pips)_pips.innerHTML=Array.from({length:Math.min(10,G.p.cpuMax)},(_,i)=>`<span class="${i<G.p.cpu?'':'off'}">◆</span>`).join('');
+ const _backs=$('ehandbacks');if(_backs)_backs.innerHTML='<i></i>'.repeat(Math.min(10,G.e.hand.length));
+ const _tok=$('attacktoken');if(_tok)_tok.classList.toggle('on',!G.winner&&G.p.units.some(c=>!c.sick&&!c.atkd&&kind(c)==='unit'));
+ if(window._lorTurn!==G.turn){const _first=window._lorTurn===undefined;window._lorTurn=G.turn;const _bn=$('turnbanner');if(_bn&&!G.winner&&!_first){_bn.textContent=tr('第 '+G.turn+' 回合','Turn '+G.turn);_bn.classList.remove('show');void _bn.offsetWidth;_bn.classList.add('show')}}
  $('log').textContent=G.log.slice(-40).map(x=>typeof x==='string'?x:(LANG==='en'?x.en:x.zh)).join('\n');$('log').scrollTop=1e6}
 /* 收藏冊（移植 COLLECTION-REWARDS 定版；核心邏輯同步 src/collection/collection.mjs） */
 const COLL_KEY='omnicard.collection.v1';
