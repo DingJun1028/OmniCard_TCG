@@ -1357,4 +1357,100 @@ new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[oncli
  });
 })();
 </script>
+<style>/* Analytics & feedback 2026-12-15: local-only funnel + feedback entry */
+#feedbackbtn{padding:6px 8px;font-size:11px;flex:0 0 auto;white-space:nowrap}
+#analyticsbox{font-size:12px;line-height:1.6}
+#analyticsbox button{margin:4px 4px 0 0}
+</style>
+<script>/* 埋點回饋閉環（docs/ANALYTICS-FEEDBACK.md）：匿名本機事件、不上傳任何資料；
+   渠道以 ?ref=line|threads|facebook|itch|github 標記；回饋導向 OmniCard_TCG Issues 預填。 */
+(function(){
+'use strict';
+var KEY='omnicard.analytics.v1',VERSION='2026-12-15',CAP=500;
+var EVENTS=['page_view','play_start','tutorial_complete','match_start','match_complete','mode_enter','feedback_click','share_click','return_visit'];
+function cleanRef(v){v=String(v||'').toLowerCase().trim();return /^[a-z0-9_-]{1,32}$/.test(v)?v:'direct'}
+function now(){return new Date().toISOString()}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1&&Array.isArray(d.events))return d}catch(e){}
+ return{version:1,anonId:'a-'+Math.random().toString(36).slice(2,10),firstSeen:now(),lastSeen:now(),visits:0,refFirst:'direct',refLast:'direct',events:[]}}
+var S=load();
+var ref=cleanRef(new URLSearchParams(location.search).get('ref'));
+if(!S.visits)S.refFirst=ref;
+S.visits=(S.visits||0)+1;S.refLast=ref;S.lastSeen=now();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ctx(){var pool=document.getElementById('pool'),mode=document.getElementById('mode');
+ return{ref:ref,pool:pool?pool.value:'',mode:mode?mode.value:'',lang:(typeof LANG!=='undefined'?LANG:'zh'),
+  campaign:(typeof CAMP_STAGE!=='undefined'&&CAMP_STAGE)?CAMP_STAGE.id:null,
+  turn:(typeof G!=='undefined'&&G)?G.turn:null}}
+function track(event,extra){if(EVENTS.indexOf(event)<0)return;
+ var e=Object.assign({t:now(),e:event},ctx(),extra||{});
+ S.events.push(e);if(S.events.length>CAP)S.events=S.events.slice(-CAP);S.lastSeen=e.t;save();renderBox()}
+function summary(){var counts={};EVENTS.forEach(function(e){counts[e]=0});
+ S.events.forEach(function(e){if(counts[e.e]!=null)counts[e.e]++});
+ return{version:VERSION,visits:S.visits,refFirst:S.refFirst,refLast:S.refLast,firstSeen:S.firstSeen,lastSeen:S.lastSeen,counts:counts,events:S.events.length}}
+function feedbackUrl(){var c=ctx();
+ var body=['## 回饋 Feedback','- 分類 Category: bug / 平衡 balance / 介面 UI / 教學 tutorial / 其他 other（請圈選）',
+ '- 嚴重度 Severity: P0 無法遊玩 / P1 明顯問題 / P2 建議（請圈選）','- 發生什麼 What happened:','- 預期 Expected:','- 重現步驟 Steps:',
+ '','---','版本 Version: '+VERSION,'模式 Mode: '+(c.campaign?'campaign:'+c.campaign:c.mode)+' / 卡池 Pool: '+c.pool,
+ '語言 Lang: '+c.lang,'渠道 Ref: '+c.ref,'回合 Turn: '+(c.turn==null?'-':c.turn),
+ '回放步數 Replay steps: '+((typeof REPLAY!=='undefined'&&REPLAY)?REPLAY.length:0)].join('\n');
+ return 'https://github.com/DingJun1028/OmniCard_TCG/issues/new?title='+encodeURIComponent('[回饋] ')+'&body='+encodeURIComponent(body)}
+function openFeedback(){track('feedback_click');window.open(feedbackUrl(),'_blank','noopener')}
+function exportData(){var blob=new Blob([JSON.stringify({summary:summary(),events:S.events},null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='omnicard-analytics.json';a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+function copySummary(){var text=JSON.stringify(summary(),null,2);
+ if(navigator.clipboard)navigator.clipboard.writeText(text).catch(function(){});
+ if(typeof toast==='function')toast('已複製埋點摘要 Copied analytics summary')}
+function clearData(){if(!confirm('清除本機埋點？Clear local analytics?'))return;
+ S.events=[];S.visits=0;save();renderBox()}
+function renderBox(){var box=document.getElementById('analyticsbox');if(!box)return;var s=summary();
+ box.querySelector('[data-analytics-summary]').textContent=
+  '造訪 Visits '+s.visits+'・渠道 Ref '+s.refFirst+'→'+s.refLast+'・事件 Events '+s.events+
+  '・開局 Matches '+s.counts.match_start+'・完成 Completed '+s.counts.match_complete+
+  '・教學 Tutorial '+s.counts.tutorial_complete+'・回饋 Feedback '+s.counts.feedback_click}
+var bar=document.getElementById('topbar');
+if(bar){var fb=document.createElement('button');fb.id='feedbackbtn';fb.type='button';
+ fb.textContent='💬 回饋';fb.setAttribute('aria-label','回饋 Feedback');fb.onclick=openFeedback;bar.appendChild(fb)}
+var settings=document.querySelector('#panel-settings .zone');
+if(settings){var box=document.createElement('div');box.id='analyticsbox';
+ box.innerHTML='<h3>埋點與回饋 Analytics &amp; Feedback</h3>'+
+ '<p>匿名事件只存本機瀏覽器、不上傳；匯出後可附在回饋中協助定位流失點。Anonymous events stay on this device and are never uploaded.</p>'+
+ '<div data-analytics-summary></div>'+
+ '<button type="button" data-analytics-feedback>💬 回饋 Feedback</button>'+
+ '<button type="button" data-analytics-export>匯出埋點 JSON</button>'+
+ '<button type="button" data-analytics-copy>複製摘要 Copy summary</button>'+
+ '<button type="button" data-analytics-clear>清除本機埋點 Clear</button>';
+ settings.appendChild(box);
+ box.querySelector('[data-analytics-feedback]').onclick=openFeedback;
+ box.querySelector('[data-analytics-export]').onclick=exportData;
+ box.querySelector('[data-analytics-copy]').onclick=copySummary;
+ box.querySelector('[data-analytics-clear]').onclick=clearData}
+track('page_view');if(S.visits>1)track('return_visit');
+if(typeof G!=='undefined'&&G)track('match_start',{initial:true});
+var played=false;
+function firstPlay(){if(played)return;played=true;track('play_start')}
+document.addEventListener('pointerdown',firstPlay,{once:true,passive:true});
+document.addEventListener('keydown',firstPlay,{once:true});
+if(typeof showPanel==='function'){var _showPanel=showPanel;
+ showPanel=function(id,btn){_showPanel(id,btn);track('mode_enter',{panel:id||'battlefield'})}}
+if(typeof newGame==='function'){var _newGame=newGame;
+ newGame=function(){_newGame();track('match_start')}}
+if(typeof settle==='function'){var _settle=settle;
+ settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;_settle(win);
+  if(fresh)track('match_complete',{win:!!win})}}
+if(typeof shareReplay==='function'){var _shareReplay=shareReplay;
+ shareReplay=function(){track('share_click');_shareReplay()}}
+var tut=document.getElementById('spiritTut'),tutWasOpen=false,tutSkipped=false;
+if(tut){document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='tutSkip')tutSkipped=true},true);
+ new MutationObserver(function(){var open=tut.classList.contains('open');
+  if(open){tutWasOpen=true;tutSkipped=false}
+  else if(tutWasOpen){tutWasOpen=false;
+   if(window.OmniSpirit&&OmniSpirit.state().tutorialDone)
+    track('tutorial_complete',{skipped:tutSkipped})}})
+ .observe(tut,{attributes:true,attributeFilter:['class']})}
+renderBox();
+window.OmniAnalytics={track:track,summary:summary,feedbackUrl:feedbackUrl,clear:clearData,events:function(){return S.events.slice()}};
+})();
+</script>
 </body></html>
