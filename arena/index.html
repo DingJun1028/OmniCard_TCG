@@ -160,6 +160,143 @@ input[type=checkbox]{min-height:20px;width:20px;height:20px;vertical-align:middl
 #album{padding-bottom:72px}
 .building button{white-space:normal}
 #log{min-height:120px}
+
+/* === RWD UI/UX + art direction 2026-12-15 (presentation only) ===
+   One visual language everywhere: midnight indigo field, gold trim,
+   cyan/violet energy, rounded integrated frames — battlefield, panels,
+   cards, AVG dialogue, card-detail dialog and toast share tokens. */
+:root{
+ --ink:#eef2ff;--muted:#b9c8ff;--faint:#8fa3d9;
+ --bg0:#05070f;--bg1:#0a0d1f;--bg2:#101736;--panel:#0a0f24;--panel2:#16204a;
+ --gold:#d4af37;--gold-hi:#ffd76a;--cyan:#01eefd;--violet:#9218fb;--teal:#0abab5;
+ --line:#33406e;--line-soft:rgba(120,140,220,.28);
+ --r-s:8px;--r-m:12px;--r-l:16px;--r-pill:999px;
+ --shadow:0 10px 28px rgba(0,0,0,.55);--glow-gold:0 0 14px rgba(212,175,55,.45);
+ --nav-h:56px;--tap:44px;
+ --fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-l:15px;
+ --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:#3b4a7a var(--bg0)}
+body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+ color:var(--ink);line-height:1.5;-webkit-tap-highlight-color:transparent;
+ padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));
+ padding-bottom:calc(var(--nav-h) + var(--safe-b) + 16px)}
+::selection{background:rgba(212,175,55,.45);color:#fff}
+img{max-width:100%} /* proportional only: never stretch artwork */
+/* --- controls: one button language --- */
+button{font:inherit;font-weight:700;color:#fff;background:linear-gradient(180deg,#1d4ed8,#016dfd);
+ border:1px solid rgba(1,238,253,.35);border-radius:var(--r-m);padding:8px 14px;min-height:var(--tap);
+ box-shadow:0 4px 14px rgba(1,109,253,.28);transition:transform .12s,filter .12s,box-shadow .12s;touch-action:manipulation}
+button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px) scale(.99)}
+select,input{font:inherit;border-radius:var(--r-s)}
+select,input[type=file]{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+/* --- top bar / status --- */
+#topbar{position:sticky;top:0;z-index:7;padding-top:calc(6px + var(--safe-t));
+ background:linear-gradient(180deg,rgba(10,13,31,.97),rgba(10,13,31,.88));backdrop-filter:blur(6px);
+ border-bottom:1px solid var(--line-soft)}
+#topbar h1{background:linear-gradient(90deg,var(--gold-hi),#fff3c4 55%,var(--cyan));
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+#status{color:var(--gold-hi)}
+#endturn{border-color:var(--gold);box-shadow:var(--glow-gold)}
+/* --- battlefield zones --- */
+.zone h2{color:var(--muted);letter-spacing:.04em}
+#envzone{background:linear-gradient(90deg,transparent,rgba(212,175,55,.14),transparent);
+ border-color:rgba(212,175,55,.5);color:var(--gold-hi);border-radius:var(--r-s)}
+#eunits,#punits{background:
+ repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 1px),rgba(71,85,155,.35) calc(33.33% - 1px) 33.33%),
+ radial-gradient(90% 120% at 50% 0%,rgba(59,82,180,.22),rgba(10,15,36,.55));
+ border:1px dashed #3b4a7a;border-radius:var(--r-l)}
+.hp{border-color:var(--gold)}
+/* --- cards: integrated rounded frame, gold/cyan trim, no text cover --- */
+.card,.acard{background:linear-gradient(180deg,#1c2a5e,#101736);border:1px solid var(--cyan);
+ border-radius:var(--r-m);box-shadow:0 6px 16px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.card.sel{outline:2px solid var(--gold);box-shadow:var(--glow-gold)}
+.card img.cimg,.acard img.cimg{border-radius:9px;background:var(--bg2)}
+#hand .card img.cimg{object-fit:contain} /* hand art fully shown, undistorted */
+.acard.owned{border-color:var(--gold)}
+.trap{background:linear-gradient(180deg,#3b1d5e,#2a1440);border-color:#7c5cd6}
+.rw{border-color:var(--line);border-radius:var(--r-pill)}.rw.on{border-color:var(--gold);color:var(--gold-hi)}
+.collbar,.xpbar{background:#22305c;border-radius:var(--r-pill)}
+.collfill{background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.xpfill{background:linear-gradient(90deg,var(--teal),var(--gold-hi))}
+/* --- panels (function sheets, same surface language) --- */
+.panel{background:linear-gradient(180deg,#0b1128,var(--bg0));inset:0 0 calc(var(--nav-h) + var(--safe-b)) 0;
+ padding:14px 12px calc(24px + var(--safe-b));overscroll-behavior:contain}
+.panel .zone{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);
+ box-shadow:var(--shadow);padding:12px}
+.panel h2{color:var(--gold-hi)}
+.building{border-color:var(--line);border-radius:var(--r-m);background:rgba(22,32,74,.5)}
+.log{background:#04060d;border:1px solid var(--line-soft);border-radius:var(--r-m);line-height:1.6}
+#rpgmap .cell{border-color:var(--line);background:var(--bg2);border-radius:var(--r-s)}
+#rpgmap .cell.here{outline-color:var(--gold-hi)}
+#joystick{border-color:var(--line)}#joystick .knob{background:radial-gradient(circle at 35% 30%,var(--gold-hi),var(--gold))}
+/* --- bottom nav --- */
+#bottomnav{background:rgba(8,10,26,.97);border-top:1px solid var(--line);
+ padding-bottom:var(--safe-b);backdrop-filter:blur(6px)}
+#bottomnav button{background:transparent;border:0;box-shadow:none;color:var(--muted);
+ min-height:var(--nav-h);border-radius:0}
+#bottomnav button.on{color:var(--gold-hi);box-shadow:inset 0 2px 0 var(--gold);
+ background:linear-gradient(180deg,rgba(212,175,55,.16),transparent)}
+/* --- dialogue & dialogs: AVG box, card detail, toast share trim --- */
+#avgOverlay{background:radial-gradient(120% 80% at 50% 100%,rgba(27,36,80,.9),rgba(3,5,12,.94));
+ padding:12px 10px calc(12px + var(--safe-b))}
+#avgBox{max-width:560px}
+#avgPortrait img{border:2px solid var(--gold);border-radius:var(--r-l);box-shadow:var(--shadow);
+ background:var(--bg2);object-fit:contain}
+#avgText{position:relative;background:linear-gradient(180deg,rgba(22,32,74,.97),rgba(10,14,32,.97));
+ border:1px solid var(--gold);border-radius:var(--r-l);box-shadow:var(--shadow);
+ padding:16px 16px 12px;line-height:1.65}
+#avgSpeaker{display:inline-block;color:#1a1405;background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+ border-radius:var(--r-pill);padding:2px 14px;font-size:var(--fs-m);letter-spacing:.06em;
+ box-shadow:var(--glow-gold)}
+#avgLine{margin:10px 2px;font-size:var(--fs-l);min-height:3.2em;overflow-wrap:anywhere}
+#avgChoices button{display:block;width:100%;margin:8px 0;text-align:left;
+ background:linear-gradient(180deg,#1c2a5e,#101736);border:1px solid var(--line);border-radius:var(--r-m)}
+#avgChoices button:hover{border-color:var(--gold);color:var(--gold-hi)}
+#avgNext{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#1a1405;border-color:var(--gold)}
+#carddetail{background:rgba(3,5,12,.9);backdrop-filter:blur(4px);
+ padding:max(16px,var(--safe-t)) 14px calc(16px + var(--safe-b));z-index:50}
+#carddetail .box{background:linear-gradient(180deg,#1c2a5e,#0d1430);border:1px solid var(--gold);
+ border-radius:var(--r-l);box-shadow:var(--shadow);max-height:calc(100dvh - 32px - var(--safe-b));
+ overscroll-behavior:contain;line-height:1.6}
+#carddetail img{object-fit:contain;border-radius:var(--r-m)} /* full card face, undistorted */
+#carddetailclose{width:100%;margin-top:10px;background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+ color:#1a1405;border-color:var(--gold)}
+#toast{top:calc(14px + var(--safe-t));background:rgba(16,23,54,.97);border-color:var(--gold);
+ color:var(--gold-hi);box-shadow:var(--shadow)}
+/* --- RWD breakpoints --- */
+@media (max-width:360px){ /* small phones */
+ body{padding-left:6px;padding-right:6px}
+ #eunits .card,#punits .card{width:64px;flex-basis:64px;font-size:var(--fs-xs)}
+ #eunits .card img.cimg,#punits .card img.cimg{height:48px}
+ #hand .card{width:84px;flex-basis:84px}
+ #bottomnav button{font-size:var(--fs-xs)}html[lang="en"] #bottomnav button{font-size:10px}
+ #avgLine{font-size:14px}.hp{width:34px;height:34px;font-size:15px}
+}
+@media (min-width:481px){ /* large phones / small tablets: breathe, same portrait flow */
+ body{max-width:560px}.panel{max-width:560px}#bottomnav .inner{max-width:560px}
+ #eunits .card,#punits .card{width:84px;flex-basis:84px}
+ #eunits .card img.cimg,#punits .card img.cimg{height:66px}
+ #hand .card{width:104px;flex-basis:104px}
+}
+@media (min-width:768px){ /* tablet/desktop: wider field, denser grids, dialog centered */
+ body{max-width:760px;border-left:1px solid var(--line-soft);border-right:1px solid var(--line-soft)}
+ .panel{max-width:760px}#bottomnav .inner{max-width:760px}
+ #album,#dropbox .cards{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+ #eunits .card,#punits .card{width:96px;flex-basis:96px;font-size:var(--fs-s)}
+ #eunits .card img.cimg,#punits .card img.cimg{height:76px}
+ #hand .card{width:116px;flex-basis:116px}
+ #carddetail .box{max-width:480px}
+ button:hover{transform:translateY(-1px)}
+}
+@media (max-height:500px) and (orientation:landscape){ /* short landscape: keep battlefield usable */
+ #battlefield{min-height:0}
+ #eunits,#punits{min-height:52px}#eunits .card img.cimg,#punits .card img.cimg{height:40px}
+ #hand{padding-top:6px}#avgPortrait img{width:96px}#avgLine{min-height:2.2em}
+ .panel{padding-top:8px}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
@@ -210,7 +347,7 @@ input[type=checkbox]{min-height:20px;width:20px;height:20px;vertical-align:middl
 <label><input type="checkbox" id="autodispatch" onchange="toggleAutoDispatch(this.checked)"> 自動派遣（領取後自動再出發）</label><br>
 <button onclick="claimOfflineUI()">定時領取（離線收益＋派遣）</button> <span id="idleresult"></span></div>
 </section>
-<div id="avgOverlay" role="dialog" aria-modal="true"><div id="avgBox">
+<div id="avgOverlay" role="dialog" aria-modal="true" aria-label="劇情對話"><div id="avgBox">
 <div id="avgPortrait"></div><div id="avgText"><b id="avgSpeaker"></b><p id="avgLine"></p>
 <div id="avgChoices"></div><button id="avgNext" onclick="avgAdvance()">繼續 ▶</button>
 <button onclick="avgSkip()">跳過劇情</button></div></div></div>
@@ -225,7 +362,7 @@ input[type=checkbox]{min-height:20px;width:20px;height:20px;vertical-align:middl
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
 <label>預組 <select id="deck"><option value="">隨機組牌</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option><option value="olympus-124">124 預組・奧林匹斯全神協同</option><option value="valhalla-124">124 預組・瓦爾哈拉諸神黃昏</option><option value="heliopolis-124">124 預組・赫利奧波利斯審判</option><option value="takamagahara-124">124 預組・高天原霓虹幕府</option></select></label>
 <button onclick="CAMP_STAGE=null;newGame();goBattlefield()">新對局</button></div></section>
-<div id="carddetail" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
+<div id="carddetail" role="dialog" aria-modal="true" aria-label="卡牌詳情" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
 
 <nav id="bottomnav" aria-label="主要功能"><div class="inner">
 <button class="on" aria-current="page" onclick="showPanel(null,this)">戰場</button>
@@ -1152,6 +1289,28 @@ new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[oncli
  document.addEventListener('pointercancel',e=>finish(e,true));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag&&drag.active){cleanup();suppressClick=true;setTimeout(()=>suppressClick=false,350)}});
  document.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation()}},true);
+})();
+</script>
+
+<script>
+/* Dialog focus trap (card detail): keep Tab inside, restore focus on close. Presentation/a11y only. */
+(function(){
+ var lastFocus=null;
+ var cd=document.getElementById('carddetail');
+ if(!cd)return;
+ new MutationObserver(function(){
+  var open=cd.style.display==='flex';
+  if(open){lastFocus=document.activeElement;var b=document.getElementById('carddetailclose');if(b)b.focus()}
+  else if(lastFocus&&lastFocus.focus){lastFocus.focus();lastFocus=null}
+ }).observe(cd,{attributes:true,attributeFilter:['style']});
+ cd.addEventListener('keydown',function(e){
+  if(e.key!=='Tab')return;
+  var f=cd.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ });
 })();
 </script>
 </body></html>
