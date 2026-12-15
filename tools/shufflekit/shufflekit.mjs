@@ -21,7 +21,7 @@ export const SPEC = {
     { name: '頂部標題欄', heightPct: 12, heightPx: 126, bind: ['Mana_Cost', 'Card_Name', 'Rarity'],
       notes: '費用 44px Bold 八角徽章；卡名 28px Semi-Bold Auto-fit；稀有度金屬徽標' },
     { name: '核心插畫視窗', heightPct: 48, heightPx: 504, bind: ['Artwork'],
-      notes: '焦點對齊上方 35%；破框 Frame Break 條件 Rarity UR/SEC（規格原文截斷，待裁決）；插畫佔比 48% 已於 2026-12-15 定版（正典 12/48/28/12）' },
+      notes: '焦點對齊上方 35%；破框 Frame Break 僅限傳說以上 legendary/mythic/cosmic（2026-12-15 定版）；插畫佔比 48% 已於 2026-12-15 定版（正典 12/48/28/12）' },
     { name: '類型與姿態列', heightPct: 6, heightPx: 63, bind: ['Card_Type', 'Faction', 'Subtype'],
       notes: '20px Medium；右側 [A][B][C] 姿態指示燈 18x18px' },
     { name: '技能與風味框', heightPct: 22, heightPx: 231, bind: ['Keywords', 'Rules_Text', 'Flavor_Text'],
@@ -46,7 +46,8 @@ export const SPEC = {
     awakening: { name: '覺醒額外區卡背', bg: '#F8FAFC', line: '#F59E0B', halo: '紫金星輝',
       assignWhen: AWAKENING_TYPES.map((t) => `Card_Type == "${t}"`).join(' || ') },
   },
-  export: { bleed: 'Include 3mm Bleed', cropMarks: true, csvEncoding: 'UTF-8 with BOM' },
+  export: { bleed: 'Include 3mm Bleed', cropMarks: true, csvEncoding: 'UTF-8 with BOM',
+    paper: '350gsm black-core', frameBreakRarities: ['legendary', 'mythic', 'cosmic'] },
 };
 
 // ---------- CSV ----------
@@ -152,7 +153,7 @@ export function renderChecklist(cards) {
   const themeUse = Object.keys(SPEC.themes).map((t) => `${t}:${cards.filter((c) => c.Theme_Style === t).length}`);
   return [
     `畫布 750×1050px @300DPI（63×88mm），出血四周 36px/3mm，安全區 678×978px（距邊 ≥4mm）`,
-    `匯出勾選 Include 3mm Bleed + Crop Marks；背景與外框延伸至出血外緣`,
+    `匯出勾選 Include 3mm Bleed + Crop Marks；背景與外框延伸至出血外緣；紙材 350gsm 黑芯（定版）`,
     `CSV 維持 UTF-8 with BOM（export 預設已加 BOM）`,
     `欄位綁定：${SPEC.sections.map((s) => `${s.name} ${s.heightPct}% {{${s.bind.join('}} {{')}}}`).join('；')}`,
     `9 Theme_Style 條件邊框：${themeUse.join('、')}`,

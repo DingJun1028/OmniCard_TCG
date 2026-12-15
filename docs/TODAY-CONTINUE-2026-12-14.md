@@ -24,7 +24,7 @@
 | 封緘 = Seal（2026-12-15 定版） | `docs/MAIN-STORY.md`、`docs/SECRET-ARTS.md` | 已定版，全域寫回 |
 | PB 與既有 balance 對齊 | `src/engine/`、`docs/BATTLEFIELD.md` | PB 公式 vs ceil(power/2) |
 | 插畫 51% vs 48% | `docs/SHUFFLEKIT.md` | ✅ 2026-12-15 定版 48%（正典 12/48/28/12） |
-| 紙材 310–330gsm vs 350gsm | `docs/SHUFFLEKIT.md` | 印刷規格待裁決 |
+| 紙材 310–330gsm vs 350gsm | `docs/SHUFFLEKIT.md` | ✅ 2026-12-15 定版 350gsm 黑芯；破框限傳說以上同日定版 |
 | 低階稀有度曲線 | `sets/dimension-courier-124/` | UR35/SSR31/SR26/SEC17/R14/C1，補 C/U |
 | Artwork 欄缺失 | ShuffleKit 管線 | 124/124 缺圖檔綁定 |
 | 陷阱完整觸發條件 | `docs/BATTLEFIELD.md`、`arena/` | 現簡化為第一張 2 傷 |

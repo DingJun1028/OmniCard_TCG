@@ -17,7 +17,7 @@
 畫布 750×1050px @300DPI（63×88mm）、出血四周 36px/3mm、安全區 678×978px、圓角 42px。
 
 - **標題區 12%（126px）**：左上費用圓（扇形掃視起點）、卡名、右上稀有度；費用修正顯示原值→現值＋▲▼◆（沿用 OmniCard 佈局增補）。
-- **插畫區 48%（504px，框 638×464）**：`{{Artwork}}` 以 `preserveAspectRatio="xMidYMid slice"`（cover）等比例裁切填滿，**永不拉伸變形**；破框僅限 legendary/mythic/cosmic（待裁決範圍）。
+- **插畫區 48%（504px，框 638×464）**：`{{Artwork}}` 以 `preserveAspectRatio="xMidYMid slice"`（cover）等比例裁切填滿，**永不拉伸變形**；破框僅限 legendary/mythic/cosmic（傳說以上，2026-12-15 定版）。
 - **類型＋規則區 28%（294px）**：類型・陣營一行；關鍵字 chips 第一行、一效果一段、數字非僅以顏色區分、風味文以金線分隔；最小字級 6.5–7pt。
 - **底部區 12%（126px）**：左攻擊、中央卡號、右生命；空值隱藏（法術／陷阱／環境無攻防），JunAiKey 以忠誠取代攻防、不可被攻擊指定。
 
@@ -41,10 +41,9 @@
 
 - 所有 SVG `viewBox="0 0 750 1050"`＋`preserveAspectRatio="xMidYMid meet"`；插畫 `slice`（cover 裁切）。
 - 程式面 `fitArtwork()` 單一 scale 等比例縮放＋置中裁切，測試斷言寬高比不變。
-- 匯出送印：Include 3mm Bleed + Crop Marks；紙材 350gsm 黑芯（正典）vs 310–330gsm（維度信使規格）待裁決。
+- 匯出送印：Include 3mm Bleed + Crop Marks；紙材 **350gsm 黑芯**（2026-12-15 定版；原維度信使規格 310–330gsm 不再採用）。
 
 ## 待 DingJun 裁決
 
-1. 破框適用稀有度範圍（暫定 legendary/mythic/cosmic）。
-2. 紙材 350gsm vs 310–330gsm。
-3. 母牌異圖／背景「維度之間」美術素材遷移（收藏獎勵現僅解鎖記錄）。
+1. （已定版 2026-12-15）破框僅限 legendary/mythic/cosmic；紙材 350gsm 黑芯。
+2. 母牌異圖／背景「維度之間」美術素材遷移（收藏獎勵現僅解鎖記錄）。
