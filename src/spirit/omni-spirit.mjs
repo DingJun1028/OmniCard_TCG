@@ -5,6 +5,8 @@
 
 export const SPIRIT_KEY = 'omnicard.spirit.v1';
 export const SPIRIT_EQUIP_SLOTS = 2;
+/* 強化：Lv.8 起裝備欄 3 件 */
+export const spiritEquipSlots = (state) => (spiritLevel(state?.xp || 0).level >= 8 ? 3 : SPIRIT_EQUIP_SLOTS);
 
 /* 陣營：與競技場 FACTIONS（SLG 同盟）同名；信物＝隨身徽記，風格＝配色與語氣，perk＝開局小幅戰局效果 */
 export const SPIRIT_FACTIONS = [
@@ -26,10 +28,10 @@ export const SPIRIT_FACTIONS = [
 ];
 export const factionById = id => SPIRIT_FACTIONS.find(f => f.id === id) || SPIRIT_FACTIONS[4];
 
-/* 裝備能力：以精靈等級解鎖，最多裝備 2 件；效果皆為每局有限次數，避免壓過卡牌本身 */
+/* 裝備能力：以精靈等級解鎖，最多裝備 2 件（Lv.8 起 3 件）；效果皆為每局有限次數，避免壓過卡牌本身 */
 export const SPIRIT_EQUIPMENT = [
   { id: 'truth-lens', name: '真見透鏡', icon: '◎', unlockLevel: 1, kind: 'insight',
-    text: '提示升級：額外警示敵方陷阱區與嘲諷阻擋（智慧階級 +1 階判定）' },
+    text: '提示升級：額外警示敵方陷阱區與嘲諷阻擋（智慧階級 +1 階判定）；角色技能樹 +1 技能點' },
   { id: 'overclock-core', name: '超頻核心', icon: '⬢', unlockLevel: 2, kind: 'cpu', amount: 1,
     text: '首回合 CPU +1（與高天原陣營效果可疊加）' },
   { id: 'aegis-charm', name: '護盾信符', icon: '⬣', unlockLevel: 3, kind: 'shield', amount: 3,
@@ -78,7 +80,8 @@ export function toggleEquip(state, id) {
   const cur = state.equipped || (state.equipped = []);
   const i = cur.indexOf(id);
   if (i >= 0) { cur.splice(i, 1); return { ok: true, equipped: [...cur] }; }
-  if (cur.length >= SPIRIT_EQUIP_SLOTS) return { ok: false, reason: '裝備欄已滿（' + SPIRIT_EQUIP_SLOTS + ' 件），先卸下一件' };
+  const slots = spiritEquipSlots(state);
+  if (cur.length >= slots) return { ok: false, reason: '裝備欄已滿（' + slots + ' 件），先卸下一件' };
   cur.push(id);
   return { ok: true, equipped: [...cur] };
 }
