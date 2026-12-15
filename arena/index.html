@@ -1016,6 +1016,7 @@ const _rpgSettleFx=rpgOnSettle;rpgOnSettle=function(win,campaign){const lv=level
 </script>
 <script src="modes.js"></script>
 <script src="spirit.js"></script>
+<script src="elements.js"></script>
 <script>/* Best-practice: keyboard access + Esc */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.getElementById('carddetail');if(d&&d.style.display!=='none'){closeCardDetail();return}}if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('.card[onclick],.acard[onclick],.cell[onclick]');if(t){e.preventDefault();t.click()}});
 new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[onclick],.cell[onclick]').forEach(el=>{if(!el.hasAttribute('tabindex')){el.setAttribute('tabindex','0');el.setAttribute('role','button');if(!el.getAttribute('aria-label')&&el.title)el.setAttribute('aria-label',el.title)}})}).observe(document.body,{childList:true,subtree:true});
