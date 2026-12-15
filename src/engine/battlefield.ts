@@ -4,4 +4,4 @@ export type Zone = 'bastion'|'deck'|'hand'|'units'|'traps'|'environment'|'awaken
 export type CardKind = 'unit'|'trap'|'environment'|'spell'|'junaikey';
 export interface BattleCard { id:string; name:string; kind:CardKind; cost:number; atk?:number; hp?:number; kw?:string; text?:string }
 export interface BattlefieldRules { id:Mode; label:string; bastionHp:number; deckSize:number; handSize:number;
-  trapLimit:number; environmentLimit:number; awakeningDeck:number; secretArtDeck:number; sideboard:number; unitSlots:number }
+  trapLimit:number; environmentLimit:number; environmentShared:boolean; // 全場共用 1 張，新卡取代舊卡進持有者墓地 awakeningDeck:number; secretArtDeck:number; sideboard:number; unitSlots:number }

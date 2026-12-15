@@ -1,8 +1,9 @@
 // 萬能卡牌 TCG 戰場引擎（雙軌規則，FSM 六步結算）
-// 正典 OmniCard：主堡30/陷阱2/環境1/六式奧義獨立牌組；維度信使：主堡25/陷阱3/覺醒4/備牌6。不併池。
+// 正典 OmniCard：主堡30/陷阱2/環境全場共用1/六式奧義獨立牌組；維度信使：主堡25/陷阱3/覺醒4/備牌6。不併池。
+// 環境定版（2026-12-15）：全場共用 1 張，新環境取代舊環境，舊卡進其持有者墓地。
 export const RULES = {
-  omnicard: { id:'omnicard', label:'OmniCard 正典', bastionHp:30, deckSize:30, handSize:5, trapLimit:2, environmentLimit:1, awakeningDeck:0, secretArtDeck:1, sideboard:0, unitSlots:6 },
-  courier:  { id:'courier',  label:'維度信使',     bastionHp:25, deckSize:30, handSize:5, trapLimit:3, environmentLimit:1, awakeningDeck:4, secretArtDeck:0, sideboard:6, unitSlots:6 },
+  omnicard: { id:'omnicard', label:'OmniCard 正典', bastionHp:30, deckSize:30, handSize:5, trapLimit:2, environmentLimit:1, environmentShared:true, awakeningDeck:0, secretArtDeck:1, sideboard:0, unitSlots:6 },
+  courier:  { id:'courier',  label:'維度信使',     bastionHp:25, deckSize:30, handSize:5, trapLimit:3, environmentLimit:1, environmentShared:true, awakeningDeck:4, secretArtDeck:0, sideboard:6, unitSlots:6 },
 };
 export const ZONES = ['bastion','deck','hand','units','traps','environment','awakening','graveyard'];
 export const PHASE_ORDER = ['declare','target','response','resolve','state-check','cleanup'];
@@ -13,12 +14,13 @@ export const powerBudget = (atk,hp,kw=0) => atk+hp+kw;
 export const estimatedCost = power => Math.ceil(power/2);
 
 export function createPlayer(rules, deck) {
-  return { bastionHp: rules.bastionHp, deck:[...deck], hand:[], units:[], traps:[], environment:null,
+  return { bastionHp: rules.bastionHp, deck:[...deck], hand:[], units:[], traps:[],
            awakening:[], graveyard:[], cpu:0, cpuMax:0 };
 }
 export function createGame(mode='omnicard', deckA=[], deckB=[]) {
   const rules = RULES[mode]; if (!rules) throw new Error(`unknown mode: ${mode}`);
   const g = { mode, rules, turn:1, active:0, winner:null, log:[],
+              environment:null, environmentOwner:null,
               players:[createPlayer(rules,deckA), createPlayer(rules,deckB)] };
   for (const p of g.players) for (let i=0;i<rules.handSize;i++) draw(g,p,true);
   return g;
@@ -33,7 +35,7 @@ export function canPlay(game, player, card) {
   if (card.cost > player.cpu) return 'CPU 不足';
   if (card.kind==='unit' && player.units.length>=game.rules.unitSlots) return '單位區已滿（2×3）';
   if (card.kind==='trap' && player.traps.length>=game.rules.trapLimit) return `陷阱區上限 ${game.rules.trapLimit}`;
-  if (card.kind==='environment' && player.environment) return '環境上限 1';
+  // 環境全場共用 1 張：打出新環境取代舊環境，不因已有環境而禁止打出
   return null;
 }
 // FSM 六步結算：每步寫入 log，回傳結算結果
@@ -51,6 +53,16 @@ export function checkWinner(game) {
   game.players.forEach((p,i)=>{ if (p.bastionHp<=0) game.winner = i===0?1:0; });
   return game.winner;
 }
+// 環境全場共用 1 張：新卡取代舊卡，舊卡進其持有者墓地
+export function playEnvironment(game, pi, card) {
+  if (game.environment) {
+    const owner = game.players[game.environmentOwner] || game.players[pi];
+    owner.graveyard.push(game.environment);
+    game.log.push(`環境取代：${game.environment.name} 進持有者墓地`);
+  }
+  game.environment = card; game.environmentOwner = pi;
+  return card;
+}
 export function playCard(game, pi, handIndex) {
   const p = game.players[pi], card = p.hand[handIndex];
   if (!card) return {ok:false,error:'手牌不存在'};
@@ -59,7 +71,7 @@ export function playCard(game, pi, handIndex) {
     p.cpu -= card.cost; p.hand.splice(handIndex,1);
     if (card.kind==='unit') p.units.push({...card, curHp:card.hp, sick:!String(card.kw||'').includes('速攻')});
     else if (card.kind==='trap') p.traps.push(card);
-    else if (card.kind==='environment') p.environment = card;
+    else if (card.kind==='environment') playEnvironment(game, pi, card);
     else p.graveyard.push(card);
   });
   return {ok:true};
