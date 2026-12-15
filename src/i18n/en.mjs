@@ -864,6 +864,102 @@ export const CARD_EN = {
  "courier124:OM01-012": {
   "name": "Four-Dimensional Mirror Reflection Array",
   "text": "Triggers when the enemy plays a board-clear effect or a Leader entry skill: your entire field is immune to that effect, and deal 3 true damage to the enemy Core Bastion."
+ },
+ "cc01:CC01-001": {
+  "name": "Dawn-Shift Courier",
+  "text": "On entry: draw 1 card, then discard 1 card."
+ },
+ "cc01:CC01-002": {
+  "name": "Alley Mailbox",
+  "text": "Taunt."
+ },
+ "cc01:CC01-003": {
+  "name": "Spare Stamp",
+  "text": "Give a friendly minion +1/+1."
+ },
+ "cc01:CC01-004": {
+  "name": "Night Lighthouse Keeper",
+  "text": "On entry: look at 1 enemy Trap."
+ },
+ "cc01:CC01-005": {
+  "name": "Express Apprentice",
+  "text": "Dash."
+ },
+ "cc01:CC01-006": {
+  "name": "Seal Inspector",
+  "text": "On entry: give 1 card in the opponent's hand Seal 1."
+ },
+ "cc01:CC01-007": {
+  "name": "Riverside Ferryman",
+  "text": "Death: draw 1 card."
+ },
+ "cc01:CC01-008": {
+  "name": "Styx Skiff",
+  "text": "Return a friendly minion to your hand."
+ },
+ "cc01:CC01-009": {
+  "name": "Graveyard Night Watch",
+  "text": "Taunt."
+ },
+ "cc01:CC01-010": {
+  "name": "Register of the Dead",
+  "text": "Add a minion costing 2 or less from your graveyard to your hand."
+ },
+ "cc01:CC01-011": {
+  "name": "Ironwall Recruit",
+  "text": "A plain, sturdy recruit."
+ },
+ "cc01:CC01-012": {
+  "name": "Wall Mason",
+  "text": "On entry: your Core Bastion gains 2 Armor."
+ },
+ "cc01:CC01-013": {
+  "name": "Lookout Sentinel",
+  "text": "On entry: look at the top 2 cards of your deck; put 1 on the bottom."
+ },
+ "cc01:CC01-014": {
+  "name": "Steel Supply Line",
+  "text": "Draw 2 cards."
+ },
+ "cc01:CC01-015": {
+  "name": "Prominence Acolyte",
+  "text": "A small flame can still light a lamp."
+ },
+ "cc01:CC01-016": {
+  "name": "Dawn Prayer",
+  "text": "Restore 3 Health to your Core Bastion."
+ },
+ "cc01:CC01-017": {
+  "name": "Beacon Maintainer",
+  "text": "On entry: give a friendly minion +1 Attack."
+ },
+ "cc01:CC01-018": {
+  "name": "Gilded Herald",
+  "text": "Dash."
+ },
+ "cc01:CC01-019": {
+  "name": "Street Magician",
+  "text": "On entry: a random card in your hand costs 1 less (minimum 0)."
+ },
+ "cc01:CC01-020": {
+  "name": "Wandering Musician",
+  "text": "On entry: both players draw 1 card."
+ },
+ "cc01:CC01-021": {
+  "name": "Black-Market Runner",
+  "text": "Once the price is set, the goods arrive."
+ },
+ "cc01:CC01-022": {
+  "name": "Umbrella Merchant",
+  "text": "On entry: gain 1 Energy this turn only."
+ },
+ "cc01:CC01-023": {
+  "name": "Archivist",
+  "text": "On entry: search your deck for a spell costing 2 or less."
+ },
+ "cc01:CC01-024": {
+  "name": "Dimension Janitor",
+  "text": "On entry: destroy 1 environment effect, if any."
  }
 };
 export const TYPE_EN = {"單位": "Unit", "隨從": "Minion", "覺醒隨從": "Awakened Minion", "首領隨從": "Leader Minion", "覺醒首領": "Awakened Leader", "偵察隨從": "Scout Minion", "機械隨從": "Mech Minion", "法術": "Spell", "瞬發法術": "Instant Spell", "戰術法術": "Tactical Spell", "指揮官指令": "Commander Order", "首領指令": "Leader Order", "神器": "Artifact", "專屬寶具": "Signature Treasure", "專屬武器": "Signature Weapon", "專屬防具": "Signature Armor", "陷阱": "Trap", "符文陷阱": "Rune Trap", "環境": "Environment", "結界": "Ward", "資源": "Resource", "事件": "Event", "問題狀況": "Problem", "問題解決": "Solution", "JunAiKey": "JunAiKey", "專屬聖物": "Signature Relic", "雙神合體": "Dual-God Fusion", "戰場環境": "Battlefield Environment"};

@@ -4,7 +4,7 @@ import { CARD_EN, TYPE_EN, KW_EN, SECRET_ART_EN, cardEn } from '../src/i18n/en.m
 
 const byPool = {};
 for (const k of Object.keys(CARD_EN)) byPool[k.split(':')[0]] = (byPool[k.split(':')[0]] || 0) + 1;
-assert.deepEqual(byPool, { courier: 26, dc01: 31, omnicard68: 68, dc02: 9, dc03: 7, dc04: 6, dc05: 6, ns01: 16, eg01: 16, tk01: 16, courier124: 15 });
+assert.deepEqual(byPool, { courier: 26, dc01: 31, omnicard68: 68, dc02: 9, dc03: 7, dc04: 6, dc05: 6, ns01: 16, eg01: 16, tk01: 16, courier124: 15, cc01: 24 });
 
 const CJK = /[\u4e00-\u9fff]/;
 for (const [k, v] of Object.entries(CARD_EN)) {
@@ -30,7 +30,7 @@ for (const [p, id] of [['dc02','DC02-002'],['dc03','DC03-002'],['dc04','DC04-002
 assert.match(cardEn('dc05', 'DC05-001').text, /Core Bastion/);
 assert.equal(TYPE_EN['專屬聖物'], 'Signature Relic');
 assert.equal(KW_EN['劍氣拔刀'], 'Drawn Blade');
-console.log('test-i18n-en: all assertions passed (216 entries)');
+console.log('test-i18n-en: all assertions passed (240 entries)');
 
 // battle log bilingual (2026-12-14)
 import { FSM_PHASE_EN, SLOT_EN, REWARD_EN, DECK_EN } from '../src/i18n/en.mjs';
@@ -98,3 +98,8 @@ assert.match(courier124En('OM01-004').text, /Core Bastion/);
 assert.equal(TYPE_EN['雙神合體'], 'Dual-God Fusion');
 assert.equal(KW_EN['維度同調 4'], 'Dimension Attunement 4');
 console.log('test-i18n-en: Dimension Courier 124 assertions passed (124/124)');
+
+assert.equal(Object.keys(CARD_EN).filter(k=>k.startsWith('cc01:')).length,24);
+assert.match(cardEn('cc01','CC01-006').text,/Seal/);
+assert.match(cardEn('cc01','CC01-012').text,/Core Bastion/);
+console.log('test-i18n-en: cc01 assertions passed (24 entries)');
