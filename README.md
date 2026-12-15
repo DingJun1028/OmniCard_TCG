@@ -22,7 +22,7 @@
 - `src/i18n/` 英文卡面與雙語介面（`CARD_EN` 240 筆：68＋DC01 31＋試玩 26＋專屬池 76＋124 全池＋六式奧義；戰鬥 log／34 關標題／收藏獎勵牆／alert 雙語，見 `docs/ENGLISH-CARD-FACES.md`）
 - `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換（卸裝 HP 至少 1，2026-12-15 定版）／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
 - `src/pools/` 維度信使 124 全池競技場資料（`courier124`，英文來源池對照）
-- `src/campaign/` 正傳小說遊戲關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖；DC02–DC05／NS01／EG01／TK01 關卡專屬卡池 76 張逐關換池，見 `docs/CAMPAIGN.md`、`sets/stage-pools/`）
+- `src/campaign/` 正傳小說遊戲關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖，含 3★評分與星級獎勵（碎片／卡包／稱號）；DC02–DC05／NS01／EG01／TK01 關卡專屬卡池 76 張逐關換池，見 `docs/CAMPAIGN.md`、`sets/stage-pools/`）
 - `assets/card-design/` 卡面範本＋雙卡背（信使紋主牌庫／覺醒月白）＋24 陣營信物 SVG，見 `docs/CARD-FACE-BACK-DESIGN.md`
 - 全域卡面設計規範（一體成型框／圓角修邊／陣營信物／精髓風味／角色比例一致／動作輯風格，192 張全套用）：`docs/CARD-DESIGN-SYSTEM.md`
 
