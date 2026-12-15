@@ -434,7 +434,7 @@ style.textContent=
  '.skillTree .branch.res{border-color:#d4af37;box-shadow:0 0 0 1px #d4af3755 inset}'+
  '.skillTree{padding-right:64px;padding-bottom:76px}'+'.skillTree .node{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-top:1px solid #ffffff14}'+
  '.skillTree .node:first-of-type{border-top:none}'+
- '.skillTree .ic{font-size:18px;min-width:30px;text-align:center;line-height:1}'+
+ '.skillTree .ic{font-size:18px;flex:0 0 32px;width:32px;overflow:hidden;text-align:center;line-height:1}'+
  '.skillTree .ic svg{display:block;margin:0 auto}'+'.skillTree button{background:#1d4ed8;color:#fff}'+'.skillTree button:disabled{background:#475569!important;color:#f8fafc!important;opacity:1!important;filter:none!important}'+
  '.skillTree .grow{flex:1;min-width:0}.skillTree small{opacity:.85;display:block}'+
  '.skillTree .link{text-align:center;opacity:.5;line-height:1;margin:-2px 0;font-size:11px}'+
@@ -500,7 +500,7 @@ function renderTree(){ensureZones();if(!treeZone)return;
    '<small>'+esc(r.role)+'</small>'+
    r.nodes.map(function(n,i){
     return (i?'<p class="link">↓</p>':'')+
-    '<div class="node"><div class="ic">'+esc(n.icon)+'</div><div class="grow"><b>'+
+    '<div class="node"><div class="ic">'+n.icon+'</div><div class="grow"><b>'+
     esc(T(n.name,n.en))+'</b> <small>'+T('階 '+n.tier,'Tier '+n.tier)+'・'+
     (n.kind==='active'?T('小奧義 '+n.cost+' CPU／每局 1 次','Art '+n.cost+' CPU, once/game'):T('被動','Passive'))+
     '・'+esc(T(n.text,n.textEn))+'</small></div>'+
@@ -537,7 +537,7 @@ function renderCast(){ensureZones();if(!castZone)return;
   T('陣營小奧義（'+FFLAVOR[spirit().faction].name+'）','Faction Arts')+'</h3>'+
   fact.map(function(n){var used=s&&s.used[n.id];
    var cost=Math.max(0,n.cost-(s&&s.resonance?1:0));
-   return '<div class="node"><div class="ic">'+esc(n.icon)+'</div><div class="grow"><b>'+
+   return '<div class="node"><div class="ic">'+n.icon+'</div><div class="grow"><b>'+
     esc(T(n.name,n.en))+'</b><small>'+esc(T(n.text,n.textEn))+'</small></div>'+
     '<button data-cast-f="'+n.id+'" '+(used||!on()?'disabled':'')+'>'+
     (used?T('已用','Used'):cost+' CPU')+'</button></div>'}).join('');
