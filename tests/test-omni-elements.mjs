@@ -189,4 +189,13 @@ assert.equal(passiveConditionMet(factionNodeById('courier-arcane-2'), s), true, 
 for (const hook of ['FTREES', 'unlockF', 'activateF', '每陣營 30', 'data-ftab', '相應核心', '互補短板', 'condMet'])
   assert.ok(arena.includes(hook), `arena 缺陣營樹 ${hook}`);
 
+/* 170 節點圖示皆不同 */
+const allIcons=[...ELEMENTS.map((e)=>e.icon),...ALL_FACTION_NODES.map((n)=>n.icon)];
+assert.equal(allIcons.length,170);
+assert.equal(new Set(allIcons).size,170,'170 節點圖示須全數不同');
+for (const n of ALL_FACTION_NODES) assert.ok(n.icon.startsWith('<svg'), n.id+' 應為 SVG 圖示');
+assert.ok(arena.includes('factionNodeIcon'),'arena 缺圖示產生器');
+assert.ok(!arena.includes('每局 1 次。'),'主動文案不得重複每局 1 次孤行');
+assert.ok(arena.includes('padding-right:64px'),'技能樹須避讓精靈浮動鈕');
+
 console.log('test-omni-elements: spirit faction skill tree 170 nodes (20 generic + 30x5) OK');

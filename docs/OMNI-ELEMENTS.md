@@ -73,3 +73,7 @@
   不改規則結算；提示走 toast 非彈窗；中英同步）；`arena/spirit.js` 同步三欄與 `gainXp` 匯出
 - 測試：`tests/test-omni-elements.mjs`、`tests/test-omni-spirit.mjs`
 - itch.io 打包需含 `arena/elements.js`（檔名不變）。
+
+## 圖示（2026-12-15）
+
+170 節點圖示皆不同：通用 20 各一符號；陣營 150 為 15 路線母題 × 階級刻點（1–10）× 陣營色的內嵌 SVG（`factionNodeIcon`，核心與競技場同步），測試強制 170 唯一。
