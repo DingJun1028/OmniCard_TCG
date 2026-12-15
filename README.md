@@ -33,6 +33,7 @@
 - 競技場攻擊拖曳箭頭：拖曳我方單位到敵方單位／主堡放開即攻擊（SVG 箭頭＋目標高亮），點選攻擊保留，見 `docs/DRAG-ARROW.md`
 - 埋點回饋閉環：匿名本機事件（不上傳）＋`?ref=` 渠道標記＋回饋鈕導向 OmniCard_TCG Issues 預填，見 `docs/ANALYTICS-FEEDBACK.md`
 - 首局單一路徑：新玩家教學→CC01 練習局（新手護盾+3）→解鎖全模式，老玩家自動略過，見 `docs/FIRST-RUN.md`
+- Standard 格式定版 v1：唯一競技合法池 192（124＋68），Trial/Legacy/Campaign 分級、ID 命名空間化，見 `docs/STANDARD-FORMAT.md`
 - LoR 化戰場介面：全屏場景、單位站場大圖＋攻/血徽章、手牌扇形、CPU 水晶、右側圓形結束回合、攻擊指示物與回合橫幅（呈現層），見 `docs/LOR-UI.md`
 - 競技場 RWD/UIUX 與美術一致性：設計代幣（午夜靛藍／金邊／青紫能量）統一戰場、面板、卡牌、AVG 對話框、卡牌詳情與 toast；≤360／481／768px 與橫向矮屏斷點、safe-area、對話框焦點陷阱，見 `docs/RWD-UIUX.md`
 - `src/engine/pb-balance.mjs` PB 平衡對齊（PB = ATK + HP×0.9 + 關鍵字/技能權重，1 費 ≈ 2.2–2.5 PB；全池 292 張掃描與修正建議見 `docs/PB-BALANCE.md`）
