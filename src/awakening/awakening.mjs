@@ -1,6 +1,6 @@
 // 覺醒打出／姿態切換結算（維度信使軌，競技場 v1）
 // 正典依據：docs/MAIN-STORY.md「協議覆寫／覺醒（保留生命與裝備）」、覺醒區 4（不進主牌組）。
-// 覺醒全 11 張（DC01 四張＋DC02–DC05／EG01／TK01／OM01；124 預組用，見 docs/COURIER124-DECKS.md）；非 DC01 覺醒為姿態切換結算，專屬進場效果待逐卡接上。
+// 覺醒全 11 張（DC01 四張＋DC02–DC05／EG01／TK01／OM01；124 預組用，見 docs/COURIER124-DECKS.md）；非 DC01 覺醒專屬進場效果已逐卡接上（2026-12-15）；連攜觸發待事件系統。
 // 保留生命＝保留已受傷害（2026-12-15 定版；curHp = 覺醒 hp − 本體已受傷害，至少 1；不採保留當前生命值）；裝備系統未建，保留 tempAtk/armor 欄位。
 export const AWAKENING_BASES = {
   'DC01-005': ["DC01-001", "DC01-002", "DC01-003", "DC01-004"], // 荷米斯四形態 → 白金極限・光速使徒
@@ -30,8 +30,8 @@ export function awakeningCond(pl, card) {
   return { ok:true, reason:'' };
 }
 // 護甲吸收傷害，回傳實際扣血
-export function damageUnit(u, dmg) {
-  const absorbed = Math.min(u.armor || 0, dmg);
+export function damageUnit(u, dmg, ignoreArmor = false) {
+  const absorbed = ignoreArmor ? 0 : Math.min(u.armor || 0, dmg);
   u.armor = (u.armor || 0) - absorbed;
   u.curHp -= (dmg - absorbed);
   return dmg - absorbed;
@@ -48,7 +48,20 @@ export function postureSwitch(pl, unitIdx, form) {
   return next;
 }
 // 覺醒打出：付費、移出覺醒區、本體墊於覺醒之下（陣亡時一併進墓地由 collectDead 處理 baseUnder），進場效果簡化結算
-export function applyAwakening(pl, foe, card, log = () => {}) {
+const effAtk = u => (u.atk || 0) + (u.tempAtk || 0);
+const isTrapCard = c => String(c.type || '').includes('陷阱');
+const isUnitCard = c => /隨從|首領|合體|單位/.test(String(c.type || ''));
+function setTrapsFrom(pl, n, trapLimit) {
+  let set = 0;
+  for (const src of [pl.deck || [], pl.grave || []]) {
+    while (set < n && (pl.traps || []).length < trapLimit) {
+      const i = src.findIndex(isTrapCard); if (i < 0) break;
+      pl.traps.push(src.splice(i, 1)[0]); set++;
+    }
+  }
+  return set;
+}
+export function applyAwakening(pl, foe, card, log = () => {}, ctx = {}) {
   const chk = awakeningCond(pl, card);
   if (!chk.ok) return chk;
   const idx = baseIndex(pl, card.id);
@@ -73,6 +86,58 @@ export function applyAwakening(pl, foe, card, log = () => {}) {
     foe.hand.forEach(c => { c.sealed = true; });
     foe.cursedDraw = true; foe.curseUsedThisTurn = false;
     log('冥河領域：消滅雙方所有護甲，敵方手牌全數封緘（費用 +2）；敵方每回合首次抽牌改受 2 點真實傷害');
+  }
+  if (card.id === 'DC02-002') {
+    const ts = foe.units.filter(u => effAtk(u) <= 2);
+    ts.forEach(u => { u.curHp = 0; });
+    log('赤紅災厄：消滅敵方 ' + ts.length + ' 個攻擊力 ≤2 的隨從／屏障');
+  }
+  if (card.id === 'DC03-002') {
+    // 競技場無前後排：推回後排簡化為敵方全場本回合無法攻擊
+    foe.units.forEach(u => { damageUnit(u, 2); u.atkd = true; u.attacksLeft = 0; });
+    log('怒濤海皇：敵方全場 2 點水壓傷害，本回合無法攻擊（無前後排，推回後排之簡化）');
+  }
+  if (card.id === 'DC04-002') {
+    foe.units.forEach(u => damageUnit(u, 3, true));
+    const cleared = (foe.traps || []).length;
+    foe.grave = [...(foe.grave || []), ...(foe.traps || [])]; foe.traps = [];
+    const envCleared = ctx.clearFoeEnv ? ctx.clearFoeEnv() : false;
+    log('萬神之王：敵方全場 3 點真實傷害，清除敵方陷阱 ' + cleared + ' 張' + (envCleared ? '與環境卡' : ''));
+  }
+  if (card.id === 'DC05-002') {
+    pl.deck = pl.deck || []; pl.grave = pl.grave || [];
+    let back = 0;
+    for (let i = pl.grave.length - 1; i >= 0 && back < 2; i--) {
+      const c = pl.grave[i];
+      if (isUnitCard(c) && !(c.id in AWAKENING_BASES)) { pl.deck.push(pl.grave.splice(i, 1)[0]); back++; }
+    }
+    pl.deck.sort(() => Math.random() - 0.5);
+    pl.shield = (pl.shield || 0) + 5;
+    log('永恆聖火：墓地 ' + back + ' 張非覺醒隨從洗回牌庫，主堡護盾 +5（護盾 ' + pl.shield + '）');
+  }
+  if (card.id === 'EG01-013') {
+    const stars = pl.starlight || 0; pl.starlight = 0;
+    foe.units.forEach(u => damageUnit(u, stars * 2, true));
+    log('太陽神之舟：消耗星輝 ' + stars + '，敵方全場 ' + stars * 2 + ' 點神聖真實傷害');
+  }
+  if (card.id === 'TK01-015') {
+    pl.traps = pl.traps || [];
+    const set = setTrapsFrom(pl, 2, ctx.trapLimit ?? 3);
+    foe.units.forEach(u => { u.tempAtk = (u.tempAtk || 0) - 2; });
+    log('日輪神樂：自牌庫／墓地覆蓋陷阱 ' + set + ' 張，敵方全場攻擊力永久 -2');
+  }
+  if (card.id === 'OM01-003') {
+    pl.units.forEach(u => { u.sealedUnit = false; if ((u.tempAtk || 0) < 0) u.tempAtk = 0; u.frozen = 0; });
+    (pl.hand || []).forEach(c => { c.sealed = false; });
+    pl.postureLock = false;
+    pl.starlight = (pl.starlight || 0) + 2;
+    pl.traps = pl.traps || [];
+    const set = setTrapsFrom(pl, 1, ctx.trapLimit ?? 3);
+    const factions = new Set(pl.units.map(u => u === unit ? (u.faction || base.faction) : u.faction).filter(Boolean)).size;
+    const sync = factions >= 4;
+    if (sync) { unit.attacksLeft = 2; unit.tempAtk = (unit.tempAtk || 0) + (unit.atk || 0); }
+    log('全維度使徒：解除我方異常與封鎖，星輝 +2（累計 ' + pl.starlight + '），覆蓋陷阱 ' + set + ' 張' +
+      (sync ? '；維度同調 4 達成（' + factions + ' 陣營），本回合雙重打擊且攻擊力翻倍' : '；維度同調未達 4（' + factions + ' 陣營）'));
   }
   log('覺醒・姿態切換：' + base.name + ' → ' + card.name + '（保留已受傷害，生命 ' + unit.curHp + '/' + unit.hp + '）');
   return { ok:true, unit };
