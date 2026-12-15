@@ -1,12 +1,12 @@
-// 裝備結算核心（武器／聖物／寶具／防具；競技場 arena/index.html 內嵌同步版）
-// 規則見 docs/EQUIPMENT.md。每單位四槽各 1 件：weapon／relic／treasure／armor。
-export const EQUIP_SLOTS = { '專屬武器': 'weapon', '專屬聖物': 'relic', '專屬寶具': 'treasure', '專屬防具': 'armor'};
-export const SLOT_ZH = { weapon: '武器', relic: '聖物', treasure: '寶具', armor: '防具'};
+// 裝備結算核心（武器／聖物／寶具／防具／神器；競技場 arena/index.html 內嵌同步版）
+// 規則見 docs/EQUIPMENT.md。每單位五槽各 1 件：weapon／relic／treasure／armor／artifact（68 神器 2026-12-15 定版轉裝備）。
+export const EQUIP_SLOTS = { '專屬武器': 'weapon', '專屬聖物': 'relic', '專屬寶具': 'treasure', '專屬防具': 'armor', '神器': 'artifact'};
+export const SLOT_ZH = { weapon: '武器', relic: '聖物', treasure: '寶具', armor: '防具', artifact: '神器'};
 export const isEquipment = c =>!!c && c.type in EQUIP_SLOTS;
 export const equipSlot = c => (c && EQUIP_SLOTS[c.type]) || null;
 // 修正值來源：專屬池 atkMod/hpMod；DC01 池以 atk/hp 保存修正值；缺欄視為 0。
 export const equipMods = c => ({ atk: c?.atkMod?? c?.atk?? 0, hp: c?.hpMod?? c?.hp?? 0});
-export const emptyEquipment = () => ({ weapon: null, relic: null, treasure: null, armor: null});
+export const emptyEquipment = () => ({ weapon: null, relic: null, treasure: null, armor: null, artifact: null});
 export const equipList = u => Object.values(u?.equipment || {}).filter(Boolean);
 export const equipAtkBonus = u => equipList(u).reduce((s, c) => s + equipMods(c).atk, 0);
 export const equipHpBonus = u => equipList(u).reduce((s, c) => s + equipMods(c).hp, 0);
@@ -33,7 +33,8 @@ if (replaced?.id === 'DC01-013') unit.armor = Math.max(0, (unit.armor || 0) - 3)
 unit.curHp = Math.max(1, (unit.curHp?? unit.hp) - (replaced? equipMods(replaced).hp: 0) + equipMods(card).hp);
 unit.equipment[slot] = card;
 if (card.id === 'DC01-013') unit.armor = (unit.armor || 0) + 3; // 簡化：進場護甲 +3
-return { ok: true, slot, replaced, mods: equipMods(card)};
+return { ok: true, slot, replaced, mods: equipMods(card),
+ bastionHeal: (card.type === '神器' && card.id === 'DC01-014')? 4: 0}; // 證據金庫：護盾簡化為主堡回復 4（主堡護盾系統待裁決）
 }
 
 // 卸裝：扣除生命修正後 HP 至少 1（2026-12-15 定版）。
@@ -51,7 +52,8 @@ export function collectEquipment(unit) {
 const cards = equipList(unit);
 if (unit) unit.equipment = emptyEquipment();
 return { cards, deathDraw: cards.some(c => c.id === 'DC01-006')? 2: 0,
-deathHeal: cards.some(c => c.id === 'DC01-006')? 3: 0}; // 機密公事包簡化
+deathHeal: cards.some(c => c.id === 'DC01-006')? 3: 0, // 機密公事包簡化
+ deathSummon: cards.some(c => c.type === '神器' && c.id === 'DC01-022')}; // 封印公事包：持有者陣亡特召（type 守衛防 DC01 編號跨池碰撞）
 }
 
 // 攻擊觸發（競技場簡化，見 docs/EQUIPMENT.md 表）：

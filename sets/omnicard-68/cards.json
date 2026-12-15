@@ -323,14 +323,16 @@
       "cost": 2,
       "trigger": "被動",
       "effectId": "EFFECT_CADUCEUS_STAFF",
-      "rules": "裝備後，持有單位攻擊力 +2；攻擊後治療生命值最低的友軍。（競技場簡化：全場友方單位攻擊 +2）",
+      "rules": "裝備後，持有單位攻擊力 +2；攻擊後治療生命值最低的友軍。（競技場：持有者攻擊 +2；治療量未定未接）",
       "flavor": "雙蛇盤杖，生死皆在衡平之中。",
       "tags": [
         "神器",
         "雙蛇杖"
       ],
       "core": "連結",
-      "mece": 3
+      "mece": 3,
+      "atkMod": 2,
+      "hpMod": 0
     },
     {
       "cardId": "DC01-022",
@@ -342,14 +344,16 @@
       "cost": 1,
       "trigger": "死亡時",
       "effectId": "EFFECT_SEALED_BRIEFCASE",
-      "rules": "持有單位消滅時，從手牌特召一張高級單位。（競技場簡化：友方單位消滅時，從手牌特召費用最高的單位）",
+      "rules": "持有單位消滅時，從手牌特召費用最高的單位。",
       "flavor": "封印打開之前，沒人知道代價。",
       "tags": [
         "神器",
         "機密"
       ],
       "core": "記憶",
-      "mece": 4
+      "mece": 4,
+      "atkMod": 0,
+      "hpMod": 0
     },
     {
       "cardId": "DC01-031",
@@ -634,14 +638,16 @@
       "spell": "vault",
       "trigger": "被動",
       "effectId": "EFFECT_EVIDENCE_VAULT_LOCK",
-      "rules": "打出後：你的主堡獲得 4 點護盾（先扣護盾再扣生命）。",
+      "rules": "裝備後：你的主堡獲得 4 點護盾（競技場簡化為主堡回復 4）。",
       "flavor": "寫入即封印，竄改即失效。",
       "tags": [
         "5T",
         "封印"
       ],
       "core": "記憶",
-      "mece": 4
+      "mece": 4,
+      "atkMod": 0,
+      "hpMod": 0
     },
     {
       "cardId": "DC01-015",

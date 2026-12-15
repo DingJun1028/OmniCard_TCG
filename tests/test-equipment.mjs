@@ -63,4 +63,18 @@ assert.ok(arena.includes('"專屬聖物": "Signature Relic"'));
 for(const c of eq)assert.ok(arena.includes(`"id": "${c.id}"`),c.id);
 assert.ok(!arena.includes("kind(c)==='equipment'?'spell'"));
 assert.ok(arena.includes('unit.curHp=Math.max(1,(unit.curHp??unit.hp)-(replaced?equipMods(replaced).hp:0)+equipMods(card).hp)')); // 競技場卸裝 HP 至少 1
-console.log('equipment ok 14 stage + DC01 slots/triggers');
+// 68 神器轉裝備（2026-12-15 定版，第五槽 artifact）
+const pool68=JSON.parse(fs.readFileSync(new URL('../sets/omnicard-68/cards.json',import.meta.url),'utf8')).cards;
+const artifacts=pool68.filter(c=>c.type==='神器');
+assert.equal(artifacts.length,3);
+for(const c of artifacts){assert.ok(isEquipment(c),c.cardId);assert.equal(equipSlot(c),'artifact')}
+const ua={id:'UA',name:'持有者',type:'單位',atk:3,hp:4,curHp:4,kw:''};
+let ra=applyEquipment(ua,{id:'DC01-021',name:'神聖雙蛇杖',type:'神器',atkMod:2,hpMod:0});
+assert.equal(ra.slot,'artifact');assert.equal(effAtkOf(ua),5);assert.equal(ra.bastionHeal,0);
+ra=applyEquipment(ua,{id:'DC01-014',name:'證據金庫',type:'神器',atkMod:0,hpMod:0});
+assert.equal(ra.replaced.id,'DC01-021');assert.equal(ra.bastionHeal,4);assert.equal(effAtkOf(ua),3);
+applyEquipment(ua,{id:'DC01-022',name:'封印公事包·機密',type:'神器',atkMod:0,hpMod:0});
+const deadA=collectEquipment(ua);
+assert.equal(deadA.deathSummon,true);assert.equal(deadA.cards.length,1);
+assert.ok(arena.includes("'神器':'artifact'"));assert.ok(arena.includes('deathSummon'));
+console.log('equipment ok 14 stage + DC01 slots/triggers + 68 artifacts');
