@@ -1,7 +1,9 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { ELEMENTS, elementById, chainDraws, reversePostage, sealEchoShield,
-  heartbeatHeals, footprintBonus, alphaOmegaReady, applyActive } from '../src/elements/omni-elements.mjs';
+  heartbeatHeals, footprintBonus, alphaOmegaReady, applyActive,
+  SKILL_BRANCHES, STARTER_NODES, skillPoints, spentPoints, canUnlock, unlockNode,
+  resonanceCost, resonanceShield } from '../src/elements/omni-elements.mjs';
 
 /* 恰好 20 種、id 唯一、9 自動＋11 主動、中英齊全 */
 assert.equal(ELEMENTS.length, 20);
@@ -68,4 +70,40 @@ const index = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf
 assert.ok(index.includes('<script src="elements.js"></script>'), 'index 未載入 elements.js');
 assert.ok(index.indexOf('elements.js') > index.indexOf('spirit.js'), 'elements 應在 spirit 之後載入');
 
-console.log('test-omni-elements: 20 elements OK');
+/* 精靈陣營技能樹：5 分支 × 4 階、前置鏈、技能點 */
+assert.equal(SKILL_BRANCHES.length, 5);
+assert.deepEqual(SKILL_BRANCHES.map((x) => x.id),
+  ['olympus', 'asgard', 'heliopolis', 'takamagahara', 'courier']);
+const treeIds = SKILL_BRANCHES.flatMap((x) => x.nodes);
+assert.equal(treeIds.length, 20); assert.equal(new Set(treeIds).size, 20);
+for (const br of SKILL_BRANCHES) br.nodes.forEach((id, i) => {
+  const e = elementById(id);
+  assert.equal(e.branch, br.id); assert.equal(e.tier, i + 1);
+  assert.equal(e.prereq, i ? br.nodes[i - 1] : null);
+  assert.equal(e.pointCost, i < 2 ? 1 : 2);
+});
+assert.equal(skillPoints(1, 0), 3, 'Lv.1 起步 3 點');
+assert.equal(skillPoints(8, 10, 1), 13, 'Lv.8＋羈絆10＋真見透鏡');
+assert.equal(spentPoints(STARTER_NODES), 0, '初始技能免費');
+let unlocked = [...STARTER_NODES];
+assert.equal(canUnlock(unlocked, 'time-mailbox', 3).reason, 'prereq', '階3 需前置');
+assert.ok(unlockNode(unlocked, 'reverse-postage', 3).ok);
+assert.equal(spentPoints(unlocked), 1);
+assert.equal(canUnlock(unlocked, 'twin-envelope', 3).reason, 'prereq');
+assert.ok(unlockNode(unlocked, 'time-mailbox', 3).ok);
+assert.equal(spentPoints(unlocked), 3);
+assert.equal(canUnlock(unlocked, 'twin-envelope', 3).reason, 'points', '點數不足');
+assert.equal(canUnlock(unlocked, 'reverse-postage', 99).reason, 'learned');
+/* 奧義共鳴＋陣營共鳴 */
+assert.equal(resonanceCost(3, true), 2); assert.equal(resonanceCost(0, true), 0);
+assert.equal(resonanceCost(3, false), 3);
+assert.equal(resonanceShield(['postmark-chain', 'reverse-postage', 'seal-echo']), 2);
+s = mk(); r = applyActive(s, 'shield-stamp', { resonance: true, factionMatch: true });
+assert.ok(r.ok && r.cost === 0 && s.p.cpu === 10 && s.p.shield === 4, '共鳴免費＋陣營護盾');
+/* 競技場：技能樹 UI 取代 ✦ 浮動面板，施放在奧義面板 */
+assert.ok(!arena.includes('elBtn') && !arena.includes('elPanel'), '✦ 浮動面板已移除');
+for (const hook of ['skillTreeZone', 'skillCastZone', 'panel-rpg', 'panel-arts',
+  'playSecretArt', 'resonance', 'unlock', 'respec', '精靈陣營技能樹'])
+  assert.ok(arena.includes(hook), `arena 缺技能樹 ${hook}`);
+
+console.log('test-omni-elements: spirit faction skill tree 20 nodes OK');

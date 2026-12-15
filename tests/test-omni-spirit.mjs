@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
 import { SPIRIT_FACTIONS, SPIRIT_EQUIPMENT, INTEL_TIERS, TUTORIAL_STEPS, KEYWORD_GLOSSARY,
-  spiritNew, spiritLevel, intelTier, toggleEquip, openingEffects, spiritGainXp,
+  spiritNew, spiritLevel, intelTier, toggleEquip, openingEffects, spiritGainXp, spiritEquipSlots,
   keywordsIn, spiritHints, cardScore } from '../src/spirit/omni-spirit.mjs';
 
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('PASS ' + name); };
@@ -41,9 +41,10 @@ ok('equipment unlock and slot limit', () => {
   assert.equal(toggleEquip(s, 'truth-lens').ok, true);
   s.xp = 100000;
   assert.equal(toggleEquip(s, 'overclock-core').ok, true);
-  assert.equal(toggleEquip(s, 'aegis-charm').ok, false); // 欄位滿 2
+  assert.equal(toggleEquip(s, 'aegis-charm').ok, true);  // Lv.8 欄位 3
+  assert.equal(toggleEquip(s, 'wing-boots').ok, false);   // 欄位滿 3
   assert.equal(toggleEquip(s, 'truth-lens').ok, true);   // 卸下
-  assert.equal(toggleEquip(s, 'aegis-charm').ok, true);
+  assert.equal(toggleEquip(s, 'wing-boots').ok, true);
   assert.equal(SPIRIT_EQUIPMENT.length, 6);
 });
 ok('opening effects faction+equipment, toggle off', () => {
@@ -85,5 +86,14 @@ ok('arena wiring: spirit.js loaded, save key, no alert', () => {
   for (const id of ['truth-lens', 'overclock-core', 'aegis-charm', 'wing-boots', 'seal-breaker', 'bastion-heart'])
     assert.ok(js.includes(id), id);
   assert.ok(js.includes('aspect-ratio:1/1')); // 信物圓鈕等比例不變形
+});
+ok('strengthened: Lv.8 equip slots 3, truth-lens skill point', () => {
+  const hi = spiritNew(); hi.xp = 80 * (1+2+3+4+5+6+7); // Lv.8
+  assert.equal(spiritLevel(hi.xp).level, 8);
+  assert.equal(spiritEquipSlots(hi), 3);
+  assert.equal(spiritEquipSlots(spiritNew()), 2);
+  hi.equipped = ['truth-lens', 'overclock-core'];
+  assert.equal(toggleEquip(hi, 'aegis-charm').ok, true, 'Lv.8 第三欄');
+  assert.ok(SPIRIT_EQUIPMENT.find(e => e.id === 'truth-lens').text.includes('技能樹 +1 技能點'));
 });
 console.log('omni-spirit: ' + n + ' checks passed');

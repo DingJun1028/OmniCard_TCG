@@ -3,7 +3,8 @@
    存檔 omnicard.spirit.v1；五陣營形象圖 arena/spirit-art.js 懶載入（480×480，等比例 cover 不變形）；戰局效果僅我方（單人／本地），可在信使面板關閉（雙人對戰建議關閉）。 */
 (function(){
 'use strict';
-var KEY='omnicard.spirit.v1',SLOTS=2;
+var KEY='omnicard.spirit.v1';
+function slots(){return level(S.xp).level>=8?3:2} /* 強化：Lv.8 起裝備欄 3 件 */
 var FACTIONS=[
  {id:'olympus',name:'奧林匹斯',en:'Olympus',token:'⚡',tokenName:'雷霆橄欖枝',color:'#d4af37',color2:'#1e3a8a',style:'白金神殿・雷霆與榮光',perk:{kind:'shield',amount:1},perkText:'開局主堡護盾 +1',perkEn:'Start: Bastion Shield +1'},
  {id:'asgard',name:'阿斯嘉',en:'Asgard',token:'ᚱ',tokenName:'盧恩霜紋',color:'#7dd3fc',color2:'#0f2a43',style:'霜藍英靈殿・盧恩與寒鐵',perk:{kind:'firstUnitHp',amount:1},perkText:'本局首個單位生命 +1',perkEn:'First unit +1 Health'},
@@ -11,7 +12,7 @@ var FACTIONS=[
  {id:'takamagahara',name:'高天原',en:'Takamagahara',token:'⛩',tokenName:'鳥居櫻紋',color:'#f9a8d4',color2:'#3b1030',style:'櫻粉霓虹・鳥居與夜櫻',perk:{kind:'cpu',amount:1},perkText:'首回合 CPU +1',perkEn:'First turn CPU +1'},
  {id:'courier',name:'維度信使',en:'Dimension Courier',token:'✉',tokenName:'信使紋',color:'#2dd4bf',color2:'#042f2e',style:'深青信使紋・維度之間',perk:{kind:'draw',amount:1},perkText:'開局多抽 1 張（手牌 6）',perkEn:'Draw 1 extra card at start'}];
 var EQUIP=[
- {id:'truth-lens',name:'真見透鏡',en:'Truth Lens',icon:'◎',lv:1,kind:'insight',text:'提示升級：陷阱／嘲諷警示（智慧 +1 階）',textEn:'Hints +1 intel tier (Trap/Taunt warnings)'},
+ {id:'truth-lens',name:'真見透鏡',en:'Truth Lens',icon:'◎',lv:1,kind:'insight',text:'提示升級：陷阱／嘲諷警示（智慧 +1 階）；技能樹 +1 技能點',textEn:'Hints +1 intel tier; +1 skill point'},
  {id:'overclock-core',name:'超頻核心',en:'Overclock Core',icon:'⬢',lv:2,kind:'cpu',amount:1,text:'首回合 CPU +1',textEn:'First turn CPU +1'},
  {id:'aegis-charm',name:'護盾信符',en:'Aegis Charm',icon:'⬣',lv:3,kind:'shield',amount:3,text:'開局主堡護盾 +3',textEn:'Start: Bastion Shield +3'},
  {id:'wing-boots',name:'疾行翼靴',en:'Wing Boots',icon:'🪽',lv:4,kind:'firstUnitHaste',text:'本局首個單位獲得速攻',textEn:'First unit gains Haste'},
@@ -263,11 +264,12 @@ function renderPanel(){var panel=document.getElementById('panel-rpg');if(!panel)
    '" title="'+esc(x.style)+'">'+artImg(x.id,'')+esc(x.token)+' '+T(x.name,x.en)+'</button>'}).join('')+
   '<div style="font-size:12px;margin-top:4px">'+esc(f.tokenName)+'・'+esc(f.style)+'・'+
   T('陣營效果（下局生效）：','Faction perk (next game): ')+esc(T(f.perkText,f.perkEn))+'</div>'+
-  '<h3 style="margin:10px 0 4px">'+T('裝備能力（最多 '+SLOTS+' 件，下局生效）','Equipment (max '+SLOTS+', next game)')+'</h3>'+
+  '<h3 style="margin:10px 0 4px">'+T('裝備能力（最多 '+slots()+' 件，Lv.8 起 3 件，下局生效）','Equipment (max '+slots()+', next game)')+'</h3>'+
   EQUIP.map(function(e){var locked=lv.level<e.lv,on=(S.equipped||[]).indexOf(e.id)>=0;
    return '<div><button class="eqbtn'+(on?' on':'')+'" data-eq="'+e.id+'" '+(locked?'disabled':'')+'>'+
     esc(e.icon)+' '+T(e.name,e.en)+(on?' ✓':'')+'</button> <small>'+
     (locked?T('需 Lv.'+e.lv+' 解鎖','Unlocks at Lv.'+e.lv):esc(T(e.text,e.textEn)))+'</small></div>'}).join('')+
+  '<div style="font-size:12px;margin-top:6px">'+T('🌳 角色技能樹在本面板下方：技能點隨等級／羈絆成長，習得奧義銘文；主動節點到「奧義・覺醒」施放。','🌳 Skill tree below: points grow with level/bond.')+'</div>'+
   '<div style="margin-top:8px"><label><input type="checkbox" id="spEffects" '+(S.battleEffects!==false?'checked':'')+'> '+
   T('啟用戰局效果（雙人對戰建議關閉）','Battle effects on (off for 2P)')+'</label> '+
   '<button id="spTutReplay">'+T('📖 重播教學','📖 Replay tutorial')+'</button></div>';
@@ -280,8 +282,8 @@ function renderPanel(){var panel=document.getElementById('panel-rpg');if(!panel)
  zone.querySelectorAll('.eqbtn').forEach(function(b){b.onclick=function(){
   var id=b.getAttribute('data-eq'),cur=S.equipped||(S.equipped=[]),i=cur.indexOf(id);
   if(i>=0)cur.splice(i,1);
-  else if(cur.length>=SLOTS){if(typeof toast==='function')
-   toast(T('裝備欄已滿（'+SLOTS+' 件），先卸下一件','Equipment full ('+SLOTS+'); unequip one first'));return}
+  else if(cur.length>=slots()){if(typeof toast==='function')
+   toast(T('裝備欄已滿（'+slots()+' 件），先卸下一件','Equipment full ('+slots()+'); unequip one first'));return}
   else cur.push(id);
   save();renderPanel()}});
  var chk=document.getElementById('spEffects');
@@ -323,6 +325,6 @@ if(typeof applyLang==='function'){var _lang=applyLang;
   if(bubble.classList.contains('open'))renderBubble()}}
 applyStyle();renderPanel();applyOpening();loadArt();
 if(!S.tutorialDone)setTimeout(function(){if(!S.tutorialDone)startTutorial()},700);
-window.OmniSpirit={state:function(){return S},hints:hints,faction:faction,tier:tier,
+window.OmniSpirit={state:function(){return S},hints:hints,faction:faction,tier:tier,gainXp:gainXp,slots:slots,level:function(){return level(S.xp).level},
  openingEffects:openingEffects,startTutorial:startTutorial};
 })();

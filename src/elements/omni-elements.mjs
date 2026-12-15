@@ -1,7 +1,8 @@
-/* 二十種獨創元素 Omni Elements — 核心邏輯（競技場內嵌版 arena/elements.js 同步，規格 docs/OMNI-ELEMENTS.md）
-   設計主軸：信使郵務 × 封緘 × 維度 × 主堡 × 奉獻，全部為本作獨創機制。
-   平衡：自動元素每回合至多觸發 1 次（另註明者除外）；主動元素每局 1 次且付 CPU；
-   僅我方（單人／本地），可在元素面板整體關閉（雙人對戰建議關閉）。 */
+/* 角色技能樹・奧義銘文 Omni Skill Tree — 核心邏輯（競技場內嵌版 arena/elements.js 同步，規格 docs/OMNI-ELEMENTS.md）
+   二十種獨創元素改為萬能精靈（荷米斯）角色技能樹：5 分支（陣營流派）× 4 階，
+   技能點隨精靈等級／羈絆成長，前置鏈習得；自動節點＝被動、主動節點＝小奧義（奧義面板施放，每局 1 次付 CPU）。
+   六式奧義施放觸發「奧義共鳴」：主動節點費用 -1、護盾＋已習得分支持數；同陣營分支觸發／施放額外護盾 +1。
+   僅我方（單人／本地），可整體關閉（雙人對戰建議關閉）。 */
 export const ELEMENTS = [
   { id:'postmark-chain', icon:'✉', name:'郵戳連鎖', en:'Postmark Chain', kind:'auto',
     text:'本回合打出第 3 張牌時抽 1 張（每回合 1 次）。', textEn:'Play your 3rd card this turn: draw 1 (once/turn).' },
@@ -47,6 +48,50 @@ export const ELEMENTS = [
 ];
 export const elementById = (id) => ELEMENTS.find((e) => e.id === id) || null;
 
+/* ---------- 角色技能樹：5 分支 × 4 階（節點順序＝前置鏈） ---------- */
+export const SKILL_BRANCHES = [
+  { id:'olympus', name:'奧林匹斯・攻勢', en:'Olympus · Offense', token:'⚡',
+    nodes:['dimension-drift','courier-footprint','tailwind-route','rift-mailbox'] },
+  { id:'asgard', name:'阿斯嘉・守護', en:'Asgard · Guard', token:'ᚱ',
+    nodes:['bastion-heartbeat','env-resonance','shield-stamp','silent-postmark'] },
+  { id:'heliopolis', name:'太陽城・奉獻', en:'Heliopolis · Devotion', token:'☀',
+    nodes:['devotion-spark','graveyard-reply','return-address','alpha-omega'] },
+  { id:'takamagahara', name:'高天原・封緘', en:'Takamagahara · Seal', token:'⛩',
+    nodes:['seal-echo','trap-premonition','keyhole','reverse-postmark'] },
+  { id:'courier', name:'維度信使・郵務', en:'Dimension Courier · Post', token:'✉',
+    nodes:['postmark-chain','reverse-postage','time-mailbox','twin-envelope'] },
+];
+export const STARTER_NODES = ['postmark-chain']; // 角色初始技能（免費）
+for (const br of SKILL_BRANCHES) br.nodes.forEach((id, i) => {
+  const e = elementById(id);
+  e.branch = br.id; e.tier = i + 1;
+  e.prereq = i ? br.nodes[i - 1] : null;
+  e.pointCost = i < 2 ? 1 : 2; // 階 1-2 各 1 點、階 3-4 各 2 點（全樹 30 點）
+});
+/* 技能點：2＋精靈等級＋羈絆/5＋真見透鏡 1（Lv.1 起步 3 點） */
+export const skillPoints = (level = 1, bond = 0, bonus = 0) =>
+  2 + Math.max(1, level | 0) + Math.floor(Math.max(0, bond | 0) / 5) + (bonus | 0);
+export const spentPoints = (unlocked = []) => unlocked.reduce((n, id) =>
+  n + (STARTER_NODES.includes(id) ? 0 : (elementById(id)?.pointCost || 0)), 0);
+export function canUnlock(unlocked, id, totalPoints) {
+  const e = elementById(id);
+  if (!e) return { ok:false, reason:'unknown' };
+  if (unlocked.includes(id)) return { ok:false, reason:'learned' };
+  if (e.prereq && !unlocked.includes(e.prereq)) return { ok:false, reason:'prereq', prereq:e.prereq };
+  if (spentPoints(unlocked) + e.pointCost > totalPoints) return { ok:false, reason:'points' };
+  return { ok:true };
+}
+export function unlockNode(unlocked, id, totalPoints) {
+  const chk = canUnlock(unlocked, id, totalPoints);
+  if (!chk.ok) return chk;
+  unlocked.push(id);
+  return { ok:true, spent:spentPoints(unlocked) };
+}
+/* 奧義共鳴：六式奧義施放後主動節點費用 -1（下限 0），護盾＋已習得分支持數 */
+export const resonanceCost = (cost, resonance) => Math.max(0, cost - (resonance ? 1 : 0));
+export const resonanceShield = (unlocked = []) =>
+  new Set(unlocked.map((id) => elementById(id)?.branch).filter(Boolean)).size;
+
 /* ---------- 自動元素判定（純函式） ---------- */
 export const chainDraws = (playedThisTurn, already) => !already && playedThisTurn >= 3;
 export const reversePostage = (playedThisTurn) => playedThisTurn === 0;
@@ -71,7 +116,8 @@ export function applyActive(state, id, opts = {}) {
   const el = elementById(id);
   if (!el || el.kind !== 'active') return { ok: false, reason: 'not-active' };
   const { p, e } = state;
-  if ((p.cpu || 0) < el.cost) return { ok: false, reason: 'cpu' };
+  const cost = resonanceCost(el.cost, opts.resonance);
+  if ((p.cpu || 0) < cost) return { ok: false, reason: 'cpu' };
   const rng = opts.rng || Math.random;
   let note = '';
   switch (id) {
@@ -130,6 +176,7 @@ export function applyActive(state, id, opts = {}) {
     }
     default: return { ok: false, reason: 'unknown' };
   }
-  p.cpu -= el.cost;
-  return { ok: true, note };
+  p.cpu -= cost;
+  if (opts.factionMatch) { p.shield = (p.shield || 0) + 1; note += '；陣營共鳴護盾 +1'; }
+  return { ok: true, note, cost };
 }
