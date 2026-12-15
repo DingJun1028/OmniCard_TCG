@@ -357,10 +357,10 @@ function log(zh,en){G.log.push({zh,en:en??zh})}
 function fsm(a,en,fn){for(const[ph,phEn]of[['宣告','Declare'],['目標','Target'],['回應窗口','Response Window'],['結算','Resolve'],['狀態檢查','State Check'],['清理','Cleanup']]){log('[FSM '+ph+'] '+a,'[FSM '+phEn+'] '+(en??a));if(ph==='結算')fn()}check()}
 function check(){if(G.e.hp<=0)G.winner='你獲勝！';if(G.p.hp<=0)G.winner='對手獲勝';if(G.winner)settle(G.e.hp<=0)}
 function draw(pl){if(pl.cursedDraw&&!pl.curseUsedThisTurn){pl.curseUsedThisTurn=true;pl.hp-=2;log('冥河領域：首次抽牌改受 2 點真實傷害（主堡 '+pl.hp+'）','Styx Domain: first draw became 2 true damage (Core Bastion '+pl.hp+')');check();return}
- if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id)}
-function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.curseUsedThisTurn=false;pl.postureLock=false;pl.units.forEach(u=>{u.sick=false;u.atkd=false;u.attacksLeft=u.id==='DC01-005'?2:1});if(!first)draw(pl)}
+ if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id);pl.drawsThisTurn=(pl.drawsThisTurn||0)+1;checkTraps(pl===G.p?G.e:G.p,pl,{type:'draw',drawsThisTurn:pl.drawsThisTurn})}
+function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.curseUsedThisTurn=false;pl.postureLock=false;pl.handLocked=false;pl.playedThisTurn=0;pl.drawsThisTurn=0;if(pl.exiled&&pl.exiled.length){pl.exiled=pl.exiled.filter(x=>{x.turns--;if(x.turns<=0&&pl.units.length<6){x.unit.sick=true;pl.units.push(x.unit);log(x.unit.name+' 自放逐返回',''+enName(x.unit)+' returns from exile');return false}return true})}pl.units.forEach(u=>{u.attacksThisTurn=0;if(u.frozen>0){u.frozen--;u.sick=true;u.atkd=true;u.attacksLeft=0;log(u.name+' 凍結／休眠中，本回合無法攻擊',enName(u)+' is frozen/asleep and cannot attack this turn')}else{u.sick=false;u.atkd=false;u.attacksLeft=u.id==='DC01-005'?2:1}});if(!first)draw(pl)}
 function collectDead(pl){const dead=pl.units.filter(u=>u.curHp<=0);pl.units=pl.units.filter(u=>u.curHp>0);
- dead.forEach(u=>{const eq=collectEquipment(u);pl.grave.push(u,...eq.cards);if(u.baseUnder)pl.grave.push(u.baseUnder);
+ dead.forEach(u=>{checkTraps(pl,pl===G.p?G.e:G.p,{type:'allyDeath',dead:u});const eq=collectEquipment(u);pl.grave.push(u,...eq.cards);if(u.baseUnder)pl.grave.push(u.baseUnder);
   if(eq.cards.length)log(u.name+' 陣亡，裝備進墓地：'+eq.cards.map(c=>c.name).join('、'),enName(u)+' died; equipment to graveyard: '+eq.cards.map(c=>enName(c)).join(', '));
   if(eq.deathDraw&&!G.winner){pl.hp=Math.min(G.r.hp,pl.hp+eq.deathHeal);
    log('機密公事包：抽 '+eq.deathDraw+' 張，主堡回復 '+eq.deathHeal+'（護盾簡化）','Classified Briefcase [Relic Handover]: draw '+eq.deathDraw+', Core Bastion restored '+eq.deathHeal+' (shield simplified)');
@@ -373,7 +373,76 @@ function equipTo(handIdx,unitIdx){const c=G.p.hand[handIdx],u=G.p.units[unitIdx]
   log(u.name+' 裝上【'+SLOT_ZH[r.slot]+'】'+c.name+'（+'+r.mods.atk+'/+' +r.mods.hp+'，現 '+effAtk(u)+'/'+u.curHp+'）',enName(u)+' equipped ['+SLOT_EN[r.slot]+'] '+enName(c)+' (+'+r.mods.atk+'/+' +r.mods.hp+', now '+effAtk(u)+'/'+u.curHp+')')});
  pendingEquip=null;render()}
 function equipTarget(i){if(pendingEquip!=null)equipTo(pendingEquip,i);else{sel=i;render()}}
-function play(i){const c=G.p.hand[i];if(G.winner)return;
+
+/* 陷阱完整觸發結算（同步 src/traps/traps.mjs；docs/TRAPS.md） */
+const isSpellCard=c=>c&&!/隨從|首領|合體|單位|陷阱|環境|JunAiKey/.test(String(c.type||''));
+function trapTriggers(trap,ev){if(!trap||!ev)return false;const a=ev.attacker||{},c=ev.card||{};
+ switch(trap.id){
+  case 'DC01-041':return ev.type==='attack';
+  case 'DC01-010':return ev.type==='attack'&&ev.targetType==='bastion';
+  case 'DC01-016':return ev.type==='attack'||(ev.type==='play'&&isSpellCard(c));
+  case 'DC01-022':return (ev.type==='attack'&&(Array.isArray(a.kw)?a.kw.join('、'):String(a.kw||'')).includes('遠程'))||(ev.type==='play'&&isSpellCard(c));
+  case 'DC01-031':return ev.type==='attack'&&(ev.attackIndexThisTurn||1)>=2;
+  case 'DC01-035':return ev.type==='play'&&/隨從|首領|單位/.test(String(c.type||''))&&(Array.isArray(c.kw)?c.kw.join('、'):String(c.kw||'')).includes('速攻');
+  case 'DC01-036':return ev.type==='play'&&isSpellCard(c)&&(c.cost||0)>=4;
+  case 'DC02-006':return ev.type==='move';
+  case 'DC03-007':return ev.type==='attack'&&!!a.submerged;
+  case 'DC04-006':return ev.type==='play'&&(ev.playedCountThisTurn||0)>=3;
+  case 'EG01-010':return ev.type==='attack'&&ev.targetType==='bastion';
+  case 'EG01-016':return ev.type==='attack'&&ev.targetType==='unit'&&(ev.defenderUnitCount||0)>=2;
+  case 'NS01-016':return ev.type==='allyDeath';
+  case 'TK01-011':return ev.type==='attack'&&ev.targetType==='unit';
+  case 'TK01-012':return ev.type==='draw'&&(ev.drawsThisTurn||0)>=2;
+  case 'OM01-012':return ev.type==='play'&&isSpellCard(c)&&/全場|清場/.test(String(c.text||''));
+  default:return false}}
+function trapEffect(trap){switch(trap.id){
+  case 'DC01-041':return{cancelAttack:true,freezeAttacker:1};
+  case 'DC01-010':return{cancelAttack:true,summon:{id:'TOKEN-DECOY',name:'全息誘餌',type:'隨從',cost:0,atk:0,hp:2,kw:'【嘲諷】',text:'陷阱召喚的誘餌。'}};
+  case 'DC01-016':return{halveAndReflect:true};
+  case 'DC01-022':return{cancelAttack:true,cancelCard:true,atkDebuffAllAttackerSide:-2};
+  case 'DC01-031':return{cancelAttack:true,destroyAttacker:true,summon:{id:'TOKEN-WRAITH',name:'冥河怨靈',type:'隨從',cost:0,atk:3,hp:3,kw:'—',text:'陷阱召喚的怨靈。'}};
+  case 'DC01-035':return{sleepPlayed:true,permAtkPlayed:-1};
+  case 'DC01-036':return{cancelCard:true,shuffleCardToDeck:true,bastionDamage:3};
+  case 'DC02-006':return{damageAttacker:3,cannotAttackThisTurn:true};
+  case 'DC03-007':return{cancelAttack:true,exileAttacker:1};
+  case 'DC04-006':return{damageAllAttackerSide:2,cpuZeroAttackerSide:true};
+  case 'EG01-010':return{freezeAttacker:1,starlight:1};
+  case 'EG01-016':return{redirectToOtherUnit:true,starlight:1};
+  case 'NS01-016':return{summonFromDeckLowerCost:true};
+  case 'TK01-011':return{counterBuff:2};
+  case 'TK01-012':return{handLockAttackerSide:true};
+  case 'OM01-012':return{cancelCard:true,bastionDamage:3};
+  default:return{}}}
+// def=陷阱持有方，atkSide=觸發方；回傳效果或 null。DC01-002 在觸發方場上時陷阱不可觸發。
+function checkTraps(def,atkSide,ev){
+ if(atkSide.units.some(u=>u.id==='DC01-002')){if(def.traps.length)log('零度潛行・白銀荷米斯在場：敵方陷阱不可觸發','Silver Hermes in play: enemy Traps cannot trigger');return null}
+ const i=def.traps.findIndex(t=>trapTriggers(t,ev));if(i<0)return null;
+ const t=def.traps.splice(i,1)[0];markSeen(t.id);def.grave.push(t);
+ const eff=trapEffect(t);
+ log('陷阱觸發：'+t.name+'（'+t.text+'）','Trap triggered: '+enName(t)+' ('+enText(t)+')');
+ if(eff.summon&&def.units.length<6){def.units.push({...eff.summon,curHp:eff.summon.hp,sick:true});log('召喚 '+eff.summon.name+' '+eff.summon.atk+'/'+eff.summon.hp,'Summoned '+eff.summon.name+' '+eff.summon.atk+'/'+eff.summon.hp)}
+ if(eff.destroyAttacker&&ev.attacker)ev.attacker.curHp=0;
+ if(eff.damageAttacker&&ev.attacker)damageUnit(ev.attacker,eff.damageAttacker);
+ if(eff.freezeAttacker&&ev.attacker)ev.attacker.frozen=(ev.attacker.frozen||0)+eff.freezeAttacker;
+ if(eff.cannotAttackThisTurn&&ev.attacker){ev.attacker.atkd=true;ev.attacker.attacksLeft=0}
+ if(eff.exileAttacker&&ev.attacker){const ai=atkSide.units.indexOf(ev.attacker);if(ai>=0){atkSide.units.splice(ai,1);atkSide.exiled=atkSide.exiled||[];atkSide.exiled.push({unit:ev.attacker,turns:eff.exileAttacker})}}
+ if(eff.atkDebuffAllAttackerSide)atkSide.units.forEach(u=>u.tempAtk=(u.tempAtk||0)+eff.atkDebuffAllAttackerSide);
+ if(eff.damageAllAttackerSide)atkSide.units.forEach(u=>damageUnit(u,eff.damageAllAttackerSide));
+ if(eff.cpuZeroAttackerSide)atkSide.cpu=0;
+ if(eff.starlight){def.starlight=(def.starlight||0)+eff.starlight;log('星輝 +'+eff.starlight+'（累計 '+def.starlight+'）','Starlight +'+eff.starlight+' (total '+def.starlight+')')}
+ if(eff.handLockAttackerSide)atkSide.handLocked=true;
+ if(eff.bastionDamage)atkSide.hp-=eff.bastionDamage;
+ if(eff.counterBuff&&ev.targetUnit){ev.targetUnit.tempAtk=(ev.targetUnit.tempAtk||0)+eff.counterBuff;
+   if(ev.attacker)damageUnit(ev.attacker,effAtk(ev.targetUnit));
+   log('居合反擊：'+ev.targetUnit.name+' 攻擊 +'+eff.counterBuff+' 並優先反擊','Iai Counter: '+enName(ev.targetUnit)+' +'+eff.counterBuff+' Attack and strikes first')}
+ if(eff.summonFromDeckLowerCost&&ev.dead&&def.units.length<6){
+   const di=def.deck.findIndex(c=>kind(c)==='unit'&&(c.cost||0)<(ev.dead.cost||0)&&c.name!==ev.dead.name);
+   if(di>=0){const c=def.deck.splice(di,1)[0];def.units.push({...c,curHp:c.hp,sick:true});markSeen(c.id);
+     log('英靈殿召喚：'+c.name+' 進場','Valhalla Summon: '+enName(c)+' enters play')}}
+ collectDead(atkSide);collectDead(def);check();
+ return eff}
+
+function play(i){const c=G.p.hand[i];if(G.winner)return;if(G.p.handLocked)return alertB('手牌被封鎖，本回合不可打出', 'Hand locked: cannot play cards this turn');
  if(effCost(c)>G.p.cpu)return alertB('CPU 不足',ALERT_EN.notEnoughCpu);
  if(kind(c)==='equipment'){const targets=G.p.units.map((u,ui)=>ui).filter(ui=>kind(G.p.units[ui])==='unit');
   if(!targets.length)return alertB('場上沒有可裝備的友方單位，先打出單位',ALERT_EN.noEquipTarget);
@@ -382,8 +451,8 @@ function play(i){const c=G.p.hand[i];if(G.winner)return;
   pendingEquip=i;log('選擇裝備目標：點選友方單位裝上 '+c.name+'（再點手牌取消）','Choose equipment target: click a friendly unit to equip '+enName(c)+' (click the hand card again to cancel)');render();return}
  if(kind(c)==='trap'&&G.p.traps.length>=G.r.trap)return alertB('陷阱區上限 '+G.r.trap,ALERT_EN.trapFull+G.r.trap+')');
  if((kind(c)==='unit'||kind(c)==='junaikey')&&G.p.units.length>=6)return alertB('單位區已滿 2×3',ALERT_EN.unitFull);
- markSeen(c.id);fsm('打出 '+c.name,'Play '+enName(c),()=>{G.p.cpu-=effCost(c);G.p.hand.splice(i,1);delete c.sealed;
-  if(kind(c)==='unit'||kind(c)==='junaikey')G.p.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});
+ markSeen(c.id);fsm('打出 '+c.name,'Play '+enName(c),()=>{G.p.cpu-=effCost(c);G.p.hand.splice(i,1);delete c.sealed;G.p.playedThisTurn=(G.p.playedThisTurn||0)+1;const teff=checkTraps(G.e,G.p,{type:'play',card:c,playedCountThisTurn:G.p.playedThisTurn});if(teff&&teff.cancelCard){if(teff.shuffleCardToDeck)G.p.deck.push(c);else G.p.grave.push(c);log(c.name+' 被陷阱無效化',enName(c)+' was negated by a Trap');return}if(teff&&teff.sleepPlayed){c._trapSleep=true}
+  if(kind(c)==='unit'||kind(c)==='junaikey'){const nu={...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')};if(c._trapSleep){nu.sick=true;nu.frozen=1;nu.atk=Math.max(0,nu.atk-1);delete c._trapSleep}G.p.units.push(nu)}
   else if(kind(c)==='trap')G.p.traps.push(c);
   else if(kind(c)==='environment'){if(G.env)G.p.grave.push(G.env);G.env=c}
   else if(c.id==='DC01-008'){const r2=protocolOverride(G.p);if(!r2.ok)log('協議覆寫無效：'+r2.reason,'Protocol Override had no effect: no Hermes form in play');G.p.grave.push(c)}
@@ -391,11 +460,15 @@ function play(i){const c=G.p.hand[i];if(G.winner)return;
    else{log('結算（簡化，效果文字）：'+c.text,'Resolved (simplified, card text): '+enText(c));G.p.grave.push(c)}});render()}
 function doAttack(ti){const u=G.p.units[sel];if(!u||u.sick||u.atkd||kind(u)==='junaikey')return alertB('先選可攻擊單位',ALERT_EN.selectAttacker);if(ti>=0&&kind(G.e.units[ti])==='junaikey')return alertB('JunAiKey 不可被攻擊指定（規則 v2.2.0）',ALERT_EN.junaikeyNotTargetable);
  const prof=attackModifiers(u,ti>=0?G.e.units[ti]:null,G.e.units,ti,G.p.units.length===G.e.units.length);
- fsm(u.name+' 攻擊',enName(u)+' attacks',()=>{u.attacksLeft=(u.attacksLeft??1)-1;u.atkd=u.attacksLeft<=0;
-  if(G.e.traps.length&&!prof.skipTrap){const t=G.e.traps.shift();markSeen(t.id);G.e.grave.push(t);damageUnit(u,2);log('陷阱觸發：'+t.name,'Trap triggered: '+enName(t))}
-  else if(G.e.traps.length&&prof.skipTrap)log('昆古尼爾【必中貫穿】：無視陷阱中斷','Gungnir [Certain-Hit Pierce]: ignores Trap interruption');
-  if(u.curHp>0){if(ti<0)G.e.hp-=prof.atk;else{const t=G.e.units[ti],killed=prof.atk>=(prof.ignoreArmor?0:(t.armor||0))+t.curHp;
-   damageUnit(t,prof.atk,prof.ignoreArmor);damageUnit(u,effAtk(t));
+ fsm(u.name+' 攻擊',enName(u)+' attacks',()=>{u.attacksLeft=(u.attacksLeft??1)-1;u.atkd=u.attacksLeft<=0;u.attacksThisTurn=(u.attacksThisTurn||0)+1;
+  let atkVal=prof.atk,targetIdx=ti;
+  const teff=prof.skipTrap?null:checkTraps(G.e,G.p,{type:'attack',attacker:u,targetType:ti<0?'bastion':'unit',targetUnit:ti>=0?G.e.units[ti]:null,attackIndexThisTurn:u.attacksThisTurn,defenderUnitCount:G.e.units.length});
+  if(prof.skipTrap&&G.e.traps.length)log('昆古尼爾【必中貫穿】：無視陷阱中斷','Gungnir [Certain-Hit Pierce]: ignores Trap interruption');
+  if(teff&&teff.halveAndReflect){const half=Math.floor(atkVal/2);damageUnit(u,atkVal-half);atkVal=half;log('幾何彈道反制：傷害減半並反彈','Geometric Ballistic Counter: damage halved and reflected')}
+  if(teff&&teff.redirectToOtherUnit&&ti>=0){const others=G.e.units.map((x,xi)=>xi).filter(xi=>xi!==ti&&kind(G.e.units[xi])==='unit');
+    if(others.length){targetIdx=others[Math.floor(Math.random()*others.length)];log('日蝕逆轉：攻擊目標轉移至 '+G.e.units[targetIdx].name,'Eclipse Reversal: attack redirected to '+enName(G.e.units[targetIdx]))}}
+  if(u.curHp>0&&!(teff&&teff.cancelAttack)){if(targetIdx<0)G.e.hp-=atkVal;else{const t=G.e.units[targetIdx],killed=atkVal>=(prof.ignoreArmor?0:(t.armor||0))+t.curHp;
+   damageUnit(t,atkVal,prof.ignoreArmor);if(u.curHp>0)damageUnit(u,effAtk(t));
    if(prof.debuffTarget){t.tempAtk=(t.tempAtk||0)+prof.debuffTarget;log('冥河雙叉戟【魂能汲取】：'+t.name+' 本回合攻擊 '+prof.debuffTarget,'Styx Bident [Soul Siphon]: '+enName(t)+' Attack '+prof.debuffTarget+' this turn')}
    prof.splashIndices.forEach(si=>{const st=G.e.units[si];if(st){damageUnit(st,prof.splashDamage);log('濺射／連鎖：'+st.name+' 受 '+prof.splashDamage+' 點傷害','Splash/Chain: '+enName(st)+' took '+prof.splashDamage+' damage')}});
    if(killed&&prof.bastionOnKill){G.e.hp-=prof.bastionOnKill;log('昆古尼爾擊殺：敵方主堡受 '+prof.bastionOnKill+' 點真實傷害','Gungnir kill: enemy Core Bastion took '+prof.bastionOnKill+' true damage')}
@@ -406,9 +479,9 @@ function endTurn(){if(G.winner)return;pendingEquip=null;
  G.p.units.forEach(u=>u.tempAtk=0);G.p.hand.forEach(c=>delete c.sealed);
  G.turn++;startTurn(G.e);
  // 簡單 AI：打出可負擔的牌、攻擊
- let guard=0;while(guard++<10){const i=G.e.hand.findIndex(c=>effCost(c)<=G.e.cpu&&(kind(c)!=='trap'||G.e.traps.length<G.r.trap)&&((kind(c)!=='unit'&&kind(c)!=='junaikey')||G.e.units.length<6)&&(kind(c)!=='equipment'||G.e.units.some(u=>kind(u)==='unit')));if(i<0)break;
-  const c=G.e.hand[i];if(kind(c)!=='trap')markSeen(c.id);fsm('對手打出 '+c.name,'Opponent plays '+enName(c),()=>{G.e.cpu-=effCost(c);G.e.hand.splice(i,1);delete c.sealed;
-   if(kind(c)==='unit'||kind(c)==='junaikey')G.e.units.push({...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')});
+ let guard=0;while(guard++<10&&!G.e.handLocked){const i=G.e.hand.findIndex(c=>effCost(c)<=G.e.cpu&&(kind(c)!=='trap'||G.e.traps.length<G.r.trap)&&((kind(c)!=='unit'&&kind(c)!=='junaikey')||G.e.units.length<6)&&(kind(c)!=='equipment'||G.e.units.some(u=>kind(u)==='unit')));if(i<0)break;
+  const c=G.e.hand[i];if(kind(c)!=='trap')markSeen(c.id);fsm('對手打出 '+c.name,'Opponent plays '+enName(c),()=>{G.e.cpu-=effCost(c);G.e.hand.splice(i,1);delete c.sealed;G.e.playedThisTurn=(G.e.playedThisTurn||0)+1;const teff=checkTraps(G.p,G.e,{type:'play',card:c,playedCountThisTurn:G.e.playedThisTurn});if(teff&&teff.cancelCard){if(teff.shuffleCardToDeck)G.e.deck.push(c);else G.e.grave.push(c);log('對手 '+c.name+' 被陷阱無效化','Opponent '+enName(c)+' was negated by a Trap');return}if(teff&&teff.sleepPlayed)c._trapSleep=true;
+   if(kind(c)==='unit'||kind(c)==='junaikey'){const nu={...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')};if(c._trapSleep){nu.sick=true;nu.frozen=1;nu.atk=Math.max(0,nu.atk-1);delete c._trapSleep}G.e.units.push(nu)}
    else if(kind(c)==='equipment'){const us=G.e.units.filter(u=>kind(u)==='unit');
     const u=us.find(x=>!(x.equipment||{})[equipSlot(c)])||us.sort((a,b)=>effAtk(b)-effAtk(a))[0];
     const r=applyEquipment(u,c);if(r.replaced)G.e.grave.push(r.replaced);
@@ -416,9 +489,11 @@ function endTurn(){if(G.winner)return;pendingEquip=null;
    else if(kind(c)==='trap')G.e.traps.push(c);else if(kind(c)==='environment'){if(G.env)G.e.grave.push(G.env);G.env=c}else if(c.id==='DC01-008'){protocolOverride(G.e);G.e.grave.push(c)}else if(c.id==='DC01-029'){G.p.postureLock=true;log('對手斯提克斯暗網封鎖：你本回合無法姿態切換／覺醒','Opponent Styx Darknet Lockdown: you cannot stance-shift/awaken this turn');G.e.grave.push(c)}else{log('對手結算（簡化）：'+c.text,'Opponent resolved (simplified): '+enText(c));G.e.grave.push(c)}})}
  for(const a of[...(G.e.awakening||[])])if(awakeningCond(G.e,a).ok){playAwakening(a.id,'e');break}
  if(secretCond(G.e,G.p).ok)playSecretArt('e');
- for(const u of[...G.e.units]){if(u.sick||G.winner||kind(u)==='junaikey')continue;fsm('對手 '+u.name+' 攻擊主堡','Opponent '+enName(u)+' attacks Core Bastion',()=>{
-  if(G.p.traps.length&&!hasEquip(u,'NS01-002')){const t=G.p.traps.shift();G.p.grave.push(t);damageUnit(u,2);log('我方陷阱觸發：'+t.name,'Your Trap triggered: '+enName(t))}
-  if(u.curHp>0)G.p.hp-=effAtk(u);collectDead(G.e)})}
+ for(const u of[...G.e.units]){if(u.sick||G.winner||kind(u)==='junaikey')continue;fsm('對手 '+u.name+' 攻擊主堡','Opponent '+enName(u)+' attacks Core Bastion',()=>{u.attacksThisTurn=(u.attacksThisTurn||0)+1;
+  let atkVal=effAtk(u);
+  const teff=hasEquip(u,'NS01-002')?null:checkTraps(G.p,G.e,{type:'attack',attacker:u,targetType:'bastion',attackIndexThisTurn:u.attacksThisTurn,defenderUnitCount:G.p.units.length});
+  if(teff&&teff.halveAndReflect){const half=Math.floor(atkVal/2);damageUnit(u,atkVal-half);atkVal=half}
+  if(u.curHp>0&&!(teff&&teff.cancelAttack))G.p.hp-=atkVal;collectDead(G.e)})}
  G.e.units.forEach(u=>u.tempAtk=0);G.e.hand.forEach(c=>delete c.sealed);
  startTurn(G.p);render()}
 function jkOf(pl){return pl.units.find(u=>kind(u)==='junaikey')}
