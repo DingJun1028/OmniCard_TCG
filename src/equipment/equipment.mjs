@@ -34,7 +34,7 @@ unit.curHp = Math.max(1, (unit.curHp?? unit.hp) - (replaced? equipMods(replaced)
 unit.equipment[slot] = card;
 if (card.id === 'DC01-013') unit.armor = (unit.armor || 0) + 3; // 簡化：進場護甲 +3
 return { ok: true, slot, replaced, mods: equipMods(card),
- bastionHeal: (card.type === '神器' && card.id === 'DC01-014')? 4: 0}; // 證據金庫：護盾簡化為主堡回復 4（主堡護盾系統待裁決）
+ bastionShield: (card.type === '神器' && card.id === 'DC01-014')? 4: 0}; // 證據金庫：裝上時主堡獲得 4 點護盾（docs/BASTION-SHIELD.md）
 }
 
 // 卸裝：扣除生命修正後 HP 至少 1（2026-12-15 定版）。
@@ -52,7 +52,7 @@ export function collectEquipment(unit) {
 const cards = equipList(unit);
 if (unit) unit.equipment = emptyEquipment();
 return { cards, deathDraw: cards.some(c => c.id === 'DC01-006')? 2: 0,
-deathHeal: cards.some(c => c.id === 'DC01-006')? 3: 0, // 機密公事包簡化
+deathShield: cards.some(c => c.id === 'DC01-006')? 3: 0, // 機密公事包：離場主堡獲得 3 點護盾
  deathSummon: cards.some(c => c.type === '神器' && c.id === 'DC01-022')}; // 封印公事包：持有者陣亡特召（type 守衛防 DC01 編號跨池碰撞）
 }
 
