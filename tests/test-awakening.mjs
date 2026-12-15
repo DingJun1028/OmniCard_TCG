@@ -13,7 +13,7 @@ assert.equal(awakeningCond(p,awk005).ok,false);
 // CPU 不足
 p=mk([{id:'DC01-001',name:'標準特派·荷米斯',hp:3,curHp:3,kw:'速攻'}],3);
 assert.match(awakeningCond(p,awk005).reason,/CPU/);
-// 姿態切換保留已受傷害：本體 3hp 受 2 傷 → 覺醒 4hp 剩 2；同格、付費、移出覺醒區、雙重打擊
+// 姿態切換保留已受傷害（2026-12-15 定版，非保留當前生命值 1）：本體 3hp 受 2 傷 → 覺醒 4hp 剩 2；同格、付費、移出覺醒區、雙重打擊
 p=mk([{id:'DC01-002',name:'零度潛行·白銀荷米斯',hp:3,curHp:1,kw:'隱匿',tempAtk:1,atkd:true}],10);
 let r=applyAwakening(p,e,awk005,()=>{});
 assert.equal(r.ok,true); assert.equal(p.cpu,5); assert.equal(p.units.length,1);
