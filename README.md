@@ -31,6 +31,7 @@
 - `src/elements/`＋`arena/elements.js` 精靈陣營技能樹・奧義銘文（通用 20＋每陣營 30＝170 節點、每陣營相應核心／互補短板分化、技能點隨精靈等級／羈絆／勝場、奧義共鳴，見 `docs/OMNI-ELEMENTS.md`）
 - 競技場英文導覽標籤：底部導覽 7 項（Battle/Stages/Arts·Awaken/Collection/Courier/Log/Settings）隨語言切換，見 `docs/EN-NAV.md`
 - 競技場攻擊拖曳箭頭：拖曳我方單位到敵方單位／主堡放開即攻擊（SVG 箭頭＋目標高亮），點選攻擊保留，見 `docs/DRAG-ARROW.md`
+- 埋點回饋閉環：匿名本機事件（不上傳）＋`?ref=` 渠道標記＋回饋鈕導向 OmniCard_TCG Issues 預填，見 `docs/ANALYTICS-FEEDBACK.md`
 - 競技場 RWD/UIUX 與美術一致性：設計代幣（午夜靛藍／金邊／青紫能量）統一戰場、面板、卡牌、AVG 對話框、卡牌詳情與 toast；≤360／481／768px 與橫向矮屏斷點、safe-area、對話框焦點陷阱，見 `docs/RWD-UIUX.md`
 - `src/engine/pb-balance.mjs` PB 平衡對齊（PB = ATK + HP×0.9 + 關鍵字/技能權重，1 費 ≈ 2.2–2.5 PB；全池 292 張掃描與修正建議見 `docs/PB-BALANCE.md`）
 - `docs/` 規則、遷移計畫、卡池、正傳與小說全集（`MAIN-STORY.md`、`MAIN-STORY-CHAPTERS.md`、`NOVEL-COMPLETE-COLLECTION.md`）
