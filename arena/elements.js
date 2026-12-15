@@ -1,5 +1,6 @@
 /* 精靈陣營技能樹・奧義銘文 Spirit Faction Skill Tree — 競技場內嵌版（核心同步 src/elements/omni-elements.mjs，規格 docs/OMNI-ELEMENTS.md）
-   二十種獨創元素改為萬能精靈陣營技能樹：5 陣營分支 × 4 階，技能點隨精靈等級／羈絆成長（真見透鏡 +1），
+   通用 20 節點（原二十獨創元素，5 分支 × 4 階）＋每陣營 30 節點（5 陣營 × 3 路線 × 10 階）＝170 節點。
+   通用技能點隨精靈等級／羈絆成長（真見透鏡 +1）；陣營技能點＝3＋2×等級＋羈絆/3＋勝場/5（五陣營共用池）。
    前置鏈習得，可免費洗點。自動節點＝被動；主動節點＝小奧義，於「奧義・覺醒」面板施放（每局 1 次付 CPU）。
    六式奧義施放觸發奧義共鳴（主動節點費用 -1、護盾＋已習得分支持數）；同陣營分支觸發／施放額外護盾 +1。
    技能樹 UI 在「信使」面板（精靈養成區下方），不再有左下 ✦ 浮動面板。僅我方，可整體關閉（雙人建議關閉）。
@@ -36,15 +37,60 @@ var BR=[['olympus','⚡','奧林匹斯・攻勢','Olympus · Offense',['dimensio
 var NODE={};BR.forEach(function(br){br[4].forEach(function(id,i){
  var el=EL.find(function(x){return x[0]===id});
  NODE[id]={branch:br[0],tier:i+1,prereq:i?br[4][i-1]:null,pointCost:i<2?1:2,el:el}})});
+/* 每陣營 30：3 路線（攻勢/守護/奧義）×10 階（同步 core FACTION_TREES） */
+var FFLAVOR={olympus:['奧林匹斯','Olympus','⚡',['雷霆','榮光','神殿'],['Thunder','Glory','Temple']],
+ asgard:['阿斯嘉','Asgard','ᚱ',['盧恩','霜寒','英靈'],['Rune','Frost','Einherjar']],
+ heliopolis:['太陽城','Heliopolis','☀',['日輪','審判','新生'],['Sun Disc','Judgment','Rebirth']],
+ takamagahara:['高天原','Takamagahara','⛩',['夜櫻','鳥居','霓虹'],['Night Sakura','Torii','Neon']],
+ courier:['維度信使','Dimension Courier','✉',['郵路','信物','維度'],['Post Road','Token','Dimension']]};
+var FROUTES=[['offense','攻勢','Offense'],['guard','守護','Guard'],['arcane','奧義','Arcane']];
+var TIERT=['萌芽','修習','銘刻','精進','熟練','專精','大師','宗師','傳承','奧義'];
+var TIERTEN=['Spark','Study','Inscription','Advance','Mastery','Expertise','Master','Grandmaster','Legacy','Secret Art'];
+function fEffect(route,tier){var v=Math.ceil(tier/3),act=[3,6,9,10].indexOf(tier)>=0;
+ if(route==='offense'){if(act)return tier===10?{kind:'active',effect:'damage-all',value:3,cost:5,
+   text:'對所有敵方單位造成 3 點傷害。每局 1 次。',textEn:'Deal 3 damage to all enemy units. Once/game.'}
+  :{kind:'active',effect:'damage',value:v+1,cost:v+1,text:'對隨機敵方單位造成 '+(v+1)+' 點傷害。每局 1 次。',
+   textEn:'Deal '+(v+1)+' damage to a random enemy unit. Once/game.'};
+  return tier%2?{kind:'passive',effect:'turn-atk',value:v,text:'回合開始隨機我方單位本回合攻擊 +'+v+'（同路線僅最高階生效）。',
+   textEn:'Turn start: random friendly unit +'+v+' Attack (highest in route).'}
+  :{kind:'passive',effect:'first-unit-atk',value:v,text:'本局首個單位攻擊 +'+v+'（同路線僅最高階生效）。',
+   textEn:'First unit +'+v+' Attack (highest in route).'}}
+ if(route==='guard'){if(act)return tier===10?{kind:'active',effect:'shield-heal',value:6,cost:5,
+   text:'主堡護盾 +6 並回復 4。每局 1 次。',textEn:'Shield +6 and heal 4. Once/game.'}
+  :{kind:'active',effect:'shield',value:v+2,cost:v,text:'主堡護盾 +'+(v+2)+'。每局 1 次。',
+   textEn:'Bastion Shield +'+(v+2)+'. Once/game.'};
+  return tier%2?{kind:'passive',effect:'opening-shield',value:v,text:'開局主堡護盾 +'+v+'（同路線僅最高階生效）。',
+   textEn:'Start: Shield +'+v+' (highest in route).'}
+  :{kind:'passive',effect:'turn-heal',value:v,text:'主堡 ≤15：回合開始回復 '+v+'（同路線僅最高階生效）。',
+   textEn:'Bastion ≤15: heal '+v+' at turn start (highest in route).'}}
+ if(act)return tier===10?{kind:'active',effect:'draw-cpu',value:3,cost:5,text:'抽 3 張，本回合 CPU +2。每局 1 次。',
+   textEn:'Draw 3, +2 CPU this turn. Once/game.'}
+  :{kind:'active',effect:'draw',value:v,cost:v+1,text:'抽 '+v+' 張。每局 1 次。',textEn:'Draw '+v+'. Once/game.'};
+ return tier%2?{kind:'passive',effect:'opening-cpu',value:Math.min(2,v),
+   text:'首回合 CPU +'+Math.min(2,v)+'（同路線僅最高階生效）。',textEn:'First turn +'+Math.min(2,v)+' CPU (highest in route).'}
+  :{kind:'passive',effect:'turn-shield-cond',value:v,
+   text:'環境存在或對手有陷阱：回合開始護盾 +'+v+'（同路線僅最高階生效）。',
+   textEn:'Environment or enemy Trap: +'+v+' Shield at turn start (highest in route).'}}
+var FNODE={},FTREES=Object.keys(FFLAVOR).map(function(fid){var f=FFLAVOR[fid];
+ return{id:fid,name:f[0],en:f[1],token:f[2],routes:FROUTES.map(function(r,ri){
+  return{id:r[0],name:r[1],en:r[2],flavor:f[3][ri],flavorEn:f[4][ri],
+   nodes:Array.from({length:10},function(_,i){var tier=i+1,fx=fEffect(r[0],tier);
+    var n={id:fid+'-'+r[0]+'-'+tier,faction:fid,route:r[0],tier:tier,
+     prereq:tier>1?fid+'-'+r[0]+'-'+(tier-1):null,pointCost:1,
+     name:f[3][ri]+TIERT[i],en:f[4][ri]+' '+TIERTEN[i],icon:f[2]};
+    Object.assign(n,fx);FNODE[n.id]=n;return n})}})}});
 var STARTER=['postmark-chain'];
-var S={version:1,enabled:true,totalUsed:0,unlocked:STARTER.slice()};
+var S={version:1,enabled:true,totalUsed:0,unlocked:STARTER.slice(),unlockedFaction:{},factionTab:null};
 try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1)S=Object.assign(S,d)}catch(e){}
 if(!Array.isArray(S.unlocked)||!S.unlocked.length)S.unlocked=STARTER.slice();
 S.unlocked=S.unlocked.filter(function(id){return NODE[id]});
 STARTER.forEach(function(id){if(S.unlocked.indexOf(id)<0)S.unlocked.push(id)});
+if(!S.unlockedFaction||typeof S.unlockedFaction!=='object')S.unlockedFaction={};
+Object.keys(S.unlockedFaction).forEach(function(fid){
+ S.unlockedFaction[fid]=(S.unlockedFaction[fid]||[]).filter(function(id){return FNODE[id]})});
 function spirit(){var d=null;try{d=JSON.parse(localStorage.getItem('omnicard.spirit.v1'))}catch(e){}
  d=d||{};var xp=Math.max(0,d.xp|0),lv=1,rest=xp;while(rest>=80*lv){rest-=80*lv;lv++}
- return{level:lv,bond:d.bond|0,faction:d.faction||'courier',equipped:d.equipped||[],
+ return{level:lv,bond:d.bond|0,wins:d.wins|0,faction:d.faction||'courier',equipped:d.equipped||[],
   battleEffects:d.battleEffects!==false}}
 function points(){var sp=spirit();
  return 2+sp.level+Math.floor(Math.max(0,sp.bond)/5)+(sp.equipped.indexOf('truth-lens')>=0?1:0)}
@@ -68,9 +114,83 @@ function respec(){S.unlocked=STARTER.slice();save();renderTree();renderCast();
  if(typeof toast==='function')toast(T('🌳 已洗點，技能點全數返還','🌳 Respec done, points refunded'))}
 function gainXp(n){var s=st();if(s){if(s.xpGained>=8)return;s.xpGained+=n}
  if(window.OmniSpirit&&OmniSpirit.gainXp)OmniSpirit.gainXp(n)}
-function factionBonus(id){ /* 同陣營分支共鳴：護盾 +1 */
+function factionBonus(id){ /* 通用樹同陣營分支共鳴：護盾 +1 */
  if(NODE[id]&&NODE[id].branch===spirit().faction&&typeof G!=='undefined'&&G){
   G.p.shield=(G.p.shield||0)+1;return true}return false}
+/* ---------- 陣營樹（每陣營 30） ---------- */
+function fPoints(){var sp=spirit();
+ return 3+2*sp.level+Math.floor(Math.max(0,sp.bond)/3)+Math.floor(Math.max(0,sp.wins)/5)}
+function fSpent(){return Object.keys(S.unlockedFaction).reduce(function(n,fid){
+ return n+(S.unlockedFaction[fid]||[]).length},0)}
+function fLearned(id){var n=FNODE[id];
+ return !!(n&&(S.unlockedFaction[n.faction]||[]).indexOf(id)>=0)}
+function canUnlockF(id){var n=FNODE[id];if(!n)return{ok:false,reason:'unknown'};
+ if(fLearned(id))return{ok:false,reason:'learned'};
+ if(n.prereq&&!fLearned(n.prereq))return{ok:false,reason:'prereq'};
+ if(fSpent()+1>fPoints())return{ok:false,reason:'points'};
+ return{ok:true}}
+function unlockF(id){var chk=canUnlockF(id);
+ if(!chk.ok){if(typeof toast==='function')toast(T(
+  chk.reason==='prereq'?'需先習得前置節點':'陣營技能點不足（精靈升級／羈絆／勝場可增加）',
+  chk.reason==='prereq'?'Learn the prerequisite first':'Not enough faction skill points'));return false}
+ var n=FNODE[id];(S.unlockedFaction[n.faction]=S.unlockedFaction[n.faction]||[]).push(id);
+ save();renderTree();renderCast();
+ if(typeof toast==='function')toast('🌳 '+T('習得「'+n.name+'」','Learned '+n.en));
+ return true}
+function respecF(){S.unlockedFaction={};save();renderTree();renderCast();
+ if(typeof toast==='function')toast(T('🌳 陣營樹已洗點，技能點全數返還','🌳 Faction respec done'))}
+function curFactionNodes(){return S.unlockedFaction[spirit().faction]||[]}
+function highestPassives(){var best={};
+ curFactionNodes().forEach(function(id){var n=FNODE[id];
+  if(n&&n.kind==='passive'&&(!best[n.route]||n.tier>best[n.route].tier))best[n.route]=n});
+ return Object.keys(best).map(function(k){return best[k]})}
+function applyFactionOpening(){if(!on()||!spirit().battleEffects||typeof G==='undefined'||!G)return;
+ highestPassives().forEach(function(n){
+  if(n.effect==='opening-shield'){G.p.shield=(G.p.shield||0)+n.value;
+   note('陣營技能樹「'+n.name+'」：開局護盾 +'+n.value,'Faction tree: Shield +'+n.value)}
+  else if(n.effect==='opening-cpu'){G.p.cpu+=n.value;
+   note('陣營技能樹「'+n.name+'」：首回合 CPU +'+n.value,'Faction tree: +'+n.value+' CPU')}})}
+function applyFactionTurnStart(){if(!on()||!spirit().battleEffects||typeof G==='undefined'||!G)return;
+ highestPassives().forEach(function(n){
+  if(n.effect==='turn-atk'&&G.p.units.length){
+   var u=G.p.units[Math.floor(Math.random()*G.p.units.length)];
+   u.tempAtk=(u.tempAtk||0)+n.value;gainXp(1);
+   note('陣營技能樹「'+n.name+'」：「'+u.name+'」攻擊 +'+n.value,'Faction tree: +'+n.value+' Attack')}
+  else if(n.effect==='turn-heal'&&G.p.hp>0&&G.p.hp<=15){G.p.hp+=n.value;gainXp(1);
+   note('陣營技能樹「'+n.name+'」：主堡回復 '+n.value,'Faction tree: heal '+n.value)}
+  else if(n.effect==='turn-shield-cond'&&((G.env||G.environment)||G.e.traps.length)){
+   G.p.shield=(G.p.shield||0)+n.value;gainXp(1);
+   note('陣營技能樹「'+n.name+'」：護盾 +'+n.value,'Faction tree: Shield +'+n.value)}})}
+function activateF(id){var s=st(),n=FNODE[id];
+ if(!s||!n||n.kind!=='active')return false;
+ if(!on()||!spirit().battleEffects){if(typeof toast==='function')toast(T('技能樹戰局效果已關閉','Skill tree battle effects are off'));return false}
+ if(n.faction!==spirit().faction){if(typeof toast==='function')toast(T('僅精靈當前陣營節點可施放','Only current faction nodes can be cast'));return false}
+ if(!fLearned(id)){if(typeof toast==='function')toast(T('尚未習得：到「信使」面板陣營技能樹習得','Not learned yet'));return false}
+ if(s.used[id]){if(typeof toast==='function')toast(T('本局已使用','Already used this game'));return false}
+ var cost=Math.max(0,n.cost-(s.resonance?1:0));
+ if(G.p.cpu<cost){if(typeof toast==='function')toast(T('CPU 不足（需 '+cost+'，目前 '+G.p.cpu+'）','Not enough CPU'));return false}
+ var p=G.p,e=G.e,msg=null,msgEn=n.en;
+ if(n.effect==='damage'){if(!e.units.length)return fail('沒有敵方單位','No enemy units');
+  var u=e.units[Math.floor(Math.random()*e.units.length)];
+  u.curHp=(u.curHp!=null?u.curHp:(u.hp||1))-n.value;
+  msg='「'+u.name+'」受到 '+n.value+' 點傷害';
+  if(u.curHp<=0){e.units.splice(e.units.indexOf(u),1);(e.grave=e.grave||[]).push(u);msg+='，陣亡'}}
+ else if(n.effect==='damage-all'){if(!e.units.length)return fail('沒有敵方單位','No enemy units');
+  e.units.forEach(function(x){x.curHp=(x.curHp!=null?x.curHp:(x.hp||1))-n.value});
+  var dead=e.units.filter(function(x){return x.curHp<=0});
+  e.units=e.units.filter(function(x){return x.curHp>0});
+  dead.forEach(function(x){(e.grave=e.grave||[]).push(x)});
+  msg='所有敵方單位受到 '+n.value+' 點傷害'+(dead.length?'，'+dead.length+' 個陣亡':'')}
+ else if(n.effect==='shield'){p.shield=(p.shield||0)+n.value;msg='主堡護盾 +'+n.value}
+ else if(n.effect==='shield-heal'){p.shield=(p.shield||0)+n.value;p.hp+=4;
+  msg='主堡護盾 +'+n.value+'，回復 4'}
+ else if(n.effect==='draw'){msg='抽 '+draw(n.value)+' 張'}
+ else if(n.effect==='draw-cpu'){msg='抽 '+draw(n.value)+' 張，CPU +2';p.cpu+=2}
+ else return false;
+ p.cpu-=cost;s.used[id]=true;S.totalUsed=(S.totalUsed||0)+1;save();gainXp(3);
+ note('🌳 '+n.name+'：'+msg,'🌳 '+msgEn);renderCast();renderTree();
+ if(typeof render==='function')render();
+ return true}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function en(){return typeof LANG!=='undefined'&&LANG==='en'}
 function T(zh,e){return en()?e:zh}
@@ -103,9 +223,10 @@ function turnStart(){var s=st();if(!s||!on())return;
  if(has('trap-premonition')&&G.e.traps.length){G.p.shield=(G.p.shield||0)+1;
   factionBonus('trap-premonition');gainXp(1);
   note('陷阱預感：對手有 '+G.e.traps.length+' 張陷阱，護盾 +1','Trap Premonition: '+G.e.traps.length+' enemy Trap(s), Shield +1')}
+ applyFactionTurnStart();
  if(typeof render==='function')render()}
 
-/* 主動元素（同步 core applyActive） */
+/* 通用主動節點（同步 core applyActive） */
 function activate(id){var s=st();var el=EL.find(function(x){return x[0]===id});
  if(!s||!el||el[4]!=='active')return false;
  if(!on()||!spirit().battleEffects){if(typeof toast==='function')toast(T('技能樹戰局效果已關閉','Skill tree battle effects are off'));return false}
@@ -184,7 +305,7 @@ function nodeBtn(id){var n=NODE[id],el=n.el;
   (chk.reason==='prereq'?T('需前置','Prereq'):n.pointCost+' '+T('技能點','pts'))+'</button>'}
 function renderTree(){ensureZones();if(!treeZone)return;
  var sp=spirit(),pts=points(),spentPts=spent();
- treeZone.innerHTML='<h2>🌳 '+T('精靈陣營技能樹・奧義銘文','Spirit Faction Skill Tree')+'</h2>'+
+ treeZone.innerHTML='<h2>🌳 '+T('精靈陣營技能樹・奧義銘文（通用 20＋每陣營 30）','Spirit Faction Skill Tree (20 generic + 30/faction)')+'</h2>'+
  '<div>'+T('精靈 Lv.'+sp.level+'・羈絆 '+sp.bond+'・技能點 '+spentPts+'/'+pts+
   '（可用 '+(pts-spentPts)+'）','Spirit Lv.'+sp.level+' · Skill points '+spentPts+'/'+pts)+'</div>'+
  '<small>'+T('5 陣營分支 × 4 階，前置鏈習得（階 1-2 各 1 點、階 3-4 各 2 點）；技能點＝2＋等級＋羈絆/5（真見透鏡 +1）。'+
@@ -202,6 +323,34 @@ function renderTree(){ensureZones();if(!treeZone)return;
     esc(T(el[2],el[3]))+'</b> <small>'+T('階 '+NODE[id].tier,'Tier '+NODE[id].tier)+'・'+
     (el[4]==='active'?T('小奧義 '+el[5]+' CPU／每局 1 次','Art '+el[5]+' CPU, once/game'):T('被動','Passive'))+
     '・'+esc(T(el[6],el[7]))+'</small></div>'+nodeBtn(id)+'</div>'}).join('')+'</div>'}).join('');
+ /* 每陣營 30 節點 */
+ var tab=S.factionTab&&FFLAVOR[S.factionTab]?S.factionTab:sp.faction;
+ var ftree=FTREES.find(function(x){return x.id===tab});
+ treeZone.innerHTML+='<h3 style="margin:14px 0 4px">🌳 '+T('陣營技能樹（每陣營 30 節點）','Faction Trees (30 nodes each)')+'</h3>'+
+ '<div>'+T('陣營技能點 '+fSpent()+'/'+fPoints()+'（可用 '+(fPoints()-fSpent())+'）＝3＋2×等級＋羈絆/3＋勝場/5，五陣營共用池；每節點 1 點。僅精靈當前陣營節點於戰局生效。',
+  'Faction points '+fSpent()+'/'+fPoints()+'. Only current faction nodes are active in battle.')+
+ ' <button id="stRespecF">'+T('陣營樹免費洗點','Faction respec')+'</button></div>'+
+ '<div>'+FTREES.map(function(x){return '<button data-ftab="'+x.id+'"'+
+   (x.id===tab?' class="learned"':'')+'>'+esc(x.token)+' '+esc(T(x.name,x.en))+
+   ' '+(S.unlockedFaction[x.id]||[]).length+'/30'+(x.id===sp.faction?' ✦':'')+'</button>'}).join(' ')+'</div>'+
+ ftree.routes.map(function(r){
+  return '<div class="branch'+(tab===sp.faction?' res':'')+'"><b>'+esc(ftree.token)+' '+
+   esc(T(r.flavor+'・'+r.name,r.flavorEn+' · '+r.en))+'</b>'+
+   r.nodes.map(function(n,i){
+    return (i?'<p class="link">↓</p>':'')+
+    '<div class="node"><div class="ic">'+esc(n.icon)+'</div><div class="grow"><b>'+
+    esc(T(n.name,n.en))+'</b> <small>'+T('階 '+n.tier,'Tier '+n.tier)+'・'+
+    (n.kind==='active'?T('小奧義 '+n.cost+' CPU／每局 1 次','Art '+n.cost+' CPU, once/game'):T('被動','Passive'))+
+    '・'+esc(T(n.text,n.textEn))+'</small></div>'+
+    (fLearned(n.id)?'<span class="learned">✓ '+T('已習得','Learned')+'</span>'
+     :'<button data-unlock-f="'+n.id+'" '+(canUnlockF(n.id).ok?'':'disabled')+'>'+
+      (canUnlockF(n.id).reason==='prereq'?T('需前置','Prereq'):'1 '+T('技能點','pt'))+'</button>')+
+    '</div>'}).join('')+'</div>'}).join('');
+ treeZone.querySelectorAll('[data-ftab]').forEach(function(b){
+  b.onclick=function(){S.factionTab=b.getAttribute('data-ftab');save();renderTree()}});
+ treeZone.querySelectorAll('[data-unlock-f]').forEach(function(b){
+  b.onclick=function(){unlockF(b.getAttribute('data-unlock-f'))}});
+ var rsf=document.getElementById('stRespecF');if(rsf)rsf.onclick=respecF;
  treeZone.querySelectorAll('[data-unlock]').forEach(function(b){
   b.onclick=function(){unlock(b.getAttribute('data-unlock'))}});
  var chk=document.getElementById('stOn');
@@ -220,13 +369,25 @@ function renderCast(){ensureZones();if(!castZone)return;
     '<button data-cast="'+x[0]+'" '+(used||!on()?'disabled':'')+'>'+
     (used?T('已用','Used'):cost+' CPU')+'</button></div>'}).join('')
   :'<div>'+T('尚未習得主動節點，到「信使」面板精靈陣營技能樹習得。','No active nodes learned yet.')+'</div>');
+ var fact=curFactionNodes().map(function(id){return FNODE[id]})
+  .filter(function(n){return n&&n.kind==='active'});
+ if(fact.length)castZone.innerHTML+='<h3 style="margin:12px 0 4px">🌳 '+
+  T('陣營小奧義（'+FFLAVOR[spirit().faction][0]+'）','Faction Arts')+'</h3>'+
+  fact.map(function(n){var used=s&&s.used[n.id];
+   var cost=Math.max(0,n.cost-(s&&s.resonance?1:0));
+   return '<div class="node"><div class="ic">'+esc(n.icon)+'</div><div class="grow"><b>'+
+    esc(T(n.name,n.en))+'</b><small>'+esc(T(n.text,n.textEn))+'</small></div>'+
+    '<button data-cast-f="'+n.id+'" '+(used||!on()?'disabled':'')+'>'+
+    (used?T('已用','Used'):cost+' CPU')+'</button></div>'}).join('');
  castZone.querySelectorAll('[data-cast]').forEach(function(b){
-  b.onclick=function(){activate(b.getAttribute('data-cast'))}})}
+  b.onclick=function(){activate(b.getAttribute('data-cast'))}});
+ castZone.querySelectorAll('[data-cast-f]').forEach(function(b){
+  b.onclick=function(){activateF(b.getAttribute('data-cast-f'))}})}
 function renderPanel(){renderTree();renderCast()}
 
 /* ---------- 掛鉤 ---------- */
 if(typeof newGame==='function'){var _ng=newGame;
- newGame=function(){_ng();if(typeof G!=='undefined'&&G){G._el=null;st()}
+ newGame=function(){_ng();if(typeof G!=='undefined'&&G){G._el=null;st();applyFactionOpening()}
   renderPanel()}}
 if(typeof play==='function'){var _play=play;
  play=function(i){var s=st();var before=(typeof G!=='undefined'&&G)?G.p.units.length:0;
@@ -241,6 +402,10 @@ if(typeof play==='function'){var _play=play;
    u.hp=(u.hp||0)+1;u.curHp=(u.curHp!=null?u.curHp:u.hp)+1;
    factionBonus('courier-footprint');gainXp(1);
    note('信使足跡：「'+u.name+'」生命 +1','Courier Footprint: +1 Health')}
+  if(G.p.units.length>before&&!s.firstUnitDone){s.firstUnitDone=true;
+   highestPassives().forEach(function(n){if(n.effect==='first-unit-atk'&&on()&&spirit().battleEffects){
+    var fu=G.p.units[G.p.units.length-1];fu.atk=(fu.atk||0)+n.value;
+    note('陣營技能樹「'+n.name+'」：「'+fu.name+'」攻擊 +'+n.value,'Faction tree: first unit +'+n.value+' Attack')}})}
   s.lastUnits=G.p.units.length;
   if(typeof render==='function')render()}}
 if(typeof endTurn==='function'){var _et=endTurn;
@@ -280,7 +445,8 @@ if(typeof playSecretArt==='function'){var _psa=playSecretArt;
    'Secret-Art Resonance: Arts cost -1, Shield +'+sh);
   renderCast();if(typeof render==='function')render()}}
 renderPanel();
-window.OmniElements={list:EL,branches:BR,activate:activate,unlock:unlock,respec:respec,
+window.OmniElements={list:EL,branches:BR,factionTrees:FTREES,activate:activate,activateF:activateF,
+ unlock:unlock,unlockF:unlockF,respec:respec,respecF:respecF,fPoints:fPoints,fSpent:fSpent,fLearned:fLearned,
  points:points,spent:spent,learned:learned,state:function(){return S},
  enabled:on,setEnabled:function(v){S.enabled=!!v;save();renderPanel()}};
 })();

@@ -1,9 +1,10 @@
 # 精靈陣營技能樹・奧義銘文 Spirit Faction Skill Tree
 
-> 2026-12-15 改版：二十種獨創元素不再是獨立浮動面板，改為**萬能精靈（荷米斯）陣營技能樹**的奧義內容，
-> 並強化精靈能力。設計主軸：信使郵務 × 封緘（Seal）× 維度 × 主堡（Core Bastion）× 奉獻（Devotion）。
+> 2026-12-15 改版：二十種獨創元素改為**通用 20 節點**，另加**每陣營 30 節點**（5 陣營 × 3 路線 × 10 階），
+> 合計 **170 節點**的萬能精靈（荷米斯）陣營技能樹奧義內容，並強化精靈能力。
+> 設計主軸：信使郵務 × 封緘（Seal）× 維度 × 主堡（Core Bastion）× 奉獻（Devotion）。
 
-## 結構：5 陣營分支 × 4 階＝20 節點
+## 通用 20 節點：5 分支 × 4 階
 
 | 分支 | 階 1 | 階 2 | 階 3 | 階 4（奧義銘文） |
 |---|---|---|---|---|
@@ -16,6 +17,18 @@
 節點效果同改版前二十元素（見核心 `src/elements/omni-elements.mjs` 中英說明）：
 自動節點＝被動（每回合至多 1 次）；主動節點＝**小奧義**，於「奧義・覺醒」面板施放，每局 1 次付 CPU，
 條件不符不扣費、不消耗次數。
+
+## 每陣營 30 節點：3 路線 × 10 階（五陣營各 30）
+
+每陣營三條路線——**攻勢／守護／奧義**——各 10 階前置鏈，名稱依陣營風味
+（如奧林匹斯雷霆／榮光／神殿、維度信使郵路／信物／維度，階名萌芽→奧義）：
+
+- 階 3/6/9/10＝主動小奧義（攻勢傷害／全體傷害、守護護盾／護盾＋回復、奧義抽牌／抽牌＋CPU，數值隨階成長）；
+  其餘階＝被動（開局護盾／CPU、首單位攻擊、回合開始攻擊／回復／條件護盾）。
+- **同路線僅最高階被動生效**，避免 30 節點疊加失衡；主動節點每局各 1 次付 CPU，奧義共鳴費用 -1 同樣適用。
+- **陣營技能點＝3＋2×精靈等級＋羈絆/3＋勝場/5**（五陣營共用池，每節點 1 點，免費洗點；
+  Lv.1 起步 5 點，Lv.8＋羈絆 10＋勝 25 約 27 點，接近完成一陣營）。
+- 僅精靈**當前陣營**的節點於戰局生效；其他陣營可先行投資，技能樹以陣營頁籤切換檢視（各顯示 x/30），換陣營即切換生效樹。
 
 ## 習得與強化精靈
 
@@ -32,8 +45,9 @@
 
 ## 實作
 
-- 核心：`src/elements/omni-elements.mjs`（`ELEMENTS`／`SKILL_BRANCHES`／`skillPoints`／`canUnlock`／
-  `unlockNode`／`resonanceCost`／`resonanceShield`／`applyActive`，含共鳴費用與陣營護盾選項）
+- 核心：`src/elements/omni-elements.mjs`（通用 `ELEMENTS`／`SKILL_BRANCHES`／`skillPoints`／`canUnlock`／
+  `unlockNode`／`applyActive`；陣營 `FACTION_TREES`／`factionPoints`／`canUnlockFaction`／
+  `unlockFactionNode`／`highestPassives`／`applyFactionActive`；共鳴 `resonanceCost`／`resonanceShield`）
 - 精靈核心：`src/spirit/omni-spirit.mjs`（`spiritEquipSlots` Lv.8 三欄、真見透鏡技能點）
 - 競技場：`arena/elements.js`（技能樹＋奧義銘文 UI，掛鉤 `newGame/play/endTurn/render/playSecretArt`，
   不改規則結算；提示走 toast 非彈窗；中英同步）；`arena/spirit.js` 同步三欄與 `gainXp` 匯出

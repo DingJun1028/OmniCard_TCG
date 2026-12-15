@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { ELEMENTS, elementById, chainDraws, reversePostage, sealEchoShield,
   heartbeatHeals, footprintBonus, alphaOmegaReady, applyActive,
   SKILL_BRANCHES, STARTER_NODES, skillPoints, spentPoints, canUnlock, unlockNode,
-  resonanceCost, resonanceShield } from '../src/elements/omni-elements.mjs';
+  resonanceCost, resonanceShield, FACTION_TREES, ALL_FACTION_NODES, factionNodeById,
+  factionPoints, factionSpent, canUnlockFaction, unlockFactionNode, highestPassives,
+  applyFactionActive } from '../src/elements/omni-elements.mjs';
 
 /* 恰好 20 種、id 唯一、9 自動＋11 主動、中英齊全 */
 assert.equal(ELEMENTS.length, 20);
@@ -106,4 +108,41 @@ for (const hook of ['skillTreeZone', 'skillCastZone', 'panel-rpg', 'panel-arts',
   'playSecretArt', 'resonance', 'unlock', 'respec', '精靈陣營技能樹'])
   assert.ok(arena.includes(hook), `arena 缺技能樹 ${hook}`);
 
-console.log('test-omni-elements: spirit faction skill tree 20 nodes OK');
+/* 每陣營 30 節點：5 陣營 × 3 路線 × 10 階，合計 150＋通用 20＝170 */
+assert.equal(FACTION_TREES.length, 5);
+for (const t of FACTION_TREES) {
+  assert.equal(t.routes.length, 3);
+  assert.equal(t.routes.reduce((n, r) => n + r.nodes.length, 0), 30, t.id + ' 應 30 節點');
+  for (const r of t.routes) {
+    assert.equal(r.nodes.length, 10);
+    r.nodes.forEach((nd, i) => {
+      assert.equal(nd.tier, i + 1); assert.equal(nd.faction, t.id); assert.equal(nd.route, r.id);
+      assert.equal(nd.prereq, i ? r.nodes[i-1].id : null);
+      assert.equal(nd.kind, [3,6,9,10].includes(nd.tier) ? 'active' : 'passive');
+      assert.ok(nd.name && nd.en && nd.text && nd.textEn);
+    });
+  }
+}
+assert.equal(ALL_FACTION_NODES.length, 150);
+assert.equal(new Set(ALL_FACTION_NODES.map((x) => x.id)).size, 150);
+assert.equal(ELEMENTS.length + ALL_FACTION_NODES.length, 170);
+assert.equal(factionPoints(1, 0, 0), 5);
+assert.equal(factionPoints(8, 10, 25), 27);
+let fu = {};
+assert.equal(canUnlockFaction(fu, 'courier-offense-2', 5).reason, 'prereq');
+assert.ok(unlockFactionNode(fu, 'courier-offense-1', 5).ok);
+assert.ok(unlockFactionNode(fu, 'courier-offense-2', 5).ok);
+assert.equal(factionSpent(fu), 2);
+assert.equal(highestPassives(['courier-offense-1', 'courier-offense-2']).length, 1, '同路線僅最高階');
+assert.equal(highestPassives(['courier-offense-1', 'courier-guard-1']).length, 2);
+s = mk(); r = applyFactionActive(s, 'olympus-offense-10', { resonance: true });
+assert.ok(r.ok && r.cost === 4 && s.e.units.length === 0, '陣營奧義全體傷害＋共鳴減費');
+s = mk(); r = applyFactionActive(s, 'asgard-guard-10');
+assert.ok(r.ok && s.p.shield === 6 && s.p.hp === 16 && s.p.cpu === 5);
+s = mk(); r = applyFactionActive(s, 'courier-arcane-10');
+assert.ok(r.ok && s.p.hand.length === 4, '抽 3（牌組僅 2）');
+assert.equal(applyFactionActive(mk(), 'courier-offense-1').ok, false, '被動不可施放');
+for (const hook of ['FTREES', 'unlockF', 'activateF', '每陣營 30', 'data-ftab'])
+  assert.ok(arena.includes(hook), `arena 缺陣營樹 ${hook}`);
+
+console.log('test-omni-elements: spirit faction skill tree 170 nodes (20 generic + 30x5) OK');

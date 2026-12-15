@@ -92,6 +92,130 @@ export const resonanceCost = (cost, resonance) => Math.max(0, cost - (resonance 
 export const resonanceShield = (unlocked = []) =>
   new Set(unlocked.map((id) => elementById(id)?.branch).filter(Boolean)).size;
 
+/* ---------- 每陣營 30 節點：3 路線（攻勢／守護／奧義）× 10 階 ----------
+   階 3/6/9/10 為主動小奧義，其餘被動（開局／回合開始；同路線僅最高階被動生效，避免疊加失衡）。
+   僅精靈當前陣營的節點於戰局生效；其他陣營可先行投資，換陣營即切換。 */
+export const FACTION_ROUTES = [
+  { id:'offense', name:'攻勢', en:'Offense' },
+  { id:'guard', name:'守護', en:'Guard' },
+  { id:'arcane', name:'奧義', en:'Arcane' },
+];
+const FACTION_FLAVOR = {
+  olympus:{ name:'奧林匹斯', en:'Olympus', token:'⚡', routes:['雷霆','榮光','神殿'], routesEn:['Thunder','Glory','Temple'] },
+  asgard:{ name:'阿斯嘉', en:'Asgard', token:'ᚱ', routes:['盧恩','霜寒','英靈'], routesEn:['Rune','Frost','Einherjar'] },
+  heliopolis:{ name:'太陽城', en:'Heliopolis', token:'☀', routes:['日輪','審判','新生'], routesEn:['Sun Disc','Judgment','Rebirth'] },
+  takamagahara:{ name:'高天原', en:'Takamagahara', token:'⛩', routes:['夜櫻','鳥居','霓虹'], routesEn:['Night Sakura','Torii','Neon'] },
+  courier:{ name:'維度信使', en:'Dimension Courier', token:'✉', routes:['郵路','信物','維度'], routesEn:['Post Road','Token','Dimension'] },
+};
+const TIER_TITLES = ['萌芽','修習','銘刻','精進','熟練','專精','大師','宗師','傳承','奧義'];
+const TIER_TITLES_EN = ['Spark','Study','Inscription','Advance','Mastery','Expertise','Master','Grandmaster','Legacy','Secret Art'];
+/* 效果模板：[kind, effect, value(tier), cost, text, textEn]；value 隨階成長 */
+function factionEffect(route, tier) {
+  const v = Math.ceil(tier / 3); // 1,1,1,2,2,2,3,3,3,4
+  const active = [3,6,9,10].includes(tier);
+  if (route === 'offense') {
+    if (active) return tier === 10
+      ? { kind:'active', effect:'damage-all', value:3, cost:5, text:'對所有敵方單位造成 3 點傷害。每局 1 次。', textEn:'Deal 3 damage to all enemy units. Once/game.' }
+      : { kind:'active', effect:'damage', value:v+1, cost:v+1, text:`對隨機敵方單位造成 ${v+1} 點傷害。每局 1 次。`, textEn:`Deal ${v+1} damage to a random enemy unit. Once/game.` };
+    return tier % 2
+      ? { kind:'passive', effect:'turn-atk', value:v, text:`回合開始隨機我方單位本回合攻擊 +${v}（同路線僅最高階生效）。`, textEn:`Turn start: random friendly unit +${v} Attack (highest tier in route only).` }
+      : { kind:'passive', effect:'first-unit-atk', value:v, text:`本局首個單位攻擊 +${v}（同路線僅最高階生效）。`, textEn:`First unit +${v} Attack (highest tier in route only).` };
+  }
+  if (route === 'guard') {
+    if (active) return tier === 10
+      ? { kind:'active', effect:'shield-heal', value:6, cost:5, text:'主堡護盾 +6 並回復 4。每局 1 次。', textEn:'Shield +6 and heal 4. Once/game.' }
+      : { kind:'active', effect:'shield', value:v+2, cost:v, text:`主堡護盾 +${v+2}。每局 1 次。`, textEn:`Bastion Shield +${v+2}. Once/game.` };
+    return tier % 2
+      ? { kind:'passive', effect:'opening-shield', value:v, text:`開局主堡護盾 +${v}（同路線僅最高階生效）。`, textEn:`Start: Bastion Shield +${v} (highest tier in route only).` }
+      : { kind:'passive', effect:'turn-heal', value:v, text:`主堡 ≤15：回合開始回復 ${v}（同路線僅最高階生效）。`, textEn:`Bastion ≤15: heal ${v} at turn start (highest tier in route only).` };
+  }
+  if (active) return tier === 10
+    ? { kind:'active', effect:'draw-cpu', value:3, cost:5, text:'抽 3 張，本回合 CPU +2。每局 1 次。', textEn:'Draw 3, +2 CPU this turn. Once/game.' }
+    : { kind:'active', effect:'draw', value:v, cost:v+1, text:`抽 ${v} 張。每局 1 次。`, textEn:`Draw ${v}. Once/game.` };
+  return tier % 2
+    ? { kind:'passive', effect:'opening-cpu', value:Math.min(2,v), text:`首回合 CPU +${Math.min(2,v)}（同路線僅最高階生效）。`, textEn:`First turn +${Math.min(2,v)} CPU (highest tier in route only).` }
+    : { kind:'passive', effect:'turn-shield-cond', value:v, text:`環境存在或對手有陷阱：回合開始護盾 +${v}（同路線僅最高階生效）。`, textEn:`Environment or enemy Trap: +${v} Shield at turn start (highest tier in route only).` };
+}
+export const FACTION_TREES = Object.entries(FACTION_FLAVOR).map(([fid, f]) => ({
+  id: fid, name: f.name, en: f.en, token: f.token,
+  routes: FACTION_ROUTES.map((r, ri) => ({
+    ...r, flavor: f.routes[ri], flavorEn: f.routesEn[ri],
+    nodes: Array.from({ length: 10 }, (_, i) => {
+      const tier = i + 1, fx = factionEffect(r.id, tier);
+      return { id:`${fid}-${r.id}-${tier}`, faction:fid, route:r.id, tier,
+        prereq: tier > 1 ? `${fid}-${r.id}-${tier-1}` : null, pointCost:1,
+        name:`${f.routes[ri]}${TIER_TITLES[i]}`, en:`${f.routesEn[ri]} ${TIER_TITLES_EN[i]}`,
+        icon:f.token, ...fx };
+    }),
+  })),
+}));
+export const ALL_FACTION_NODES = FACTION_TREES.flatMap((t) => t.routes.flatMap((r) => r.nodes));
+export const factionNodeById = (id) => ALL_FACTION_NODES.find((n) => n.id === id) || null;
+/* 陣營技能點（五陣營共用池）：3＋2×等級＋羈絆/3＋勝場/5；每節點 1 點，免費洗點 */
+export const factionPoints = (level = 1, bond = 0, wins = 0) =>
+  3 + 2 * Math.max(1, level | 0) + Math.floor(Math.max(0, bond | 0) / 3) + Math.floor(Math.max(0, wins | 0) / 5);
+export const factionSpent = (unlockedByFaction = {}) =>
+  Object.values(unlockedByFaction).reduce((n, arr) => n + (arr?.length || 0), 0);
+export function canUnlockFaction(unlockedByFaction, id, totalPoints) {
+  const n = factionNodeById(id);
+  if (!n) return { ok:false, reason:'unknown' };
+  const cur = unlockedByFaction[n.faction] || [];
+  if (cur.includes(id)) return { ok:false, reason:'learned' };
+  if (n.prereq && !cur.includes(n.prereq)) return { ok:false, reason:'prereq', prereq:n.prereq };
+  if (factionSpent(unlockedByFaction) + 1 > totalPoints) return { ok:false, reason:'points' };
+  return { ok:true };
+}
+export function unlockFactionNode(unlockedByFaction, id, totalPoints) {
+  const chk = canUnlockFaction(unlockedByFaction, id, totalPoints);
+  if (!chk.ok) return chk;
+  const n = factionNodeById(id);
+  (unlockedByFaction[n.faction] = unlockedByFaction[n.faction] || []).push(id);
+  return { ok:true, spent:factionSpent(unlockedByFaction) };
+}
+/* 同路線僅最高階被動生效 */
+export function highestPassives(unlockedIds = []) {
+  const best = {};
+  for (const id of unlockedIds) { const n = factionNodeById(id);
+    if (n && n.kind === 'passive' && (!best[n.route] || n.tier > best[n.route].tier)) best[n.route] = n; }
+  return Object.values(best);
+}
+/* 陣營主動小奧義結算（opts 同 applyActive：resonance 費用 -1） */
+export function applyFactionActive(state, id, opts = {}) {
+  const n = factionNodeById(id);
+  if (!n || n.kind !== 'active') return { ok:false, reason:'not-active' };
+  const { p, e } = state;
+  const cost = resonanceCost(n.cost, opts.resonance);
+  if ((p.cpu || 0) < cost) return { ok:false, reason:'cpu' };
+  const rng = opts.rng || Math.random;
+  let note = '';
+  switch (n.effect) {
+    case 'damage': {
+      if (!e.units.length) return { ok:false, reason:'no-unit' };
+      const u = e.units[Math.floor(rng() * e.units.length)];
+      u.curHp = (u.curHp ?? u.hp ?? 1) - n.value;
+      note = `「${u.name}」受到 ${n.value} 點傷害`;
+      if (u.curHp <= 0) { e.units.splice(e.units.indexOf(u),1); (e.grave=e.grave||[]).push(u); note += '，陣亡'; }
+      break; }
+    case 'damage-all': {
+      if (!e.units.length) return { ok:false, reason:'no-unit' };
+      e.units.forEach((u) => { u.curHp = (u.curHp ?? u.hp ?? 1) - n.value; });
+      const dead = e.units.filter((u) => u.curHp <= 0);
+      e.units = e.units.filter((u) => u.curHp > 0);
+      dead.forEach((u) => (e.grave=e.grave||[]).push(u));
+      note = `所有敵方單位受到 ${n.value} 點傷害${dead.length ? `，${dead.length} 個陣亡` : ''}`;
+      break; }
+    case 'shield': p.shield = (p.shield||0) + n.value; note = `主堡護盾 +${n.value}`; break;
+    case 'shield-heal': p.shield = (p.shield||0) + n.value; p.hp += 4;
+      note = `主堡護盾 +${n.value}，回復 4`; break;
+    case 'draw': note = `抽 ${drawCards(p, n.value, opts.markSeen)} 張`; break;
+    case 'draw-cpu': { const d = drawCards(p, n.value, opts.markSeen); p.cpu += 2;
+      note = `抽 ${d} 張，CPU +2`; break; }
+    default: return { ok:false, reason:'unknown' };
+  }
+  p.cpu -= cost;
+  return { ok:true, note, cost };
+}
+
 /* ---------- 自動元素判定（純函式） ---------- */
 export const chainDraws = (playedThisTurn, already) => !already && playedThisTurn >= 3;
 export const reversePostage = (playedThisTurn) => playedThisTurn === 0;
