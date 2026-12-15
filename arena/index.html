@@ -132,16 +132,43 @@ button,select,input{min-height:44px}#bottomnav button{min-height:52px}
 .skiplink{position:fixed;left:12px;top:-60px;z-index:100;background:#ffd76a;color:#111827;padding:10px 14px;border-radius:8px;font-weight:800}.skiplink:focus{top:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){button,select,input,.zone,.card,.acard{border:1px solid CanvasText}:focus-visible{outline-color:Highlight}}
+
+/* QA3 2026-12-15: hand no-overlap scroll, fullscreen opaque panels, disabled grayscale, contrast, title nowrap */
+h1{white-space:nowrap;font-size:clamp(15px,4.6vw,17px)}
+#topbar{min-width:0}#topbar h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#status{white-space:nowrap;font-size:12px}#endturn{white-space:nowrap;padding:10px 14px;flex:none}
+.panel{inset:0 0 56px 0;max-height:none;background:#05070f;border-bottom:0;border-radius:0;box-shadow:none;padding:14px 12px 96px}
+.panel select{width:100%;box-sizing:border-box}
+#hand{display:flex;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;align-items:flex-end;gap:8px;padding:16px 76px 12px 8px;min-height:0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#hand .card{width:96px;flex:0 0 96px;margin-left:0;scroll-snap-align:start;overflow-wrap:anywhere}
+#hand .card:first-child{margin-left:0}
+#hand .card:hover,#hand .card.sel{transform:translateY(-8px) scale(1.03)}
+#hand .card b{display:block;line-height:1.3}
+.zone>h2{line-height:1.45;overflow-wrap:anywhere}
+#battlefield .zone:last-of-type h2{font-size:12px}
+button:disabled{background:#334155!important;color:#cbd5e1!important;opacity:.65;cursor:not-allowed;box-shadow:none!important;filter:grayscale(.7)}
+.zone h2{color:#b9c8ff}#etraps,#ptraps{color:#c4b5fd}
+.acard.unseen{opacity:.78}.acard .ph{color:#cbd5e1;background:#1e293b}
+.rw{color:#cbd5e1}.collbar{height:16px;background:#334155}
+#eunits,#punits{border:1px dashed #3b4a7a;border-radius:12px;padding:8px;box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 calc(33.33% - 1px),rgba(71,85,155,.35) calc(33.33% - 1px) 33.33%)}
+#eunits:empty::after,#punits:empty::after{color:#a8b6d8}
+#hand:empty::after{color:#cbd5e1}
+input[type=file]{background:#16204a;color:#eef;max-width:100%;box-sizing:border-box;border-radius:8px;padding:8px}
+input[type=checkbox]{min-height:20px;width:20px;height:20px;vertical-align:middle}
+.panel label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px}
+#album{padding-bottom:72px}
+.building button{white-space:normal}
+#log{min-height:120px}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
 <main id="battlefield">
 <div class="zone"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span id="eshield" aria-label="對手主堡護盾"></span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
 <div class="zone" id="envzone"><h2>環境（全場共用）</h2><div id="env">無</div></div>
-<div class="zone"><h2>我方 主堡 <span class="hp" id="php" aria-label="我方主堡生命">30</span> <span id="pshield" aria-label="我方主堡護盾"></span> CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
+<div class="zone"><h2>我方 主堡 <span class="hp" id="php" aria-label="我方主堡生命">30</span> <span id="pshield" aria-label="我方主堡護盾"></span> 費用 CPU <span id="cpu"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
 <div class="zone"><h2>手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）</h2><div id="hand"></div></div>
 
-<div id="attackrow"><button onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
+<div id="attackrow"><button id="attackbtn" disabled onclick="attackBastion()">攻擊主堡</button> <span id="mytitle"></span>
 </div>
 </main>
 <section class="panel" id="panel-campaign"><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
@@ -193,10 +220,10 @@ button,select,input{min-height:44px}#bottomnav button{min-height:52px}
 <input type="range" id="replayslider" min="0" max="0" value="0" oninput="replaySeek(this.value)" style="width:100%"></div>
 <div class="log" id="log"></div></section>
 <section class="panel" id="panel-settings"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
-<label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池（sets/omnicard-68）</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池（sets/dimension-courier-124）</option><option value="cc01">CC01 低稀有度 24 張（sets/courier-commons）</option></select></label>
+<label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池</option><option value="cc01">CC01 低稀有度 24 張</option></select></label>
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
 <label>預組 <select id="deck"><option value="">隨機組牌</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option><option value="olympus-124">124 預組・奧林匹斯全神協同</option><option value="valhalla-124">124 預組・瓦爾哈拉諸神黃昏</option><option value="heliopolis-124">124 預組・赫利奧波利斯審判</option><option value="takamagahara-124">124 預組・高天原霓虹幕府</option></select></label>
-<button onclick="CAMP_STAGE=null;newGame()">新對局</button></div></section>
+<button onclick="CAMP_STAGE=null;newGame();goBattlefield()">新對局</button></div></section>
 <div id="carddetail" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
 
 <nav id="bottomnav" aria-label="主要功能"><div class="inner">
@@ -210,6 +237,7 @@ button,select,input{min-height:44px}#bottomnav button{min-height:52px}
 </div></nav>
 <script>
 function showPanel(id,btn){document.querySelectorAll('.panel').forEach(p=>{const open=p.id===id;p.classList.toggle('open',open);p.setAttribute('aria-hidden',String(!open))});document.querySelectorAll('#bottomnav button').forEach(b=>{b.classList.toggle('on',b===btn);if(b===btn)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg()}
+function goBattlefield(){showPanel(null,document.querySelector('#bottomnav button'));window.scrollTo(0,0)}
 </script>
 
 <script src="card-thumbs.js"></script>
@@ -558,7 +586,7 @@ function cardHtml(c,onclick,extra=''){const d=disp(c),en=LANG==='en';
   :effAtk(c)+'/'+(c.curHp??c.hp)+(c.equipment&&equipList(c).length?tr('（上限 '+effMaxHp(c)+'）',' (max '+effMaxHp(c)+')'):'');
  const eq=c.equipment&&equipList(c).length?'<br>'+(en?'Equipped: ':'裝備：')+equipList(c).map(x=>dispName(x)).join(en?', ':'、'):'';
  return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}" onclick="${onclick}" title="${d.text.replace(/"/g,'&quot;')}">${cardImg(c)}<b>${d.name}</b><br>${d.type} ${en?'Cost':'費'}${effCost(c)}${c.sealed?(en?' (Seal +2)':'（封緘+2）'):''} ${stat}${c.armor?(en?' Armor':' 護甲')+c.armor:''}${c.awakened?(en?' Awakened':' 覺醒'):''} ${c.rarity}<br>${d.kw}<br>${d.text.slice(0,en?90:40)}${eq}</span>`}
-function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('eshield').textContent=G.e.shield?tr('護盾 '+G.e.shield,'Shield '+G.e.shield):'';$('pshield').textContent=G.p.shield?tr('護盾 '+G.p.shield,'Shield '+G.p.shield):'';$('edeck').textContent=G.e.deck.length;
+function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('eshield').textContent='🛡'+(G.e.shield||0);$('pshield').textContent='🛡'+(G.p.shield||0);const _ab=$('attackbtn');if(_ab)_ab.disabled=!(sel>=0&&G.p.units[sel]&&!G.p.units[sel].sick&&!G.p.units[sel].atkd&&kind(G.p.units[sel])!=='junaikey'&&!G.winner);$('edeck').textContent=G.e.deck.length;
  $('ehand').textContent=G.e.hand.length;$('pdeck').textContent=G.p.deck.length;$('cpu').textContent=G.p.cpu+'/'+G.p.cpuMax;
  $('status').textContent=G.winner?winnerText(G.winner):tr('第 '+G.turn+' 回合','Turn '+G.turn);
  $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`)).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
@@ -677,7 +705,7 @@ renderCollection();
 
 const UI_EN=[['h1','OmniCard TCG Arena'],['title','OmniCard TCG Arena']];
 const ARENA_UI_EN={'萬能卡牌 TCG 競技場':'OmniCard TCG Arena','語言/Language':'Language','卡池':'Card Pool','模式':'Mode','預組':'Deck','新對局':'New Game','結束回合':'End Turn','攻擊主堡':'Attack Core Bastion','打出奧義':'Play Secret Art','匯出收藏 JSON':'Export Collection JSON','重置收藏':'Reset Collection','開始關卡':'Start Stage','關卡':'Stage','正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）':'Campaign Stages (Prologue + 8 Chapters + 25 Installments = 34 stages, unlock in order)','對手':'Opponent','我方':'You','主堡':'Core Bastion','牌組':'Deck','手牌':'Hand','環境':'Environment','無':'None','手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）':'Hand (click to play; for equipment, click it then a friendly unit; select a unit then click an enemy unit / Core Bastion to attack)','六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）':'Six Secret Arts (separate deck, 1 per deck, outside the 30-card main deck)','覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）':'Awakening Zone (Dimension Courier separate zone, 4 cards, not in main deck; base in play + pay to stance-shift, damage taken is kept)','關閉':'Close',
- 'OmniCard 68 卡池（sets/omnicard-68）':'OmniCard 68 Pool (sets/omnicard-68)','維度信使 26 張試玩':'Dimension Courier 26 Trial','DC01 31 張 MVP':'DC01 31 MVP','DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）':'DC02 Olympus Storm (9 exclusive + DC01 base)','DC03 深海霸主（專屬 7＋DC01 基礎）':'DC03 Deep Sea Overlord (7 exclusive + DC01 base)','DC04 星穹裁決（專屬 6＋DC01 基礎）':'DC04 Celestial Judgment (6 exclusive + DC01 base)','DC05 聖火守護（專屬 6＋DC01 基礎）':'DC05 Sacred Flame Guardian (6 exclusive + DC01 base)','NS01 瓦爾哈拉（專屬 16＋DC01 基礎）':'NS01 Valhalla (16 exclusive + DC01 base)','EG01 赫利奧波利斯（專屬 16＋DC01 基礎）':'EG01 Heliopolis (16 exclusive + DC01 base)','TK01 高天原（專屬 16＋DC01 基礎）':'TK01 Takamagahara (16 exclusive + DC01 base)','維度信使 124 全池（sets/dimension-courier-124）':'Dimension Courier 124 Full Pool (sets/dimension-courier-124)','OmniCard 正典（主堡30/陷阱2）':'OmniCard Canon (Core Bastion 30 / Traps 2)','維度信使（主堡25/陷阱3）':'Dimension Courier (Core Bastion 25 / Traps 3)','隨機組牌':'Random Deck','DC01 預組・奧林匹斯三神協同':'DC01 Deck · Olympus Triad Synergy','DC01 預組・鐵壁特快':'DC01 Deck · Ironwall Express','DC01 預組・日珥信標':'DC01 Deck · Prominence Beacon','DC01 預組・冥河引渡':'DC01 Deck · Styx Ferry','124 預組・奧林匹斯全神協同':'124 Deck · Olympus Full Pantheon','124 預組・瓦爾哈拉諸神黃昏':'124 Deck · Valhalla Ragnarok','124 預組・赫利奧波利斯審判':'124 Deck · Heliopolis Judgment','124 預組・高天原霓虹幕府':'124 Deck · Takamagahara Neon Shogunate','一式・真見（5 費）':'Art I · True Sight (5 Cost)','二式・善緣（6 費）':'Art II · Benevolent Bond (6 Cost)','三式・美詠（6 費）':'Art III · Hymn of Beauty (6 Cost)','四式・信約（7 費）':'Art IV · Covenant of Trust (7 Cost)','五式・通達（7 費）':'Art V · Mastery of Connection (7 Cost)','六式・終始歸一（8 費）':'Art VI · Unity of Beginning and End (8 Cost)'};
+ 'OmniCard 68 卡池':'OmniCard 68 Pool','維度信使 26 張試玩':'Dimension Courier 26 Trial','DC01 31 張 MVP':'DC01 31 MVP','DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）':'DC02 Olympus Storm (9 exclusive + DC01 base)','DC03 深海霸主（專屬 7＋DC01 基礎）':'DC03 Deep Sea Overlord (7 exclusive + DC01 base)','DC04 星穹裁決（專屬 6＋DC01 基礎）':'DC04 Celestial Judgment (6 exclusive + DC01 base)','DC05 聖火守護（專屬 6＋DC01 基礎）':'DC05 Sacred Flame Guardian (6 exclusive + DC01 base)','NS01 瓦爾哈拉（專屬 16＋DC01 基礎）':'NS01 Valhalla (16 exclusive + DC01 base)','EG01 赫利奧波利斯（專屬 16＋DC01 基礎）':'EG01 Heliopolis (16 exclusive + DC01 base)','TK01 高天原（專屬 16＋DC01 基礎）':'TK01 Takamagahara (16 exclusive + DC01 base)','維度信使 124 全池':'Dimension Courier 124 Full Pool','OmniCard 正典（主堡30/陷阱2）':'OmniCard Canon (Core Bastion 30 / Traps 2)','維度信使（主堡25/陷阱3）':'Dimension Courier (Core Bastion 25 / Traps 3)','隨機組牌':'Random Deck','DC01 預組・奧林匹斯三神協同':'DC01 Deck · Olympus Triad Synergy','DC01 預組・鐵壁特快':'DC01 Deck · Ironwall Express','DC01 預組・日珥信標':'DC01 Deck · Prominence Beacon','DC01 預組・冥河引渡':'DC01 Deck · Styx Ferry','124 預組・奧林匹斯全神協同':'124 Deck · Olympus Full Pantheon','124 預組・瓦爾哈拉諸神黃昏':'124 Deck · Valhalla Ragnarok','124 預組・赫利奧波利斯審判':'124 Deck · Heliopolis Judgment','124 預組・高天原霓虹幕府':'124 Deck · Takamagahara Neon Shogunate','一式・真見（5 費）':'Art I · True Sight (5 Cost)','二式・善緣（6 費）':'Art II · Benevolent Bond (6 Cost)','三式・美詠（6 費）':'Art III · Hymn of Beauty (6 Cost)','四式・信約（7 費）':'Art IV · Covenant of Trust (7 Cost)','五式・通達（7 費）':'Art V · Mastery of Connection (7 Cost)','六式・終始歸一（8 費）':'Art VI · Unity of Beginning and End (8 Cost)'};
 function applyLang(){document.documentElement.lang=LANG==='en'?'en':'zh-TW';document.title=tr('萬能卡牌 TCG 競技場','OmniCard TCG Arena');
  const skip=new Set(['log','album','hand','eunits','punits','rewards','dropbox','secretinfo','awakeninfo','awakenbtns','campinfo','campobj','collinfo','status','etraps','ptraps','mytitle','secrethint','carddetailbody']);
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('script,style')||[...skip].some(id=>p.closest('#'+id)))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
@@ -708,7 +736,7 @@ function renderCampaign(){const sel=$('campaign');if(!sel)return;const cur=sel.v
 function campObj(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;$('campobj').textContent=LANG==='en'?('Objective: '+stageObjText(s)+' | Reward: Unlock the next stage + collection drop (settled as usual) | Source: '+(s.source.startsWith('docs/')?s.source:'Novel Complete Collection, Part 6 (25 installments, Google Docs, 2026-12-14)')):('目標：'+s.objective+'｜獎勵：'+s.reward+'｜來源：'+s.source)}
 function startCampaign(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;startDialogue(s,'pre',true,()=>beginCampaign(s))}
 function beginCampaign(s){
- $('pool').value=s.pool;$('mode').value=s.mode;$('deck').value=s.deck||'';CAMP_STAGE=s;newGame();
+ $('pool').value=s.pool;$('mode').value=s.mode;$('deck').value=s.deck||'';CAMP_STAGE=s;newGame();goBattlefield();
  G.e.hp=s.enemyHp;log('【關卡 '+s.order+'/34】'+s.title+' — '+s.objective,'[Stage '+s.order+'/34] '+STAGE_EN[s.id].title+' — '+STAGE_EN[s.id].objective);render()}
 function campaignOnEnd(win){if(!CAMP_STAGE)return;const s=CAMP_STAGE;CAMP_STAGE=null;
  CAMP.attempts[s.id]=(CAMP.attempts[s.id]||0)+1;
@@ -841,7 +869,7 @@ function renderRpg(){if(!$('rpginfo'))return;ensureQuests();const L=levelFromXp(
   const enc=ENCOUNTERS.find(e=>e.x===x&&e.y===y),obs=OBSTACLES.some(o=>o[0]===x&&o[1]===y),here=RPG.map.x===x&&RPG.map.y===y;
   return `<div class="cell ${enc?'enc':''} ${obs?'obs':''} ${here?'here':''}" onclick="moveToCell(${x},${y})" title="${enc?enc.name:''}">${here?'🪽':enc?'⚔':obs?'▦':''}</div>`}).join('');
  const r=RPG.slg.resources;
- $('slginfo').textContent='郵資 '+r.postage+'・建材 '+r.material+'・聲望 '+r.renown+'・同盟 '+RPG.slg.faction+'（聲望 '+(RPG.slg.reputation[RPG.slg.faction]||0)+'）・已解鎖卡包池：'+unlockedPackPools().join('、');
+ $('slginfo').textContent='郵資 '+r.postage+'・建材 '+r.material+'・聲望 '+r.renown+'・同盟 '+RPG.slg.faction+'（聲望 '+(RPG.slg.reputation[RPG.slg.faction]||0)+'）・已解鎖卡包池：'+unlockedPackPools().map(id=>({codex53:'正典 53',courier124:'維度信使 124',faction:'陣營包',stage76:'專屬 76',all192:'全池 192'}[id]||id)).join('、');
  $('buildings').innerHTML=BUILDINGS.map(b=>{const lv=RPG.slg.buildings[b.id];
   return `<div class="building"><span><b>${b.name} Lv.${lv}</b><br><small>${b.desc}</small></span><button ${lv>=b.max?'disabled':''} onclick="upgradeBuildingUI('${b.id}')">${lv>=b.max?'滿級':'升級（郵資'+40*lv+'/建材'+30*lv+'/聲望'+10*(lv-1)+'）'}</button></div>`}).join('');
  $('factionsel').innerHTML=FACTIONS.map(f=>`<option ${f===RPG.slg.faction?'selected':''}>${f}</option>`).join('');

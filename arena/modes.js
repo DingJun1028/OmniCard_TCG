@@ -59,7 +59,7 @@ function startBattle(pool,mode,deck,enemyHp,label){
 try{
 if($('pool'))$('pool').value=pool; if($('mode'))$('mode').value=mode; if($('deck'))$('deck').value=deck||'';
 if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
-if(typeof newGame==='function')newGame();
+if(typeof newGame==='function')newGame(); if(typeof goBattlefield==='function')goBattlefield();
 if(typeof G!=='undefined'&&G&&enemyHp){G.e.hp=enemyHp}
 if(typeof log==='function')log('敵主堡 '+enemyHp,'['+label+'] Enemy Core Bastion '+enemyHp);
 if(typeof render==='function')render();

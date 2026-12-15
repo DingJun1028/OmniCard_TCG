@@ -35,4 +35,4 @@
 ## 路線
 M1 骨架與正典文件 → M2 68 卡池遷移＋平衡掃描 → M3 競技場移植＋Pages → M4 試玩回饋（目標 30，進行中）→ M5 英文卡面（已完成）/itch.io（未做）。192 張 Artwork 與卡面圖鑑已上線（2026-12-14）。
 
-平台最佳實踐審核：[`docs/BEST-PRACTICE-PLATFORM.md`](docs/BEST-PRACTICE-PLATFORM.md)。
+平台最佳實踐審核：[`docs/BEST-PRACTICE-PLATFORM.md`](docs/BEST-PRACTICE-PLATFORM.md)。真機 QA3 修復（手牌不重疊／面板全屏／嚮導避讓／停用灰階）：[`docs/QA3-FIXES.md`](docs/QA3-FIXES.md)。
