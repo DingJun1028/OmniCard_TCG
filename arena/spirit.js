@@ -150,7 +150,7 @@ function keywordsPresent(){if(typeof G==='undefined'||!G)return[];
 /* ---------- UI ---------- */
 var style=document.createElement('style');
 style.textContent=
- '#spiritBtn{position:fixed;right:10px;bottom:64px;z-index:55;width:48px;height:48px;aspect-ratio:1/1;border-radius:50%;'+
+ '#spiritBtn{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:40;width:48px;height:48px;aspect-ratio:1/1;border-radius:50%;'+
  'border:2px solid var(--sp-color,#2dd4bf);background:radial-gradient(circle at 35% 30%,#ffffff33,transparent 55%),var(--sp-color2,#042f2e);'+
  'color:var(--sp-color,#2dd4bf);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.55);padding:0}'+
  '#spiritBtn .lv{position:absolute;right:-4px;bottom:-4px;background:var(--sp-color,#2dd4bf);color:#0b1026;'+
