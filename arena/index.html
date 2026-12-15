@@ -121,7 +121,12 @@ button:disabled{opacity:.75}
 #campobj,#secretinfo,#awakeninfo{line-height:1.55;overflow-wrap:anywhere;margin:6px 0}
 #secretbtn{margin-top:6px}
 .building button{overflow-wrap:anywhere}
+/* toast 非彈窗提示：不阻擋操作、自動消失 */
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-16px);z-index:60;max-width:min(92vw,440px);box-sizing:border-box;background:rgba(16,23,54,.96);color:#ffd76a;border:1px solid #d4af37;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head><body>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
 <main id="battlefield">
 <div class="zone"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span id="eshield" aria-label="對手主堡護盾"></span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
@@ -244,7 +249,9 @@ const COLLECTION_UI_EN={heading:'Collection Album',progress:'Collection progress
 const ALERT_EN={notUnlocked:'Not unlocked yet',notEnoughCpu:'Not enough CPU',equipFriendlyOnly:'Can only equip a friendly unit (JunAiKey cannot be equipped)',noEquipTarget:'No friendly unit to equip on the field; play a unit first',trapFull:'Trap zone is full (limit ',unitFull:'Unit zone is full (2×3)',selectAttacker:'Select a unit that can attack first',junaikeyNotTargetable:'JunAiKey cannot be targeted for attack (Rules v2.2.0)',awakeningCannotPlay:'Awakening cannot be played: ',secretCannotPlay:'Secret Art cannot be played: ',importDone:'Import complete (union merge)',importFailed:'Import failed: invalid collection JSON format',resetConfirm1:'Export a backup before resetting your collection. Reset anyway?',resetConfirm2:'Confirm again: collection progress will return to 0 cards and cannot be restored.'};
 function tr(zh,en){return LANG==='en'?en:zh}
 function winnerText(w){if(LANG!=='en')return w;return w.replace('空抽即敗，對手獲勝','Empty draw: you lose, opponent wins').replace('對手空抽，你獲勝！','Opponent drew from an empty deck: you win!').replace('你獲勝！','You win!').replace('對手獲勝','Opponent wins')}
-function alertB(zh,en){alert(tr(zh,en))}
+let _toastTimer=null;
+function toast(msg){const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
+function alertB(zh,en){toast(tr(zh,en))}
 function reasonEn(r){return String(r||'').replace('場上沒有對應本體（','No matching base form on the field (').replace('CPU 不足（需 ','Not enough CPU (need ').replace('運算點不足（需 ','Not enough CPU (need ').replace('，目前 ',', have ').replace('）',')').replace('／',' / ')
  .replace('非覺醒卡','Not an Awakening card').replace('不在覺醒區','Not in the Awakening zone').replace('姿態切換被封鎖','Stance shift is blocked').replace('場上沒有荷米斯形態','No Hermes form on the field')
  .replace('本模式無奧義牌組','No Secret Art deck in this mode').replace('奧義已打出（移出對局）','Secret Art already played (removed from the game)').replace('場上沒有己方 JunAiKey 卡','No friendly JunAiKey card on the field')
@@ -373,7 +380,7 @@ function collectDead(pl){const dead=pl.units.filter(u=>u.curHp<=0);pl.units=pl.u
    if(cand){pl.hand.splice(pl.hand.indexOf(cand),1);const nu={...cand,curHp:cand.hp,equipment:emptyEquipment(),sick:!String(cand.kw||'').includes('速攻')};pl.units.push(nu);
     log('封印公事包：持有者陣亡，從手牌特召 '+nu.name,'Sealed Briefcase: holder destroyed, summon '+enName(nu)+' from hand for free')}}})}
 function equipTo(handIdx,unitIdx){const c=G.p.hand[handIdx],u=G.p.units[unitIdx];
- if(!c||!u||kind(c)!=='equipment')return;if(effCost(c)>G.p.cpu)return alertB('CPU 不足',ALERT_EN.notEnoughCpu);
+ if(!c||!u||kind(c)!=='equipment')return;if(effCost(c)>G.p.cpu)return alertB('CPU 不足（需 '+effCost(c)+'，目前 '+G.p.cpu+'）',ALERT_EN.notEnoughCpu+' (need '+effCost(c)+', have '+G.p.cpu+')');
  if(kind(u)!=='unit')return alertB('只能裝備於友方單位（JunAiKey 不可裝備）',ALERT_EN.equipFriendlyOnly);
  markSeen(c.id);fsm('裝備 '+c.name+' → '+u.name,'Equip '+enName(c)+' → '+enName(u),()=>{G.p.cpu-=effCost(c);G.p.hand.splice(handIdx,1);delete c.sealed;
   const r=applyEquipment(u,c);if(r.bastionShield){gainShield(G.p,r.bastionShield);log('證據金庫：主堡獲得 '+r.bastionShield+' 點護盾（護盾 '+G.p.shield+'）','Evidence Vault: Core Bastion gains '+r.bastionShield+' Shield (Shield '+G.p.shield+')')}if(r.replaced){G.p.grave.push(r.replaced);log('同槽更換：'+r.replaced.name+' 進墓地','Same-slot replacement: '+enName(r.replaced)+' to graveyard')}
@@ -450,7 +457,7 @@ function checkTraps(def,atkSide,ev){
  return eff}
 
 function play(i){const c=G.p.hand[i];if(G.winner)return;if(G.p.handLocked)return alertB('手牌被封鎖，本回合不可打出', 'Hand locked: cannot play cards this turn');
- if(effCost(c)>G.p.cpu)return alertB('CPU 不足',ALERT_EN.notEnoughCpu);
+ if(effCost(c)>G.p.cpu)return alertB('CPU 不足（需 '+effCost(c)+'，目前 '+G.p.cpu+'）',ALERT_EN.notEnoughCpu+' (need '+effCost(c)+', have '+G.p.cpu+')');
  if(kind(c)==='equipment'){const targets=G.p.units.map((u,ui)=>ui).filter(ui=>kind(G.p.units[ui])==='unit');
   if(!targets.length)return alertB('場上沒有可裝備的友方單位，先打出單位',ALERT_EN.noEquipTarget);
   if(pendingEquip===i){pendingEquip=null;render();return}
