@@ -1084,4 +1084,72 @@ const _rpgSettleFx=rpgOnSettle;rpgOnSettle=function(win,campaign){const lv=level
 <script>/* Best-practice: keyboard access + Esc */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.getElementById('carddetail');if(d&&d.style.display!=='none'){closeCardDetail();return}}if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('.card[onclick],.acard[onclick],.cell[onclick]');if(t){e.preventDefault();t.click()}});
 new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[onclick],.cell[onclick]').forEach(el=>{if(!el.hasAttribute('tabindex')){el.setAttribute('tabindex','0');el.setAttribute('role','button');if(!el.getAttribute('aria-label')&&el.title)el.setAttribute('aria-label',el.title)}})}).observe(document.body,{childList:true,subtree:true});
-</script></body></html>
+</script>
+<style>/* Attack drag arrow 2026-12-15: drag own unit onto enemy unit/Core Bastion */
+#punits .card{touch-action:none;cursor:grab}
+#punits .card.dragging{cursor:grabbing;outline:3px solid #ffd76a;outline-offset:2px}
+#dragarrow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+.dragtarget{outline:3px solid #f87171!important;outline-offset:2px;box-shadow:0 0 18px rgba(248,113,113,.85)}
+#draghint{text-align:center;font-size:12px;color:#a8b6d8;padding:2px 8px}
+@media (prefers-reduced-motion:reduce){#dragarrow line{transition:none}}
+</style>
+<script>/* 攻擊拖曳箭頭：呈現層 only，結算走既有 doAttack/attackBastion，點選流程不變 */
+(function(){
+ const hint=document.createElement('div');hint.id='draghint';
+ hint.textContent=tr('拖曳我方單位到敵方單位／主堡即可攻擊（點選攻擊仍可用）','Drag your unit onto an enemy unit / Core Bastion to attack (click-to-attack still works)');
+ const row=document.getElementById('attackrow');if(row)row.after(hint);
+ let drag=null,suppressClick=false;
+ const NS='http://www.w3.org/2000/svg';
+ function canAttack(i){return typeof G!=='undefined'&&G&&!G.winner&&pendingEquip==null&&G.p.units[i]&&!G.p.units[i].sick&&!G.p.units[i].atkd&&kind(G.p.units[i])!=='junaikey'}
+ function center(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+ function targetAt(x,y){
+  const el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;
+  const card=el.closest('#eunits .card');
+  if(card){const i=[...document.querySelectorAll('#eunits .card')].indexOf(card);
+   return (i>=0&&kind(G.e.units[i])!=='junaikey')?{ti:i,el:card}:null}
+  const head=el.closest('h2');
+  if(head&&head.contains(document.getElementById('ehp')))return{ti:-1,el:head};
+  return null}
+ function draw(x,y,valid){
+  if(!drag.svg){
+   const svg=document.createElementNS(NS,'svg');svg.id='dragarrow';svg.setAttribute('aria-hidden','true');
+   svg.innerHTML='<defs><marker id="draghead" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#ffd76a"/></marker></defs>'
+    +'<line stroke="#ffd76a" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 7" marker-end="url(#draghead)"/>';
+   document.body.appendChild(svg);drag.svg=svg;drag.line=svg.querySelector('line')}
+  const a=drag.from,line=drag.line;
+  line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);
+  line.setAttribute('x2',x);line.setAttribute('y2',y);
+  line.setAttribute('stroke',valid?'#4ade80':'#ffd76a')}
+ function clearTarget(){document.querySelectorAll('.dragtarget').forEach(e=>e.classList.remove('dragtarget'))}
+ function cleanup(){clearTarget();if(drag&&drag.svg)drag.svg.remove();
+  document.querySelectorAll('#punits .card.dragging').forEach(e=>e.classList.remove('dragging'));drag=null}
+ document.addEventListener('pointerdown',e=>{
+  const card=e.target.closest&&e.target.closest('#punits .card');if(!card)return;
+  const i=[...document.querySelectorAll('#punits .card')].indexOf(card);
+  if(i<0||!canAttack(i))return;
+  drag={i,x0:e.clientX,y0:e.clientY,from:center(card),active:false,target:null,pointerId:e.pointerId};
+ },{passive:true});
+ document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  if(!drag.active&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<12)return;
+  if(!drag.active){drag.active=true;sel=drag.i;render();
+   const c=document.querySelectorAll('#punits .card')[drag.i];
+   if(c){c.classList.add('dragging');drag.from=center(c)}}
+  e.preventDefault();
+  drag.target=targetAt(e.clientX,e.clientY);clearTarget();
+  if(drag.target)drag.target.el.classList.add('dragtarget');
+  draw(e.clientX,e.clientY,!!drag.target);
+ },{passive:false});
+ function finish(e,cancelled){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const wasActive=drag.active,target=drag.target,i=drag.i;cleanup();
+  if(!wasActive)return;
+  suppressClick=true;setTimeout(()=>suppressClick=false,350);
+  if(!cancelled&&target&&canAttack(i)){sel=i;doAttack(target.ti)}}
+ document.addEventListener('pointerup',e=>finish(e,false));
+ document.addEventListener('pointercancel',e=>finish(e,true));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag&&drag.active){cleanup();suppressClick=true;setTimeout(()=>suppressClick=false,350)}});
+ document.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation()}},true);
+})();
+</script>
+</body></html>
