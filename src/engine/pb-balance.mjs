@@ -92,25 +92,23 @@ inBand: unique.filter(c => c.verdict === 'in-band'),
 };
 }
 
-// under-watch 23 人工估值（2026-12-15）：skillWeight 為規則文字估值（錨點：抽1≈2.0、檢索≈1.8–2.2、
+// under-watch 人工估值（23→21，under 5 修正後）（2026-12-15）：skillWeight 為規則文字估值（錨點：抽1≈2.0、檢索≈1.8–2.2、
 // 單體傷害1≈1.1、回手≈1.5–2.0/張、封緘1≈1.2、臨時費用1≈1.0、治療2≈1.0；條件式/需宿主打折）。
 // verdict: filled=技能填滿額度；borderline=差 ≤0.8，稀有度/定位溢價保留；under=真未達標，附修正建議待核准。
 // 本表不改任何卡數值；修正建議核准後另開 PR 同步 sets/src/arena/匯出並重渲卡面。
 export const UNDERWATCH_VALUATIONS = [
 { pool: '124', id: 'DC01-003', name: '耀金神官·使徒荷米斯', skillWeight: 5.5, verdict: 'filled', note: '全場低費洗回＋法術減費＋回合末抽2（重複）遠超額度3.9，留意偏強' },
 { pool: '68', id: 'DC01-006', name: '裂淵海皇·波賽頓', skillWeight: 4.5, verdict: 'filled', note: '前排全回手＋登場-1血，超額度3.8' },
-{ pool: '124', id: 'DC01-032', name: '光芒刻印金屬板', skillWeight: 2.5, verdict: 'under', note: '條件減費＋同排法傷減半，差額度3.6約1.1', fix: '血2→3' },
+{ pool: '124', id: 'DC01-032', name: '光芒刻印金屬板', skillWeight: 2.5, verdict: 'borderline', note: '血2→3已修正（2026-12-15核准），含技能6.4近額度6.6' },
 { pool: '68', id: 'DC01-002', name: '智略神盾·雅典娜', skillWeight: 3.0, verdict: 'borderline', note: '全體減傷/友軍+1血，近額度3.1，神話保留' },
 { pool: '68', id: 'DC01-009', name: '密碼破解者·信差學徒', skillWeight: 2.2, verdict: 'borderline', note: '檢索法術/神器，差額度2.8約0.6，檢索溢價保留' },
-{ pool: '124', id: 'EG01-014', name: '阿努比斯的冥界權杖', skillWeight: 1.8, verdict: 'under', note: '條件忽略護甲＋放逐不觸發亡語，差額度2.5約0.7', fix: '血1→2' },
+{ pool: '124', id: 'EG01-014', name: '阿努比斯的冥界權杖', skillWeight: 1.8, verdict: 'filled', note: '血1→2已修正（2026-12-15核准），含技能6.8達額度' },
+{ pool: '68', id: 'DC01-021', name: '神聖雙蛇杖', skillWeight: 1.6, verdict: 'filled', note: '治療2定版接通＋血修正0→+1已修正（2026-12-15核准），含技能4.5達額度' },
 { pool: '124', id: 'NS01-002', name: '永恆之槍：昆古尼爾軌道系統', skillWeight: 2.8, verdict: 'filled', note: '無視隱匿/閃避/陷阱＋擊殺主堡真傷3，超額度2.4' },
 { pool: '124', id: 'TK01-004', name: '天叢雲劍：高頻電磁太刀', skillWeight: 2.6, verdict: 'filled', note: '無視護甲減傷＋相鄰休眠1，超額度2.4' },
 { pool: '124', id: 'TK01-008', name: '八岐大蛇·八首數據巨獸', skillWeight: 4.0, verdict: 'filled', note: '3層再生護盾＋失盾摧毀，遠超額度2.4，留意偏強' },
-{ pool: '68', id: 'DC01-021', name: '神聖雙蛇杖', skillWeight: 1.6, verdict: 'under', note: '攻擊後治療（量未定，以治療2估），差額度2.4約0.8', fix: '先定治療2並接通，再血修正0→+1' },
 { pool: '68', id: 'DC01-003', name: '輝耀狙擊·阿波羅', skillWeight: 1.6, verdict: 'borderline', note: '攻擊處決≤2血，差額度2.0約0.4，神話保留' },
 { pool: '68', id: 'DC01-005', name: '深淵智略·黑帝斯', skillWeight: 1.5, verdict: 'borderline', note: '依封緘數扣能量（條件式），差額度1.9約0.4，保留' },
-{ pool: 'cc01', id: 'CC01-006', name: '封緘檢查員', skillWeight: 1.2, verdict: 'under', note: '進場封緘1，差額度1.9約0.7', fix: '血3→4' },
-{ pool: 'cc01', id: 'CC01-022', name: '雨傘商人', skillWeight: 1.0, verdict: 'under', note: '進場臨時費用1，差額度1.9約0.9', fix: '血3→4' },
 { pool: '124', id: 'DC01-002', name: '零度潛行·白銀荷米斯', skillWeight: 2.4, verdict: 'filled', note: '無視護甲反擊＋陷阱封鎖，超額度1.8' },
 { pool: '124', id: 'NS01-013', name: '世界樹·量子主機核心', skillWeight: 1.4, verdict: 'borderline', note: '免疫位移＋過載真傷（條件式），差額度1.8約0.4，保留' },
 { pool: '68', id: 'HERALD-ATHENA-SHIELD', name: '雅典娜・智慧之盾', skillWeight: 2.0, verdict: 'filled', note: '友軍+1防禦/+1血，超額度1.8' },

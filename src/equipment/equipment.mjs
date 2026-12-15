@@ -60,6 +60,7 @@ deathShield: cards.some(c => c.id === 'DC01-006')? 3: 0, // 機密公事包：�
 // target=null 表示攻擊主堡；foeUnits/targetIndex 供濺射相鄰格計算。
 export function attackModifiers(unit, target, foeUnits = [], targetIndex = -1, equalUnits = false) {
 let atk = effAtkOf(unit), ignoreArmor = false, skipTrap = false;
+let healAfter = hasEquip(unit, 'DC01-021') && equipList(unit).some(c => c.type === '神器') ? 2 : 0; // 神聖雙蛇杖：攻擊後治療生命最低友軍 2（2026-12-15 定版）
 let splashDamage = 0, splashIndices = [], debuffTarget = 0, bastionOnKill = 0;
 if (hasEquip(unit, 'DC02-003') && target && ((target.armor || 0) > 0 || String(target.kw || '').includes('嘲諷'))) {
 atk *= 2; ignoreArmor = true; // 破城動能長矛
@@ -72,5 +73,5 @@ splashDamage = 2; // 海神三叉戟／雷霆權杖：相鄰格（競技場無�
 splashIndices = [targetIndex - 1, targetIndex + 1].filter(i => i >= 0 && i < foeUnits.length);
 }
 if (target && hasEquip(unit, 'DC01-027')) debuffTarget = -2; // 冥河雙叉戟
-return { atk, ignoreArmor, skipTrap, splashDamage, splashIndices, debuffTarget, bastionOnKill};
+return { atk, ignoreArmor, skipTrap, splashDamage, splashIndices, debuffTarget, bastionOnKill, healAfter};
 }
