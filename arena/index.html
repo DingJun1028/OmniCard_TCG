@@ -1453,4 +1453,104 @@ renderBox();
 window.OmniAnalytics={track:track,summary:summary,feedbackUrl:feedbackUrl,clear:clearData,events:function(){return S.events.slice()}};
 })();
 </script>
+<script>
+/* 首局單一路徑 First-run single path（docs/FIRST-RUN.md）：新玩家 教學→低稀有度練習局→解鎖全模式；老玩家自動略過。呈現/引導層 only，不改規則數值（新手護盾+3 明示）。 */
+(function(){
+var KEY='omnicard.firstRun.v1';
+var S={version:1,stage:0,done:false,skipped:false};
+try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1)S=Object.assign(S,d)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function en(){return typeof LANG!=='undefined'&&LANG==='en'}
+function T(zh,e){return en()?e:zh}
+/* 老玩家偵測：已有精靈進度（教學完成或對局紀錄）→ 靜默標記完成，不打擾 */
+if(!S.done&&!localStorage.getItem(KEY)){
+ try{var sp=JSON.parse(localStorage.getItem('omnicard.spirit.v1'));
+  if(sp&&(sp.tutorialDone||(sp.games|0)>0)){S.done=true;S.stage=3;save()}}catch(e){}}
+var style=document.createElement('style');
+style.textContent='#firstRun{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,6,18,.72);padding:16px}'
++'#firstRun.open{display:flex}#firstRun .frCard{max-width:420px;width:100%;background:linear-gradient(180deg,#141a38,#0b0f26);border:1px solid var(--gold,#d4af37);border-radius:16px;padding:20px;color:#eef1ff;box-shadow:0 12px 40px rgba(0,0,0,.5)}'
++'#firstRun h2{margin:0 0 8px;color:var(--gold-hi,#ffd76a)}#firstRun p{line-height:1.6;font-size:14px}'
++'#firstRun .frSteps{display:flex;gap:6px;margin:12px 0}#firstRun .frSteps span{flex:1;text-align:center;font-size:12px;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.06);color:#9fb4ff}'
++'#firstRun .frSteps span.on{background:linear-gradient(180deg,var(--gold-hi,#ffd76a),var(--gold,#d4af37));color:#1a1405;font-weight:900}'
++'#firstRun .frMain{width:100%;min-height:52px;font-size:16px;font-weight:900;border-radius:12px;background:linear-gradient(180deg,var(--gold-hi,#ffd76a),var(--gold,#d4af37));color:#1a1405;border:0}'
++'#firstRun .frSkip{width:100%;margin-top:8px;background:transparent;border:0;color:#9fb4ff;min-height:44px}'
++'#bottomnav button.frLocked{opacity:.45}.frHighlight{outline:3px solid var(--gold-hi,#ffd76a);outline-offset:2px;border-radius:12px;animation:frPulse 1.2s ease-in-out infinite}'
++'@keyframes frPulse{50%{outline-color:rgba(255,215,106,.25)}}'
++'@media (prefers-reduced-motion:reduce){.frHighlight{animation:none}}';
+document.head.appendChild(style);
+var box=document.createElement('div');box.id='firstRun';
+box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+box.setAttribute('aria-label','首局引導 First-run guide');
+document.body.appendChild(box);
+function navBtns(){return document.querySelectorAll('#bottomnav button')}
+function applyLocks(){
+ var locked=!S.done;
+ navBtns().forEach(function(b,i){
+  var allow=(i===0||i===6); /* 戰場 + 設定常開 */
+  if(locked&&!allow){b.disabled=true;b.classList.add('frLocked');
+   b.title=T('完成首局後解鎖','Unlocks after your first match')}
+  else{b.disabled=false;b.classList.remove('frLocked');b.removeAttribute('title')}})}
+function stepsHtml(cur){
+ var labels=[T('1 教學','1 Tutorial'),T('2 練習局','2 Practice'),T('3 解鎖','3 Unlock')];
+ return '<div class="frSteps">'+labels.map(function(l,i){
+  return '<span class="'+(i===cur?'on':'')+'">'+l+'</span>'}).join('')+'</div>'}
+function showWelcome(){
+ box.innerHTML='<div class="frCard"><h2>'+T('🔑 歡迎來到萬能卡牌','🔑 Welcome to OmniCard')+'</h2>'
+ +stepsHtml(0)
+ +'<p>'+T('首局只走一條路：先看 1 分鐘教學，再打一局低稀有度練習局（新手護盾 +3）。完成後關卡、收藏、信使等全部解鎖。',
+   'One path for your first game: a 1-minute tutorial, then a low-rarity practice match (+3 rookie Shield). Campaign, Collection and Courier unlock after.')+'</p>'
+ +'<button class="frMain" id="frStart">'+T('開始教學局 ▶','Start tutorial match ▶')+'</button>'
+ +'<button class="frSkip" id="frSkip">'+T('我是老玩家，跳過引導','I am a returning player — skip')+'</button></div>';
+ box.classList.add('open');
+ document.getElementById('frStart').onclick=startPractice;
+ document.getElementById('frSkip').onclick=function(){finish(true)};
+ document.getElementById('frStart').focus()}
+function startPractice(){
+ S.stage=1;save();box.classList.remove('open');applyLocks();
+ var pool=document.getElementById('pool'),deck=document.getElementById('deck'),mode=document.getElementById('mode');
+ if(pool)pool.value='cc01';if(deck)deck.value='';if(mode)mode.value='omnicard';
+ if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
+ if(typeof newGame==='function')newGame();
+ if(typeof G!=='undefined'&&G&&G.p){G.p.shield=(G.p.shield|0)+3;
+  if(typeof log==='function')log('首局引導：低稀有度練習池，新手護盾 +3','First-run: low-rarity practice pool, +3 rookie Shield')}
+ if(typeof goBattlefield==='function')goBattlefield();
+ if(typeof render==='function')render();
+ var hand=document.getElementById('hand');
+ if(hand){hand.classList.add('frHighlight');
+  hand.addEventListener('pointerdown',function(){hand.classList.remove('frHighlight')},{once:true})}
+ if(window.OmniSpirit&&OmniSpirit.startTutorial&&!OmniSpirit.state().tutorialDone)
+  setTimeout(function(){OmniSpirit.startTutorial()},350);
+ if(window.OmniAnalytics)OmniAnalytics.track('play_start',{firstRun:true})}
+function showUnlock(win){
+ box.innerHTML='<div class="frCard"><h2>'+(win?T('🎉 首勝！全模式解鎖','🎉 First win! All modes unlocked')
+   :T('首局完成，全模式解鎖','First match done — all modes unlocked'))+'</h2>'
+ +stepsHtml(2)
+ +'<p>'+T('下一步建議：打「關卡」序章拿星級獎勵，或到「收藏」看你的圖鑑進度。信使養成與奧義・覺醒也已開放。',
+   'Next: play Campaign chapter 1 for star rewards, or check Collection. Courier raising and Arts/Awakening are open too.')+'</p>'
+ +'<button class="frMain" id="frCampaign">'+T('前往關卡 ▶','Go to Campaign ▶')+'</button>'
+ +'<button class="frSkip" id="frStay">'+T('留在戰場再來一局','Stay and play again')+'</button></div>';
+ box.classList.add('open');
+ document.getElementById('frCampaign').onclick=function(){box.classList.remove('open');
+  if(typeof showPanel==='function')showPanel('panel-campaign',navBtns()[1])};
+ document.getElementById('frStay').onclick=function(){box.classList.remove('open');
+  if(typeof goBattlefield==='function')goBattlefield()};
+ document.getElementById('frCampaign').focus()}
+function finish(skipped){
+ S.done=true;S.skipped=!!skipped;S.stage=3;save();
+ box.classList.remove('open');applyLocks();
+ if(typeof toast==='function')toast(T('🔓 全模式已解鎖','🔓 All modes unlocked'))}
+if(typeof settle==='function'){var _frSettle=settle;
+ settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;
+  _frSettle(win);
+  if(fresh&&!S.done&&S.stage===1){S.done=true;S.stage=3;save();applyLocks();
+   setTimeout(function(){showUnlock(!!win)},600)}}}
+applyLocks();
+if(!S.done&&S.stage===0)setTimeout(showWelcome,500);
+else if(!S.done&&S.stage===1&&typeof toast==='function')
+ setTimeout(function(){toast(T('🔑 首局進行中：完成這局解鎖全模式','🔑 First match in progress: finish to unlock all'))},600);
+window.OmniFirstRun={state:function(){return Object.assign({},S)},
+ skip:function(){finish(true)},
+ reset:function(){S={version:1,stage:0,done:false,skipped:false};save();applyLocks();showWelcome()}};
+})();
+</script>
 </body></html>
