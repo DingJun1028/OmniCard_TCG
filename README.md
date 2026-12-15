@@ -18,7 +18,7 @@
 - `gallery/` 卡面圖鑑 192 張（https://dingjun1028.github.io/OmniCard_TCG/gallery/ ；搜尋／群組篩選／點卡放大）
 - `src/secret-arts/` 六式奧義定義與施放條件（獨立牌組、奧義自選，見 `docs/SECRET-ARTS.md`）
 - `src/decks/` DC01 31 張 MVP 與三神預組（主30/覺醒4/備牌6，旗艦平均 2.67 費）
-- `src/awakening/` 覺醒打出／姿態切換結算（本體在場＋付費、保留已受傷害，見 `docs/AWAKENING.md`）
+- `src/awakening/` 覺醒打出／姿態切換結算（本體在場＋付費、保留已受傷害（2026-12-15 定版），見 `docs/AWAKENING.md`）
 - `src/i18n/` 英文卡面與雙語介面（`CARD_EN` 240 筆：68＋DC01 31＋試玩 26＋專屬池 76＋124 全池＋六式奧義；戰鬥 log／34 關標題／收藏獎勵牆／alert 雙語，見 `docs/ENGLISH-CARD-FACES.md`）
 - `src/equipment/` 裝備結算（武器／聖物／寶具／防具四槽、修正值／更換／陣亡回收／攻擊觸發，見 `docs/EQUIPMENT.md`）
 - `src/pools/` 維度信使 124 全池競技場資料（`courier124`，英文來源池對照）
