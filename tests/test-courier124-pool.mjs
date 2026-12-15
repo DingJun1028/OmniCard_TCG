@@ -11,8 +11,8 @@ for (const c of COURIER124_POOL) {
   assert.ok(Number.isFinite(c.cost) && Number.isFinite(c.atk) && Number.isFinite(c.hp), c.id);
   assert.equal(c._pool, courier124Source(c.id), c.id);
   assert.ok(cardEn(c._pool, c.id)?.name, `${c._pool}:${c.id} English face`);
-  // DC01-030 原文「犧牲」改字待裁決（英譯已對齊 Devote），其餘正典 0 違規
-  if (c.id !== 'DC01-030') assert.ok(!/主將|犧牲|鵬洛客/.test(c.name + c.text), `canon ${c.id}`);
+  // 正典 0 違規（DC01-030 已定版「奉獻」，英譯 Devote）
+  assert.ok(!/主將|犧牲|鵬洛客/.test(c.name + c.text), `canon ${c.id}`);
 }
 // 雙神合體／戰場環境在競技場分別以單位／環境結算
 assert.equal(COURIER124_POOL.filter(c => c.type === '雙神合體').length, 6);
