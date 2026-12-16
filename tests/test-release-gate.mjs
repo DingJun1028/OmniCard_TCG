@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkCiYml, checkItchLogin, checkDeviceQa, checkStarlight, checkZip, evaluateReleaseGate } from '../tools/release-gate.mjs';
+import { checkCiYml, checkItchLogin, checkDeviceQa, checkStarlight, checkZip, evaluateReleaseGate, EXPECTED_CI_YML, ciYmlSync, normalizeYml } from '../tools/release-gate.mjs';
 import { buildRelease } from '../tools/package-game.mjs';
 import { QA_PLAN } from '../tools/device-qa.mjs';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -12,12 +12,17 @@ const root = new URL('..', import.meta.url).pathname;
 ok(checkCiYml(root).status === 'blocked', 'ci.yml 缺檔 blocked 不假裝通過');
 const fake = mkdtempSync(join(tmpdir(), 'rg-'));
 mkdirSync(join(fake, '.github', 'workflows'), { recursive: true });
-writeFileSync(join(fake, '.github', 'workflows', 'ci.yml'),
-  'jobs:\n  gate:\n    steps: [{run: node tools/ci-gate.mjs}]\n  package:\n    steps: []\n');
-ok(checkCiYml(fake).status === 'blocked', 'protection 未驗證 blocked');
-ok(checkCiYml(fake, 'verified').status === 'pass', 'ci.yml+protection pass');
+writeFileSync(join(fake, '.github', 'workflows', 'ci.yml'), EXPECTED_CI_YML);
+ok(checkCiYml(fake).status === 'blocked', '正典一致但 protection 未驗證 blocked');
+ok(checkCiYml(fake, 'verified').status === 'pass', '正典+protection pass');
+ok(ciYmlSync(EXPECTED_CI_YML).exact && ciYmlSync(EXPECTED_CI_YML.replace(/\n/g, '\r\n')).exact, 'CRLF 正規化後仍 exact');
+ok(normalizeYml('a  \n\n') === 'a\n', '尾空白正規化');
+writeFileSync(join(fake, '.github', 'workflows', 'ci.yml'), EXPECTED_CI_YML.replace('node-version: 22', 'node-version: 20'));
+ok(checkCiYml(fake, 'verified').status === 'fail', '版本漂移 fail 不推定等效');
 writeFileSync(join(fake, '.github', 'workflows', 'ci.yml'), 'jobs:\n  gate:\n    steps: []\n');
-ok(checkCiYml(fake, 'verified').status === 'fail', '缺 package/ci-gate fail');
+const miss = checkCiYml(fake, 'verified');
+ok(miss.status === 'fail' && miss.detail.includes('package'), '缺 package/ci-gate fail 明示');
+ok(ciYmlSync('').missing.length >= 10 && ciYmlSync(EXPECTED_CI_YML).missing.length === 0, 'required 元素清單');
 
 /* itch 登入：無證據不推定 */
 ok(checkItchLogin().status === 'blocked' && checkItchLogin('blocked').status === 'blocked', 'itch 未驗證 blocked');
@@ -53,4 +58,7 @@ const ready = evaluateReleaseGate({ root: fake, branchProtection: 'verified', it
 ok(!ready.ready, '證據不齊不假 ready');
 const docs = readFileSync(join(root, 'docs', 'RELEASE-GATE.md'), 'utf8');
 ok(docs.includes('ci.yml') && docs.includes('itch') && docs.includes('not-run') && docs.includes('逐項核准'), 'docs 同步');
+ok(docs.includes('九槽位') && docs.includes('--print-ci-yml') && docs.includes('階段A') && docs.includes('#132'), 'docs 九槽/正典/階段A/#132 同步');
+ok(now.summary.total === 5 && now.summary.pass === 1 && now.stageA.cleared === false && now.stageA.qaSlots === 9
+  && now.stageA.actual.includes('ci-yml=blocked') && now.stageA.next.includes('階段B'), '階段A 快照預期/實際/下一階段');
 console.log(`test-release-gate ${n} assertions PASS verdict-now=${now.verdict} blockers=${now.blockers.join(',')}`);
