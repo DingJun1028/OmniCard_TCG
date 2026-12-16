@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { AWAKENING_BASES, awakeningCond, applyAwakening, protocolOverride, damageUnit } from '../src/awakening/awakening.mjs';
+import { AWAKENING_BASES, awakeningCond, applyAwakening, protocolOverride, damageUnit, return005ToHand, apolloCombo, hermesEntryEffect } from '../src/awakening/awakening.mjs';
 const awk005={id:'DC01-005',name:'白金極限·光速使徒',type:'覺醒隨從',cost:5,atk:4,hp:4,kw:'【超速攻】、【雙重打擊】'};
 const awk012={id:'DC01-012',name:'絕對防線·智慧女神雅典娜',type:'覺醒隨從',cost:7,atk:4,hp:10,kw:'【全場嘲諷】'};
 const awk018={id:'DC01-018',name:'日冕裁決·太陽神阿波羅',type:'覺醒隨從',cost:6,atk:7,hp:4,kw:'【超遠程】'};
@@ -95,6 +95,30 @@ assert.equal(p.units[0].tempAtk,5); // 同調4：攻擊力翻倍（+atk）
 
 // 競技場內嵌一致：覺醒區 UI、playAwakening、AI 覺醒、協議覆寫
 const arena=readFileSync(new URL('../arena/index.html',import.meta.url),'utf8');
-for(const s of ['id="awakeninfo"','function playAwakening','AWAKENING_BASES','protocolOverride','cursedDraw','attacksLeft','DC02-002','DC03-002','DC04-002','DC05-002','EG01-013','TK01-015','OM01-003'])
+for(const s of ['id="awakeninfo"','function playAwakening','AWAKENING_BASES','protocolOverride','cursedDraw','attacksLeft','DC02-002','DC03-002','DC04-002','DC05-002','EG01-013','TK01-015','OM01-003','return005ToHand','apolloCombo','hermesEntryEffect','chooseProtocolForm','costOverride'])
   assert.ok(arena.includes(s),'arena missing '+s);
+// 005 擊殺回手：0費回手＋原地2/2分身＋本體進墓地
+p=mk([{id:'DC01-005',name:'白金極限·光速使徒',type:'覺醒隨從',cost:5,atk:4,hp:4,curHp:3,awakened:true,baseUnder:{id:'DC01-001',name:'標準特派·荷米斯'}}]);
+r=return005ToHand(p,0,()=>{}); assert.equal(r.ok,true);
+assert.equal(p.units[0].id,'HOLO'); assert.equal(p.units[0].atk,2); assert.equal(p.units[0].curHp,2);
+assert.equal(p.hand[0].id,'DC01-005'); assert.equal(p.hand[0].costOverride,0);
+assert.equal(p.grave[0].id,'DC01-001');
+assert.equal(return005ToHand(p,0).ok,false);
+// 018 連攜：封緘觸發免費追擊，每回合限1次
+p=mk([{id:'DC01-018',name:'日冕裁決·太陽神阿波羅',hp:4,curHp:4,awakened:true,atkd:true,attacksLeft:0}]);
+r=apolloCombo(p,()=>{}); assert.equal(r.ok,true);
+assert.equal(p.units[0].attacksLeft,1); assert.equal(p.units[0].atkd,false);
+assert.equal(apolloCombo(p).ok,false);
+// 001 進場封緘最高費＋觸發連攜
+e=mk([]); e.hand=[{id:'a',name:'低費',cost:1},{id:'b',name:'高費',cost:6}];
+hermesEntryEffect(p,e,{id:'DC01-001',name:'標準特派·荷米斯'},()=>{});
+assert.equal(e.hand[1].sealed,true); assert.equal(e.hand[0].sealed,undefined);
+// 協議覆寫自選形態＋進場特效；選同形態/非形態拒絕
+p=mk([{id:'DC01-002',name:'零度潛行·白銀荷米斯',hp:3,curHp:2,kw:'隱匿'}]);
+e=mk([{id:'x',name:'小怪',cost:2,hp:2,curHp:2},{id:'y',name:'大怪',cost:5,hp:5,curHp:5}]);
+assert.equal(protocolOverride(p,forms,()=>{},'DC01-002',e).ok,false);
+assert.equal(protocolOverride(p,forms,()=>{},'DC01-999',e).ok,false);
+r=protocolOverride(p,forms,()=>{},'DC01-003',e); assert.equal(r.ok,true);
+assert.equal(p.units[0].id,'DC01-003'); assert.equal(p.units[0].curHp,6); // 保留已受1傷
+assert.equal(e.units.length,1); assert.equal(e.deck.length,1); // ≤2費洗回牌庫
 console.log('awakening tests ok');
