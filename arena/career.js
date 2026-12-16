@@ -112,4 +112,5 @@ if(typeof settle==='function'&&!settle.__career){var origSettle=settle;
  settle.__career=true}
 window.OmniCareer={analyze:analyze,render:render};
 render();
+var _achSc=document.createElement('script');_achSc.src='achievements.js';document.head.appendChild(_achSc);
 })();
