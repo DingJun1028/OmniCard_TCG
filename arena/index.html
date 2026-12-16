@@ -459,6 +459,7 @@ body.panelopen #battlefield{display:none}
 
 <div id="attackrow"><button id="attackbtn" disabled onclick="attackBastion()">攻擊主堡</button> <button id="moveleftbtn" onclick="moveSelected(-1)">◀ 移動</button> <button id="moverightbtn" onclick="moveSelected(1)">移動 ▶</button> <button id="starlightbtn" onclick="spendStarlightUi()">星輝兌換（3）</button> <span id="mytitle"></span>
 </div>
+<div id="sharebox" aria-live="polite"></div>
 <div id="attacktoken" aria-hidden="true" title="攻擊指示物">⚔</div><div id="turnbanner" aria-hidden="true"></div>
 </main>
 <section class="panel" id="panel-campaign" role="tabpanel" data-view="campaign" aria-hidden="true"><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
@@ -1818,6 +1819,71 @@ var bn=document.getElementById('bname');if(bn)bn.addEventListener('change',persi
 var bu=document.getElementById('buse');if(bu)bu.addEventListener('change',function(){persist();
  if(bu.checked&&!validate().ok)toast('牌組未合法：'+validate().errors[0])});
 renderBuilder();
+})();
+</script>
+
+<script>/* 結算分享卡 P1（同步 src/share/share-card.mjs；docs/SHARE-CARD.md） */
+(function(){
+'use strict';
+var last=null;
+function deckCode(){try{var d=window.OmniSave?OmniSave.load('omnicard.decks.v1'):JSON.parse(localStorage.getItem('omnicard.decks.v1'));
+ if(!d||!d.use||!d.current)return '';var main={},sum=0;
+ Object.keys(d.current).sort().forEach(function(g){if(d.current[g]>0){main[g]=d.current[g];sum+=d.current[g]}});
+ if(sum!==30)return '';
+ return 'OMNI-DECK-1.'+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,name:String(d.name||'自訂牌組').slice(0,40),main:main})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}catch(e){return ''}}
+function payload(win){var u=new URL(location.href);u.searchParams.set('ref','share');u.hash='';
+ return{win:!!win,turn:Math.max(1,G.turn||1),pHp:Math.max(0,G.p.hp),eHp:Math.max(0,G.e.hp),
+  pSh:Math.max(0,G.p.shield||0),eSh:Math.max(0,G.e.shield||0),code:deckCode(),url:u.toString()}}
+function lines(p){var L=['萬能卡牌 TCG・維度信使',p.win?'🏆 勝利 Victory':'敗北 Defeat','回合 Turn '+p.turn,
+ '我方主堡 Core Bastion '+p.pHp+(p.pSh?'（護盾 Shield +'+p.pSh+'）':''),
+ '敵方主堡 Enemy Bastion '+p.eHp+(p.eSh?'（護盾 Shield +'+p.eSh+'）':'')];
+ if(p.code)L.push('牌組碼 Deck code：'+p.code);L.push(p.url);return L}
+function wrap(x,text,maxW){var out=[],cur='';String(text).split('').forEach(function(ch){
+ if(x.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch});if(cur)out.push(cur);return out}
+window.drawShareCard=function(p){var c=document.createElement('canvas');c.width=1080;c.height=1350;
+ var x=c.getContext('2d'),g=x.createLinearGradient(0,0,1080,1350);
+ g.addColorStop(0,'#141433');g.addColorStop(.55,'#1d1b4b');g.addColorStop(1,'#0b2a3a');
+ x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.strokeStyle='#d4af37';x.lineWidth=10;x.strokeRect(36,36,1008,1278);
+ x.strokeStyle='rgba(34,211,238,.55)';x.lineWidth=3;x.strokeRect(58,58,964,1234);
+ x.textAlign='center';x.fillStyle='#f5d67b';x.font='bold 64px "Microsoft JhengHei",sans-serif';
+ x.fillText('萬能卡牌 TCG',540,190);
+ x.fillStyle='#a5b4fc';x.font='44px "Microsoft JhengHei",sans-serif';x.fillText('維 度 信 使',540,262);
+ x.fillStyle=p.win?'#fbbf24':'#cbd5e1';x.font='bold 150px "Microsoft JhengHei",sans-serif';
+ x.fillText(p.win?'🏆 勝利':'敗北',540,500);
+ x.fillStyle='#e2e8f0';x.font='56px "Microsoft JhengHei",sans-serif';
+ x.fillText('回合 Turn '+p.turn,540,620);
+ x.font='52px "Microsoft JhengHei",sans-serif';
+ x.fillText('我方主堡 '+p.pHp+(p.pSh?'　護盾 +'+p.pSh:''),540,740);
+ x.fillText('敵方主堡 '+p.eHp+(p.eSh?'　護盾 +'+p.eSh:''),540,830);
+ var y=960;x.font='34px monospace';x.fillStyle='#67e8f9';
+ if(p.code){wrap(x,'牌組碼 '+p.code,920).slice(0,4).forEach(function(l){x.fillText(l,540,y);y+=46});y+=18}
+ x.font='36px "Microsoft JhengHei",sans-serif';x.fillStyle='#f5d67b';
+ wrap(x,p.url,920).slice(0,3).forEach(function(l){x.fillText(l,540,y);y+=48});
+ return c};
+window.shareResultCard=function(){if(!last)return;
+ if(window.OmniAnalytics)OmniAnalytics.track('share_click',{kind:'result_card',win:last.win});
+ var p=last,text=lines(p).join('\n'),name='omnicard-'+(p.win?'victory':'defeat')+'-turn'+p.turn+'.png';
+ var done=function(m){var b=document.getElementById('sharebox');if(b)b.innerHTML='<span>'+m+'</span> <button type="button" onclick="shareResultCard()">📸 分享結算卡</button>'};
+ var fallback=function(){try{var a=document.createElement('a');a.download=name;
+   a.href=drawShareCard(p).toDataURL('image/png');a.click();done('分享卡已下載 PNG')}
+  catch(e){if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){done('分享文字已複製')},function(){prompt('複製分享文字',text)});
+   else prompt('複製分享文字',text)}};
+ try{drawShareCard(p).toBlob(function(blob){
+   if(!blob)return fallback();
+   var file=new File([blob],name,{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+     navigator.share({title:'萬能卡牌 TCG 結算',text:text,url:p.url,files:[file]})
+      .then(function(){done('已分享結算卡')},function(e){if(!e||e.name!=='AbortError')fallback()});
+   }else fallback();
+ },'image/png')}catch(e){fallback()}};
+if(typeof settle==='function'){var _settleShare=settle;
+ settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;_settleShare(win);
+  if(fresh){last=payload(win);var b=document.getElementById('sharebox');
+   if(b)b.innerHTML='<button type="button" onclick="shareResultCard()">📸 分享結算卡</button>'}}}
+if(typeof newGame==='function'){var _newGameShare=newGame;
+ newGame=function(){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare()}}
 })();
 </script>
 </body></html>
