@@ -14,7 +14,7 @@ assert.match(arena,/class="skiplink" href="#battlefield"/);
 assert.match(arena,/aria-label="主要功能"/);
 assert.match(arena,/aria-current/);
 assert.match(arena,/function sanitizeReplay/);
-assert.match(arena,/REPLAY=sanitizeReplay\(d\)/);
+assert.match(arena,/REPLAY=d\.steps;replayIdx=d\.step;replayLocked=true/); // 回放分享深化：v2 定點解碼＋落地鎖定
 assert.match(gallery,/type="search"/);
 assert.match(gallery,/id="n" role="status" aria-live="polite"/);
 assert.match(gallery,/role="dialog" aria-modal="true"/);
