@@ -63,3 +63,5 @@ node tools/balance-dashboard.mjs --json     # 機器可讀
 - `src/engine/balance-sim.mjs`：`simulateGame`／`simulateBalance`（純函式、種子 RNG、補償變體參數）。
 - `tools/balance-dashboard.mjs`：CLI 儀表板（表格＋補償變體＋建議，`--json` 可讀）。
 - `tests/test-balance-sim.mjs`：可重現性、指標齊全、補償方向斷言（不鎖定勝率數值）。
+
+真人數據匯入彙總見 `docs/BALANCE-IMPORT.md`（自願匯出先後手勝率/卡牌使用，不改數值）。

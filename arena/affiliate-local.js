@@ -11,6 +11,11 @@ function sanitizeEvent(e){
  var out={e:e.e,ref:cleanRef(e.ref)};
  if(e.kind&&KINDS[e.kind])out.kind=e.kind;
  if(typeof e.win==='boolean')out.win=e.win;
+ if(e.e==='match_complete'){
+  if(typeof e.first==='boolean')out.first=e.first;
+  var cards=(Array.isArray(e.cards)?e.cards:[]).filter(function(c){return typeof c==='string'&&/^[A-Za-z0-9:_-]{1,40}$/.test(c)}).slice(0,60);
+  if(cards.length)out.cards=cards;
+  var turn=Math.floor(Number(e.turn)||0);if(turn>0&&turn<=200)out.turn=turn}
  return out}
 function sanitizeEvents(events){return (Array.isArray(events)?events:[]).map(sanitizeEvent).filter(Boolean)}
 function blank(){return{page_view:0,play_start:0,match_start:0,match_complete:0,share_click:0,challenge_view:0,challenge_accept:0,result_card:0,return_visit:0}}
