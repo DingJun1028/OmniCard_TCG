@@ -600,6 +600,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 </script>
 
 <script src="save-store.js"></script>
+<script src="event-queue.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
@@ -703,7 +704,7 @@ function attackModifiers(unit,target,foeUnits=[],targetIndex=-1,equalUnits=false
  return{atk,ignoreArmor,skipTrap,splashDamage,splashIndices,debuffTarget,bastionOnKill,healAfter}}
 let pendingEquip=null;
 function pickSecret(unlocked,selection){const a=unlocked&&SECRET_ARTS.find(x=>x.id===selection);
- return a||SECRET_ARTS[Math.floor(Math.random()*SECRET_ARTS.length)]}
+ return a||SECRET_ARTS[Math.floor((typeof gameRandom==='function'?gameRandom():Math.random())*SECRET_ARTS.length)]}
 /* 覺醒打出／姿態切換（同步 src/awakening/awakening.mjs；docs/AWAKENING.md） */
 const AWAKENING_BASES={'DC01-005':["DC01-001", "DC01-002", "DC01-003", "DC01-004"],'DC01-012':["DC01-011"],'DC01-018':["DC01-017"],'DC01-025':["DC01-024"],'DC02-002':["DC02-001"],'DC03-002':["DC03-001"],'DC04-002':["DC04-001"],'DC05-002':["DC05-001"],'EG01-013':["EG01-001"],'TK01-015':["TK01-001"],'OM01-003':["DC01-001", "DC01-002", "DC01-003", "DC01-004", "NS01-006", "EG01-006", "TK01-007"]};
 const HERMES_FORMS=['DC01-001','DC01-002','DC01-003','DC01-004'];
@@ -769,17 +770,23 @@ function protocolOverride(pl){const idx=pl.units.findIndex(u=>HERMES_FORMS.inclu
  log('協議覆寫・四維同調：'+cur.name+' → '+form.name+'（保留生命 '+unit.curHp+'/'+effMaxHp(unit)+' 與裝備）','Protocol Override · Fourfold Attunement: '+enName(cur)+' → '+enName(form)+' (Health '+unit.curHp+'/'+effMaxHp(unit)+' and equipment kept)');
  return{ok:true,unit}}
 let G,sel=-1;
-const $=id=>document.getElementById(id), sh=a=>a.sort(()=>Math.random()-.5);
+const $=id=>document.getElementById(id);
+function mulberry32(seed){let a=seed>>>0;return function(){a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+let GAME_SEED=null,GAME_RNG=Math.random;
+function gameRandom(){return GAME_RNG()}
+window.OmniReseed=function(seed){GAME_RNG=mulberry32(seed>>>0)};
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(gameRandom()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function mkDeck(preset){if(preset){const src=preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL;const byId=Object.fromEntries(src.map(c=>[c.id,c]));
   return sh(Object.entries(preset.main).flatMap(([id,n])=>Array.from({length:n},()=>({...byId[id]}))))}
- let d=[];while(d.length<30)d.push({...POOL[Math.floor(Math.random()*POOL.length)]});return d}
+ let d=[];while(d.length<30)d.push({...POOL[Math.floor(gameRandom()*POOL.length)]});return d}
 function kind(c){return isEquipment(c)?'equipment':c.type.includes('陷阱')?'trap':c.type.includes('環境')?'environment':c.type==='JunAiKey'?'junaikey':(c.type.includes('單位')||c.type.includes('隨從')||c.type.includes('首領')||c.type.includes('合體'))?'unit':'spell'}
-function newGame(){ENEMY_FX.token++;ENEMY_FX.active=false;ENEMY_FX.summary=[];document.body.classList.remove('enemyacting');enemyFxClose();pendingEquip=null;sel=-1;const preset=ALL_DECKS.find(x=>x.id===$('deck').value);
+function newGame(seedOverride){GAME_SEED=(seedOverride===undefined||seedOverride===null?((Date.now()^Math.floor(Math.random()*4294967296))>>>0):(seedOverride>>>0));GAME_RNG=mulberry32(GAME_SEED);try{window.OmniSave?OmniSave.save('omnicard.replaySeed.v1',{version:1,seed:GAME_SEED,startedAt:new Date().toISOString()}):localStorage.setItem('omnicard.replaySeed.v1',JSON.stringify({version:1,seed:GAME_SEED}))}catch(e){}
+ENEMY_FX.token++;ENEMY_FX.active=false;ENEMY_FX.summary=[];document.body.classList.remove('enemyacting');enemyFxClose();pendingEquip=null;sel=-1;const preset=ALL_DECKS.find(x=>x.id===$('deck').value);
  if(preset){$('pool').value=preset.pool||'dc01';$('mode').value=preset.pool==='cc01'?'omnicard':'courier'}
  POOL=POOLS[$('pool').value];const r=RULES[$('mode').value];
  const customDeck=!preset&&typeof customDeckCards==='function'?customDeckCards():null;
  const foeDeck=preset?(preset.pool==='cc01'?preset:preset.pool==='courier124'?COURIER124_DECKS[(COURIER124_DECKS.findIndex(x=>x.id===preset.id)+1)%COURIER124_DECKS.length]:(preset.id==='olympus-triad'?DC01_DECKS[1]:DC01_DECKS[0])):null;
- G={r,turn:1,winner:null,log:[],p:{hp:r.hp,shield:0,deck:customDeck||mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...(preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,shield:0,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...(foeDeck.pool==='courier124'?COURIER124_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null,envOwner:null};
+ G={r,turn:1,winner:null,log:[],p:{hp:r.hp,shield:0,deck:customDeck||mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...(preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,shield:0,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...(foeDeck.pool==='courier124'?COURIER124_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null,envOwner:null,replaySeed:GAME_SEED,queueLog:[]};
  if(customDeck)log('自訂牌組出戰（Standard 合法 30 張）','Custom deck in play (Standard legal, 30 cards)');
  if(preset)log('預組：'+preset.name+'（主牌組 30）／對手預組：'+foeDeck.name+'；覺醒區 4：'+preset.awakening.join('、')+'；備牌 6：'+preset.side.join('、')+'（覺醒區可打出：本體在場＋付費姿態切換；備牌換入 BO3 待裁決）','Deck: '+(DECK_EN[preset.name]||preset.name)+' (main deck 30) / Opponent deck: '+(DECK_EN[foeDeck.name]||foeDeck.name)+'; Awakening zone 4: '+preset.awakening.join(', ')+'; Sideboard 6: '+preset.side.join(', ')+' (Awakening playable: base in play + pay for stance shift; sideboard swap BO3 pending ruling)');
  for(const pl of[G.p,G.e])for(let i=0;i<5;i++)pl.hand.push(pl.deck.pop());G.p.hand.forEach(c=>markSeen(c.id));$('dropbox').innerHTML='';
@@ -794,7 +801,11 @@ function aiMulligan(){const low=G.e.hand.filter(c=>c.cost<=2).length;const idx=G
 function toggleMulligan(i){if(!G.mulligan||!G.mulligan.pending)return;G.mulligan.sel.has(i)?G.mulligan.sel.delete(i):G.mulligan.sel.add(i);render()}
 function confirmMulligan(){if(!G.mulligan||!G.mulligan.pending)return;const n=mulliganSwap(G.p,[...G.mulligan.sel]);G.p.hand.forEach(c=>markSeen(c.id));G.mulligan={pending:false,sel:new Set()};log(n?'你起手調度換掉 '+n+' 張':'你保留起手牌（未調度）',n?'You mulliganed '+n+' card(s)':'You kept your opening hand');startTurn(G.p,true);render()}
 function log(zh,en){G.log.push({zh,en:en??zh})}
-function fsm(a,en,fn){for(const[ph,phEn]of[['宣告','Declare'],['目標','Target'],['回應窗口','Response Window'],['結算','Resolve'],['狀態檢查','State Check'],['清理','Cleanup']]){log('[FSM '+ph+'] '+a,'[FSM '+phEn+'] '+(en??a));if(ph==='結算')fn()}check()}
+const ARENA_QUEUE=(window.OmniQueue?OmniQueue.createEventQueue():null);
+if(ARENA_QUEUE)ARENA_QUEUE.on('effect',(st,ev)=>{(st.queueLog=st.queueLog||[]).push({type:ev.type,source:ev.source||null,seq:ev.seq})});
+const FSM_PHASE_LABEL={declare:['宣告','Declare'],target:['目標','Target'],response:['回應窗口','Response Window'],resolve:['結算','Resolve'],'state-check':['狀態檢查','State Check'],cleanup:['清理','Cleanup']};
+function fsm(a,en,fn){if(!ARENA_QUEUE){for(const[ph,phEn]of Object.values(FSM_PHASE_LABEL)){log('[FSM '+ph+'] '+a,'[FSM '+phEn+'] '+(en??a));if(ph==='結算')fn()}check();return}
+ window.OmniQueue.resolveWithQueue(G,ARENA_QUEUE,{action:a,events:[{type:'effect',source:a}],apply:()=>fn(),checkWinner:()=>check(),onPhase:phase=>{const[ph,phEn]=FSM_PHASE_LABEL[phase];log('[FSM '+ph+'] '+a,'[FSM '+phEn+'] '+(en??a))}})}
 function check(){if(G.e.hp<=0)G.winner='你獲勝！';if(G.p.hp<=0)G.winner='對手獲勝';if(G.winner)settle(G.e.hp<=0)}
 function draw(pl){if(pl.cursedDraw&&!pl.curseUsedThisTurn){pl.curseUsedThisTurn=true;damageBastion(pl,2,true);log('冥河領域：首次抽牌改受 2 點真實傷害，無視護盾（主堡 '+pl.hp+'）','Styx Domain: first draw became 2 true damage ignoring Shield (Core Bastion '+pl.hp+')');check();return}
  if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id);pl.drawsThisTurn=(pl.drawsThisTurn||0)+1;checkTraps(pl===G.p?G.e:G.p,pl,{type:'draw',drawsThisTurn:pl.drawsThisTurn})}
@@ -933,7 +944,7 @@ function doAttack(ti){if(ENEMY_FX.active)return;if(G.mulligan&&G.mulligan.pendin
   if(prof.skipTrap&&G.e.traps.length)log('昆古尼爾【必中貫穿】：無視陷阱中斷','Gungnir [Certain-Hit Pierce]: ignores Trap interruption');
   if(teff&&teff.halveAndReflect){const half=Math.floor(atkVal/2);damageUnit(u,atkVal-half);atkVal=half;log('幾何彈道反制：傷害減半並反彈','Geometric Ballistic Counter: damage halved and reflected')}
   if(teff&&teff.redirectToOtherUnit&&ti>=0){const others=G.e.units.map((x,xi)=>xi).filter(xi=>xi!==ti&&kind(G.e.units[xi])==='unit');
-    if(others.length){targetIdx=others[Math.floor(Math.random()*others.length)];log('日蝕逆轉：攻擊目標轉移至 '+G.e.units[targetIdx].name,'Eclipse Reversal: attack redirected to '+enName(G.e.units[targetIdx]))}}
+    if(others.length){targetIdx=others[Math.floor(gameRandom()*others.length)];log('日蝕逆轉：攻擊目標轉移至 '+G.e.units[targetIdx].name,'Eclipse Reversal: attack redirected to '+enName(G.e.units[targetIdx]))}}
   if(u.curHp>0&&!(teff&&teff.cancelAttack)){if(targetIdx<0)damageBastion(G.e,atkVal);else{const t=G.e.units[targetIdx],killed=atkVal>=(prof.ignoreArmor?0:(t.armor||0))+t.curHp;
    damageUnit(t,atkVal,prof.ignoreArmor);if(u.curHp>0)damageUnit(u,effAtk(t));
    if(prof.debuffTarget){t.tempAtk=(t.tempAtk||0)+prof.debuffTarget;log('冥河雙叉戟【魂能汲取】：'+t.name+' 本回合攻擊 '+prof.debuffTarget,'Styx Bident [Soul Siphon]: '+enName(t)+' Attack '+prof.debuffTarget+' this turn')}
@@ -1402,17 +1413,17 @@ renderRpg();
 
 /* 對戰回放（記錄每步/播放/暫停/快轉/分享；存 omnicard.replay.v1） */
 let REPLAY=[],replayIdx=0,replayTimer=null,replaySpeed=900;
-function sanitizeReplay(d){if(!Array.isArray(d))return[];const num=v=>Number.isFinite(+v)?+v:0,str=v=>String(v??'').slice(0,300),units=v=>Array.isArray(v)?v.slice(0,12).map(u=>({name:str(u&&u.name).slice(0,80),atk:num(u&&u.atk),hp:num(u&&u.hp)})):[];return d.slice(-500).filter(x=>x&&typeof x==='object').map(x=>({turn:num(x.turn),php:num(x.php),ehp:num(x.ehp),pshield:num(x.pshield),eshield:num(x.eshield),cpu:str(x.cpu).slice(0,20),pUnits:units(x.pUnits),eUnits:units(x.eUnits),hand:num(x.hand),log:str(x.log)}))} try{REPLAY=sanitizeReplay(window.OmniSave?OmniSave.load('omnicard.replay.v1'):JSON.parse(localStorage.getItem('omnicard.replay.v1')))}catch(e){}
+function sanitizeReplay(d){if(!Array.isArray(d))return[];const num=v=>Number.isFinite(+v)?+v:0,str=v=>String(v??'').slice(0,300),units=v=>Array.isArray(v)?v.slice(0,12).map(u=>({name:str(u&&u.name).slice(0,80),atk:num(u&&u.atk),hp:num(u&&u.hp)})):[];return d.slice(-500).filter(x=>x&&typeof x==='object').map(x=>({turn:num(x.turn),php:num(x.php),ehp:num(x.ehp),pshield:num(x.pshield),eshield:num(x.eshield),cpu:str(x.cpu).slice(0,20),pUnits:units(x.pUnits),eUnits:units(x.eUnits),hand:num(x.hand),log:str(x.log),seed:num(x.seed)>>>0}))} try{REPLAY=sanitizeReplay(window.OmniSave?OmniSave.load('omnicard.replay.v1'):JSON.parse(localStorage.getItem('omnicard.replay.v1')))}catch(e){}
 if(location.hash.startsWith('#replay=')){try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/')))));REPLAY=sanitizeReplay(d)}catch(e){}}
 function recordStep(){if(!G)return;
  const units=u=>u.map(c=>({name:c.name,atk:c.atk,hp:c.curHp??c.hp}));
- const step={turn:G.turn,php:G.p.hp,ehp:G.e.hp,pshield:G.p.shield||0,eshield:G.e.shield||0,cpu:G.p.cpu+'/'+G.p.cpuMax,pUnits:units(G.p.units),eUnits:units(G.e.units),hand:G.p.hand.length,log:G.log.length?(LANG==='en'?G.log[G.log.length-1].en:G.log[G.log.length-1].zh):''};
+ const step={turn:G.turn,php:G.p.hp,ehp:G.e.hp,pshield:G.p.shield||0,eshield:G.e.shield||0,cpu:G.p.cpu+'/'+G.p.cpuMax,pUnits:units(G.p.units),eUnits:units(G.e.units),hand:G.p.hand.length,seed:(G.replaySeed>>>0),log:G.log.length?(LANG==='en'?G.log[G.log.length-1].en:G.log[G.log.length-1].zh):''};
  if(REPLAY.length&&JSON.stringify(REPLAY[REPLAY.length-1])===JSON.stringify(step))return;
  REPLAY.push(step);if(REPLAY.length>500)REPLAY.splice(0,REPLAY.length-500);
  try{window.OmniSave?OmniSave.save('omnicard.replay.v1',REPLAY):localStorage.setItem('omnicard.replay.v1',JSON.stringify(REPLAY))}catch(e){}
  renderReplay()}
 function renderReplay(){if(!$('replayinfo'))return;
- $('replayinfo').textContent=REPLAY.length?('共 '+REPLAY.length+' 步・第 '+(replayIdx+1)+' 步'):'尚無回放（對局中自動記錄每步）';
+ $('replayinfo').textContent=REPLAY.length?('共 '+REPLAY.length+' 步・第 '+(replayIdx+1)+' 步'+(REPLAY[0]&&REPLAY[0].seed?'・種子 '+REPLAY[0].seed:'')):'尚無回放（對局中自動記錄每步）';
  const sl=$('replayslider');sl.max=Math.max(0,REPLAY.length-1);sl.value=replayIdx;
  const st=REPLAY[replayIdx];
  $('replayview').textContent=st?('第 '+st.turn+' 回合・主堡 我方 '+st.php+' / 對手 '+st.ehp+'・CPU '+st.cpu+'・手牌 '+st.hand+
@@ -1432,7 +1443,7 @@ function shareReplay(){if(!REPLAY.length)return;
  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('replayinfo').textContent='回放連結已複製（'+REPLAY.length+' 步）'});
  else prompt('複製回放連結',url)}
 const _renderOrig=render;render=function(){_renderOrig();recordStep()};
-const _newGameOrig=newGame;newGame=function(){REPLAY=[];replayIdx=0;_newGameOrig();recordStep()};
+const _newGameOrig=newGame;newGame=function(seed){REPLAY=[];replayIdx=0;_newGameOrig(seed);recordStep()};
 renderReplay();
 
 applyLang();
@@ -1651,7 +1662,7 @@ document.addEventListener('keydown',firstPlay,{once:true});
 if(typeof showPanel==='function'){var _showPanel=showPanel;
  showPanel=function(id,btn){_showPanel(id,btn);track('mode_enter',{panel:id||'battlefield'})}}
 if(typeof newGame==='function'){var _newGame=newGame;
- newGame=function(){_newGame();track('match_start')}}
+ newGame=function(seed){_newGame(seed);track('match_start')}}
 if(typeof settle==='function'){var _settle=settle;
  settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;_settle(win);
   if(fresh)track('match_complete',{win:!!win})}}
@@ -2028,7 +2039,7 @@ if(typeof settle==='function'){var _settleShare=settle;
   if(fresh){last=payload(win);var b=document.getElementById('sharebox');
    if(b)b.innerHTML='<button type="button" onclick="shareResultCard()">📸 分享結算卡</button>'}}}
 if(typeof newGame==='function'){var _newGameShare=newGame;
- newGame=function(){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare()}}
+ newGame=function(seed){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare(seed)}}
 })();
 </script>
 
@@ -2087,8 +2098,7 @@ function renderDaily(){var box=document.getElementById('dailybox');if(!box)retur
 window.startDaily=function(){var cfg=configOf(dateKey());
  if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
  var deckSel=document.getElementById('deck');if(deckSel)deckSel.value=cfg.deck;
- var orig=Math.random;Math.random=mulberry32(cfg.seed);
- try{newGame()}finally{Math.random=orig}
+ newGame(cfg.seed);
  G.daily=cfg;G.e.hp=cfg.enemyHp;
  log('📅 每日挑戰 '+cfg.date+'：'+cfg.title+'（敵主堡 '+cfg.enemyHp+'，固定種子開局）',
      '📅 Daily Challenge '+cfg.date+': '+cfg.titleEn+' (Enemy Core Bastion '+cfg.enemyHp+', seeded opening)');
@@ -2096,9 +2106,8 @@ window.startDaily=function(){var cfg=configOf(dateKey());
  goBattlefield();render()};
 if(typeof confirmMulligan==='function'){var _confirmMulligan=confirmMulligan;
  confirmMulligan=function(){if(typeof G!=='undefined'&&G&&G.daily&&G.mulligan&&G.mulligan.pending){
-   var orig=Math.random;
-   Math.random=mulberry32((G.daily.seed^seedOf([...G.mulligan.sel].sort().join(',')))>>>0);
-   try{_confirmMulligan()}finally{Math.random=orig}
+   if(window.OmniReseed)window.OmniReseed((G.daily.seed^seedOf([...G.mulligan.sel].sort().join(',')))>>>0);
+   _confirmMulligan()
   }else _confirmMulligan()}}
 if(typeof settle==='function'){var _settleDaily=settle;
  settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled,daily=fresh?G.daily:null;

@@ -32,13 +32,19 @@
 ## 確定性回放
 
 `replay(initialState, events, register)` 以相同初始狀態＋事件序列重跑，
-回傳最終狀態與結算紀錄，供黃金回放逐格比對。種子洗牌由呼叫端以固定種子
-產生牌序後傳入（種子入存檔為後續接線項）。
+回傳最終狀態與結算紀錄，供黃金回放逐格比對。
+
+arena 接線（2026-12-16）：`arena/event-queue.js` 為瀏覽器版（同步本模組），
+arena `fsm()` 結算改走 `resolveWithQueue`（`onPhase` 寫雙語 FSM log、
+`checkWinner` 於狀態檢查步結算勝負、effect 事件 drain 後記入 `G.queueLog`）；
+陷阱仍於 apply 內即時觸發，完整 trigger 註冊（回應窗口介入）為後續。
+每局種子 `G.replaySeed` 以 mulberry32 驅動洗牌/隨機牌組/奧義抽選/日蝕轉移，
+存 `omnicard.replaySeed.v1`（已入存檔匯出入白名單）並寫入每步回放紀錄；
+每日挑戰以其固定種子開局（`newGame(cfg.seed)`），調度以種子衍生重洗。
 
 ## 驗證與後續
 
 - `tests/test-event-queue.mjs` 9/9：優先級/FIFO、連鎖、連鎖上限截斷、條件觸發、
   勝負即停、狀態機路徑與非法轉移、FSM 整合、回放確定性。
-- 後續接線（不在本 PR）：arena 結算改走佇列（陷阱/覺醒連擊/漩渦啟動/橫移改註冊
-  trigger）、對手行動動畫佇列以 `onEvent` 呈現、回放種子入存檔信封。
-  本 PR 不改規則/數值/存檔，arena 行為不變。
+- 後續接線：陷阱/覺醒連擊/漩渦啟動/橫移改註冊 trigger 於回應窗口介入、
+  對手行動動畫佇列以 `onEvent` 呈現。不改規則/數值。
