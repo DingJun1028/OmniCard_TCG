@@ -134,6 +134,20 @@ button,select,input{min-height:44px}#bottomnav button{min-height:52px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){button,select,input,.zone,.card,.acard{border:1px solid CanvasText}:focus-visible{outline-color:Highlight}}
 
+/* 關卡專屬框＋過場（同步 src/campaign/stage-frame.mjs；docs/STAGE-FRAME.md） */
+.stageframe{border:3px var(--frame-trim,double) var(--frame-accent,#d4af37);border-radius:16px;
+ background:linear-gradient(180deg,var(--frame-deep,#16204a),rgba(10,14,32,.97));padding:12px 14px;margin-top:8px}
+.stageframe .framehead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.stageframe .framename{color:var(--frame-accent,#ffd76a);font-weight:800;letter-spacing:.04em}
+.stageframe .tokenchip,.stageframe .mechchip{border:1px solid var(--frame-accent,#d4af37);border-radius:999px;
+ padding:2px 10px;font-size:12px;color:#eef}
+.stageframe img{object-fit:contain;max-width:100%;height:auto} /* 等比例，永不變形 */
+#avgFrameHead{border:3px var(--frame-trim,double) var(--frame-accent,#d4af37);border-bottom:0;
+ border-radius:16px 16px 0 0;background:linear-gradient(180deg,var(--frame-deep,#16204a),rgba(10,14,32,.97));
+ padding:10px 14px;font-size:13px;line-height:1.6;color:#eef}
+#avgFrameHead .framename{color:var(--frame-accent,#ffd76a);font-weight:800}
+#avgPortrait img{object-fit:contain} /* 過場立繪等比例不變形 */
+@media (prefers-reduced-motion:reduce){.stageframe,#avgFrameHead{transition:none}}
 /* QA3 2026-12-15: hand no-overlap scroll, fullscreen opaque panels, disabled grayscale, contrast, title nowrap */
 h1{white-space:nowrap;font-size:clamp(15px,4.6vw,17px)}
 #topbar{min-width:0}#topbar h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -583,7 +597,7 @@ body.panelopen #homebar{display:none}
 <label><input type="checkbox" id="autodispatch" onchange="toggleAutoDispatch(this.checked)"> 自動派遣（領取後自動再出發）</label><br>
 <button onclick="claimOfflineUI()">定時領取（離線收益＋派遣）</button> <span id="idleresult"></span></div>
 </section>
-<div id="avgOverlay" role="dialog" aria-modal="true" aria-label="劇情對話"><div id="avgBox">
+<div id="avgOverlay" role="dialog" aria-modal="true" aria-label="劇情對話"><div id="avgBox"><div id="avgFrameHead" aria-live="polite"></div>
 <div id="avgPortrait"></div><div id="avgText"><b id="avgSpeaker"></b><p id="avgLine"></p>
 <div id="avgChoices"></div><button id="avgNext" onclick="avgAdvance()">繼續 ▶</button>
 <button onclick="avgSkip()">跳過劇情</button></div></div></div>
@@ -655,7 +669,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 
 <script src="save-store.js"></script>
 <script src="event-queue.js"></script>
-<script src="story.js"></script><script src="omni68-narrative.js"></script>
+<script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
@@ -1360,9 +1374,14 @@ function campaignOnEnd(win){if(!CAMP_STAGE)return;const s=CAMP_STAGE;CAMP_STAGE=
 
 /* 史詩劇情（同步 src/campaign/story.mjs；docs/EPIC-STORY.md）：關卡面板可讀，呈現層 only */
 function stageStory(s){return (window.OmniStory&&OmniStory.stages[s.id])||null}
+function frameFor(s,phase,win){return window.OmniStageFrame?OmniStageFrame.stageFrame(s.id,stageStory(s),phase,win):null}
+function applyFrameVars(el,f){if(!el||!f)return;el.style.setProperty('--frame-accent',f.accent);el.style.setProperty('--frame-deep',f.deep);el.style.setProperty('--frame-trim',f.trim)}
 function renderCampStory(s){const e=stageStory(s),el=$('campstory');if(!el)return;if(!e){el.textContent='';return}
- el.innerHTML='<b>📖 '+s.title+'</b> <small>'+e.titleEn+'</small><br><small>'+e.act+'・信物：'+e.token+'</small><br>'+e.synopsis+
+ const f=frameFor(s,'pre',true);applyFrameVars(el,f);el.className='stageframe';
+ el.innerHTML='<div class="framehead"><span class="framename">'+(f?f.name+'・'+f.motif:'')+'</span><span class="tokenchip">信物：'+e.token+'</span><span class="mechchip">機制：'+e.mechanic.keyword+'</span></div>'+
+ '<b>📖 '+s.title+'</b> <small>'+e.titleEn+'</small><br><small>'+e.act+'</small><br>'+e.synopsis+
  '<br><b>機制融合：'+e.mechanic.keyword+'</b> — '+e.mechanic.card+'：'+e.mechanic.fn+
+ (f?'<br><small>'+f.caption+'</small>':'')+
  '<br><small>卡牌引用：'+e.cards.join('、')+'｜小說出處：'+e.source+'</small>'}
 function replayStory(phase){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(s)startDialogue(s,phase,true,null)}
 $('campaign').onchange=campObj;renderCampaign();
@@ -1552,6 +1571,8 @@ function buildDialogue(stage,phase,win){const ally=castForStage(stage),A=CAST[al
 let AVG=null;
 function portraitCard(cardId){return[...DC01_POOL,...OMNI68_POOL,...COURIER_POOL].find(c=>c.id===cardId)||{id:cardId,name:cardId}}
 function startDialogue(stage,phase,win,onDone){AVG={stage,phase,nodes:buildDialogue(stage,phase,win),idx:0,onDone};
+ const f=frameFor(stage,phase,win),fh=$('avgFrameHead');applyFrameVars(fh,f);applyFrameVars($('avgBox'),f);
+ if(fh)fh.innerHTML=f?'<span class="framename">'+f.name+'</span>・'+stage.title+'<br><small>'+f.caption+'</small>':'';
  $('avgOverlay').classList.add('open');renderAvg()}
 function renderAvg(){const node=AVG.nodes[AVG.idx];if(!node)return avgFinish();
  $('avgSpeaker').textContent=node.speaker;$('avgLine').textContent=node.text;
