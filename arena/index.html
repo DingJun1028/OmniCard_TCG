@@ -662,7 +662,7 @@ body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
 <select id="bpool" aria-label="卡池" onchange="renderBuilder()"><option value="">Standard 全部</option><option value="courier124">維度信使 124</option><option value="omnicard68">OmniCard 68</option><option value="dc01">Legacy DC01 31</option></select>
 <select id="bkw" aria-label="關鍵字" onchange="renderBuilder()"><option value="">關鍵字不限</option><option>速攻</option><option>先攻</option><option>嘲諷</option><option>貫穿</option><option>帷幕</option><option>飛行</option><option>隱匿</option><option>陷阱</option><option>全域環境</option></select>
 <select id="bcost" aria-label="費用上限" onchange="renderBuilder()"><option value="">費用不限</option><option value="1">≤1 費</option><option value="2">≤2 費</option><option value="3">≤3 費</option><option value="5">≤5 費</option></select></div>
-<div id="blist" aria-label="可構築卡牌"></div></div></section>
+<div id="blist" aria-label="可構築卡牌"></div><div id="deckidbox"></div></div></section>
 <div id="carddetail" role="dialog" aria-modal="true" aria-label="卡牌詳情" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
 
 <nav id="bottomnav" aria-label="主要功能"><div class="inner" role="tablist" aria-label="主要功能">
@@ -953,7 +953,7 @@ ENEMY_FX.token++;ENEMY_FX.active=false;ENEMY_FX.summary=[];document.body.classLi
  const legacyCustom=!!(customDeck&&document.getElementById('bformat')&&document.getElementById('bformat').value==='legacy');
  if(legacyCustom){$('pool').value='dc01';$('mode').value='courier';POOL=POOLS.dc01;r=RULES.courier}
  const foeDeck=preset?(preset.pool==='cc01'?preset:preset.pool==='courier124'?COURIER124_DECKS[(COURIER124_DECKS.findIndex(x=>x.id===preset.id)+1)%COURIER124_DECKS.length]:(preset.id==='olympus-triad'?DC01_DECKS[1]:DC01_DECKS[0])):null;
- G={r,turn:1,winner:null,log:[],p:{hp:r.hp,shield:0,deck:customDeck||mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...(preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,shield:0,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...(foeDeck.pool==='courier124'?COURIER124_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null,envOwner:null,playedCards:[],replaySeed:GAME_SEED,queueLog:[]};
+ G={r,turn:1,winner:null,log:[],p:{hp:r.hp,shield:0,deck:customDeck||mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...(preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,shield:0,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...(foeDeck.pool==='courier124'?COURIER124_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null,envOwner:null,playedCards:[],replaySeed:GAME_SEED,queueLog:[],deckMeta:{own:preset?preset.name:customDeck?$('bname').value:'隨機牌組',foe:foeDeck?foeDeck.name:'隨機牌組',ownMain:preset?preset.main:customDeck?JSON.parse(localStorage.getItem('omnicard.decks.v1')||'{}').current:null,foeMain:foeDeck?foeDeck.main:null,pool:$('pool').value,format:legacyCustom?'legacy':'standard'}};
  if(legacyCustom){const aw=['DC01-005','DC01-012','DC01-018','DC01-025'];G.p.awakening=aw.map(id=>({...DC01_POOL.find(c=>c.id===id)}));G.e.awakening=aw.map(id=>({...DC01_POOL.find(c=>c.id===id)}));log('Legacy 經典賽制：DC01 31 獨立池・主堡 25／陷阱 3・覺醒區 4・無奧義——送達 vs 封緘','Legacy format: DC01 31 only, Bastion 25 / traps 3, awakening 4, no Secret Arts')}
  if(customDeck)log(legacyCustom?'自訂牌組出戰（Legacy 合法 30 張）':'自訂牌組出戰（Standard 合法 30 張）',legacyCustom?'Custom deck in play (Legacy legal, 30 cards)':'Custom deck in play (Standard legal, 30 cards)');
  if(preset)log('預組：'+preset.name+'（主牌組 30）／對手預組：'+foeDeck.name+'；覺醒區 4：'+preset.awakening.join('、')+'；備牌 6：'+preset.side.join('、')+'（覺醒區可打出：本體在場＋付費姿態切換；備牌換入 BO3 待裁決）','Deck: '+(DECK_EN[preset.name]||preset.name)+' (main deck 30) / Opponent deck: '+(DECK_EN[foeDeck.name]||foeDeck.name)+'; Awakening zone 4: '+preset.awakening.join(', ')+'; Sideboard 6: '+preset.side.join(', ')+' (Awakening playable: base in play + pay for stance shift; sideboard swap BO3 pending ruling)');
@@ -963,7 +963,7 @@ ENEMY_FX.token++;ENEMY_FX.active=false;ENEMY_FX.summary=[];document.body.classLi
   if(!COLL.secretArtsSeen.includes(G.p.secret.id))COLL.secretArtsSeen.push(G.p.secret.id);collSave();
   log('你的奧義：'+G.p.secret.name+'（'+G.p.secret.cost+' 費，獨立奧義牌組）— '+G.p.secret.rules,'Your Secret Art: '+SECRET_ART_EN[G.p.secret.id].name+' ('+G.p.secret.cost+' Cost, separate Secret Art deck) — '+SECRET_ART_EN[G.p.secret.id].rules)}
  G.mulligan={pending:true,sel:new Set()};aiMulligan();log('新對局：'+$('pool').selectedOptions[0].text+'／'+$('mode').selectedOptions[0].text,'New game: '+$('pool').selectedOptions[0].text+' / '+$('mode').selectedOptions[0].text);log('起手調度：點選手牌標記要換掉的牌（紅框），按「確認調度」開始第一回合；一次免費、不減手牌','Mulligan: tap cards to mark replacements (red outline), then Confirm to start turn 1; once, free, no hand-size loss');render()}
-/* 起手調度 Mulligan（同步 src/engine/mulligan.mjs；docs/MULLIGAN-BALANCE.md）：雙方各一次選擇性調度，確認後才 startTurn */
+/* 起手調度 Mulligan */
 function mulliganSwap(pl,idx){if(!idx.length)return 0;const back=idx.map(i=>pl.hand[i]);pl.hand=pl.hand.filter((_,i)=>!idx.includes(i));pl.deck.push(...back);sh(pl.deck);for(let k=0;k<idx.length;k++)pl.hand.push(pl.deck.pop());return idx.length}
 function aiMulligan(){const low=G.e.hand.filter(c=>c.cost<=2).length;const idx=G.e.hand.map((c,i)=>i).filter(i=>G.e.hand[i].cost>=5||(G.e.hand[i].cost===4&&low>=2));const n=mulliganSwap(G.e,idx);if(n)log('對手起手調度換掉 '+n+' 張','Opponent mulliganed '+n+' card(s)')}
 function toggleMulligan(i){if(!G.mulligan||!G.mulligan.pending)return;G.mulligan.sel.has(i)?G.mulligan.sel.delete(i):G.mulligan.sel.add(i);render()}
@@ -1996,7 +1996,7 @@ window.OmniAnalytics={track:track,summary:summary,feedbackUrl:feedbackUrl,clear:
 })();
 </script>
 <script>
-/* 首局單一路徑 First-run single path（docs/FIRST-RUN.md）：新玩家 教學→低稀有度練習局→解鎖全模式；老玩家自動略過。呈現/引導層 only，不改規則數值（新手護盾+3 明示）。 */
+/* 首局單一路徑（docs/FIRST-RUN.md） */
 (function(){
 var KEY='omnicard.firstRun.v1';
 var S={version:1,stage:0,done:false,skipped:false};
@@ -2192,7 +2192,7 @@ window.OmniFirstRun={state:function(){return Object.assign({},S)},
 })();
 </script>
 
-<script>/* 牌組構建工具 P1（同步 src/decks/deck-builder.mjs；docs/DECK-BUILDER.md） */
+<script>/* 牌組構建工具 */
 (function(){
 var KEY='omnicard.decks.v1';
 var CAT=new Map();
@@ -2339,6 +2339,7 @@ renderBuilder();
 })();
 </script>
 
+<script>(function(){var sc=document.createElement('script');sc.src='deck-id.js';document.head.appendChild(sc)})();</script>
 <script>/* 結算分享卡 P1（同步 src/share/share-card.mjs；docs/SHARE-CARD.md） */
 (function(){
 'use strict';
