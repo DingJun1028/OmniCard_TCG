@@ -33,6 +33,7 @@
 - 競技場攻擊拖曳箭頭：拖曳我方單位到敵方單位／主堡放開即攻擊（SVG 箭頭＋目標高亮），點選攻擊保留，見 `docs/DRAG-ARROW.md`
 - 埋點回饋閉環：匿名本機事件（不上傳）＋`?ref=` 渠道標記＋回饋鈕導向 OmniCard_TCG Issues 預填，見 `docs/ANALYTICS-FEEDBACK.md`
 - 首局單一路徑：新玩家教學→CC01 練習局（新手護盾+3）→解鎖全模式，老玩家自動略過，見 `docs/FIRST-RUN.md`
+- 首局腳本：3 分鐘腳本教學局（固定起手、8 步高亮把關、保證擊破結算、教學中隱藏其他模式），見 `docs/FIRST-SCRIPT.md`
 - Standard 格式定版 v1：唯一競技合法池 192（124＋68），Trial/Legacy/Campaign 分級、ID 命名空間化，見 `docs/STANDARD-FORMAT.md`
 - CI 門檻＋存檔遷移＋打包自動化：`gate` 必選 check（全測試/syntax/smoke）、存檔信封雙槽遷移與匯出匯入、itch.io zip CI 產物附 manifest/sha256，見 `docs/CI-SAVE-PACK.md`
 - 起手調度 Mulligan：雙方各一次選擇性調度（任意張換回重抽、不減手牌），AI 自動調度，後手抽 1 補償經 20,000 局模擬驗證不疊加護盾／星輝，見 `docs/MULLIGAN-BALANCE.md`
