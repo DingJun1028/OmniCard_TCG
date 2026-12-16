@@ -546,7 +546,7 @@ body.panelopen #homebar{display:none}
 </main>
 <section class="panel" id="panel-campaign" role="tabpanel" data-view="campaign" aria-hidden="true"><div class="zone"><div id="dailybox" aria-live="polite"></div></div><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div><div id="campstory" style="font-size:13px;line-height:1.7;margin-top:8px"></div><button onclick="replayStory('pre')">📖 戰前劇情</button> <button onclick="replayStory('post')">🏁 戰後結語</button></div>
 </section>
-<section class="panel" id="panel-arts" role="tabpanel" data-view="arts" aria-hidden="true"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
+<section class="panel" id="panel-arts" role="tabpanel" data-view="arts" aria-hidden="true"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button> <label><span id="coresearchlabel">萬能元鑰核心 [+1] 檢索</span> <select id="coresearch"><option value="ART-1">一式・真見</option><option value="ART-2">二式・善緣</option><option value="ART-3">三式・美詠</option><option value="ART-4">四式・信約</option><option value="ART-5">五式・通達</option><option value="ART-6">六式・終始歸一</option></select></label> <button id="coreplusbtn" onclick="omniCorePlusOneUi()">[+1] 檢索奧義</button></div>
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
 </section>
 <section class="panel" id="panel-collection" role="tabpanel" data-view="collection" aria-hidden="true"><div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div>
@@ -756,10 +756,44 @@ function attackModifiers(unit,target,foeUnits=[],targetIndex=-1,equalUnits=false
  if(target&&targetIndex>=0&&(hasEquip(unit,'DC03-003')||hasEquip(unit,'DC04-003'))){splashDamage=2;
   splashIndices=[targetIndex-1,targetIndex+1].filter(i=>i>=0&&i<foeUnits.length)}
  if(target&&hasEquip(unit,'DC01-027'))debuffTarget=-2;
- return{atk,ignoreArmor,skipTrap,splashDamage,splashIndices,debuffTarget,bastionOnKill,healAfter}}
+ return{atk,ignoreArmor,skipTrap,splashDamage,splashIndices,debuffTarget,bastionOnKill,healAfter,
+  triggers:passiveTriggerQueue(unit)}}
+/* 裝備被動觸發順序（同步 src/equipment/equipment.mjs passiveTriggerQueue）：
+   事件階段→槽位序（武器→聖物→寶具→防具→神器）→卡號，deterministic 不依裝上先後。 */
+const SLOT_ORDER=['weapon','relic','treasure','armor','artifact'];
+const PASSIVE_DEFS=[['DC01-013','equip','埃癸斯神盾展開全息壁壘'],['DC01-014','equip','證據金庫封緘主堡，護盾升起'],
+['DC02-003','beforeAttack','破城動能長矛蓄滿動能，破甲倍擊'],['DC01-007','beforeAttack','純銀羽翼刺針手杖穿透護甲'],
+['TK01-004','beforeAttack','天叢雲劍劍氣拔刀，無視護甲'],['EG01-014','beforeAttack','冥界權杖秤量雙方，齊平則穿甲'],
+['NS01-002','beforeAttack','昆古尼爾必中貫穿，無視陷阱中斷'],['DC03-003','onHit','海神三叉戟掀起淹沒，濺射相鄰格'],
+['DC04-003','onHit','雷霆權杖連鎖電弧躍向相鄰格'],['DC01-027','onHit','冥河雙叉戟汲取魂能，目標攻擊 -2'],
+['NS01-002','onKill','昆古尼爾擊殺貫穿至敵方主堡'],['DC01-021','afterAttack','神聖雙蛇杖回春，治療生命最低友軍 2'],
+['DC01-006','onDeath','機密公事包開啟：抽 2 張，主堡護盾 +3'],['DC01-022','onDeath','封印公事包解封，特召手牌最強單位']];
+const PASSIVE_PHASES={equip:10,beforeAttack:20,onHit:30,onKill:40,afterAttack:50,onDeath:60};
+function passiveTriggerQueue(unit,event){const held=equipList(unit);
+ return PASSIVE_DEFS.filter(d=>!event||d[1]===event)
+  .flatMap(d=>held.filter(c=>c.id===d[0]).map(c=>({cardId:c.id,name:c.name,slot:equipSlot(c),phase:d[1],story:d[2]})))
+  .sort((a,b)=>PASSIVE_PHASES[a.phase]-PASSIVE_PHASES[b.phase]||SLOT_ORDER.indexOf(a.slot)-SLOT_ORDER.indexOf(b.slot)||a.cardId.localeCompare(b.cardId))}
 let pendingEquip=null;
 function pickSecret(unlocked,selection){const a=unlocked&&SECRET_ARTS.find(x=>x.id===selection);
  return a||SECRET_ARTS[Math.floor((typeof gameRandom==='function'?gameRandom():Math.random())*SECRET_ARTS.length)]}
+/* 萬能元鑰核心 [+1] 檢索奧義（同步 src/secret-arts/secret-arts.mjs omniCorePlusOne）：
+   每回合限 1 次，忠誠 +1，檢索六式之一為持有奧義；奧義已打出移出對局後檢索無目標。
+   劇情：母牌轉動，奧義自封緘庫被點名送達；[-X] 奉獻換取神器、[-10] 萬能終結不變。 */
+function omniCoreOf(pl){return pl.units.find(u=>u.id==='OMNI-CORE-01')}
+function omniCorePlusOne(pl,chosenId){const core=omniCoreOf(pl);
+ if(!core)return{ok:false,reason:'場上沒有萬能元鑰核心'};
+ if(pl.corePlusUsed)return{ok:false,reason:'萬能元鑰核心 [+1] 本回合已啟動'};
+ pl.corePlusUsed=true;core.curHp++;core.hp++;
+ if(pl.secretUsed||!pl.secret)return{ok:true,loyalty:core.curHp,searched:null};
+ pl.secret=SECRET_ARTS.find(a=>a.id===chosenId)||pl.secret;
+ return{ok:true,loyalty:core.curHp,searched:pl.secret}}
+function omniCorePlusOneUi(){if(!G||G.winner||ENEMY_FX.active)return;
+ const r=omniCorePlusOne(G.p,document.getElementById('coresearch').value);
+ if(!r.ok)return alertB(r.reason,'Omni Core [+1] unavailable: '+r.reason);
+ fsm('萬能元鑰核心 [+1] 檢索奧義','Omni Core [+1] searches a Secret Art',()=>{
+  log('🔑 萬能元鑰核心 [+1]：忠誠度 '+r.loyalty+(r.searched?'，檢索奧義【'+r.searched.name+'】（'+r.searched.cost+' 費）':'，奧義已移出對局，檢索無目標'),
+      '🔑 Omni Core [+1]: Loyalty '+r.loyalty+(r.searched?', searched Secret Art ['+SECRET_ART_EN[r.searched.id].name+']':'; Secret Art already removed, nothing to search'))});
+ render()}
 /* 覺醒打出／姿態切換（同步 src/awakening/awakening.mjs；docs/AWAKENING.md） */
 const AWAKENING_BASES={'DC01-005':["DC01-001", "DC01-002", "DC01-003", "DC01-004"],'DC01-012':["DC01-011"],'DC01-018':["DC01-017"],'DC01-025':["DC01-024"],'DC02-002':["DC02-001"],'DC03-002':["DC03-001"],'DC04-002':["DC04-001"],'DC05-002':["DC05-001"],'EG01-013':["EG01-001"],'TK01-015':["TK01-001"],'OM01-003':["DC01-001", "DC01-002", "DC01-003", "DC01-004", "NS01-006", "EG01-006", "TK01-007"]};
 const HERMES_FORMS=['DC01-001','DC01-002','DC01-003','DC01-004'];
@@ -892,7 +926,7 @@ function fsm(a,en,fn){if(!ARENA_QUEUE){for(const[ph,phEn]of Object.values(FSM_PH
 function check(){if(G.e.hp<=0)G.winner='你獲勝！';if(G.p.hp<=0)G.winner='對手獲勝';if(G.winner)settle(G.e.hp<=0)}
 function draw(pl){if(pl.cursedDraw&&!pl.curseUsedThisTurn){pl.curseUsedThisTurn=true;damageBastion(pl,2,true);log('冥河領域：首次抽牌改受 2 點真實傷害，無視護盾（主堡 '+pl.hp+'）','Styx Domain: first draw became 2 true damage ignoring Shield (Core Bastion '+pl.hp+')');check();return}
  if(!pl.deck.length){G.winner=pl===G.p?'空抽即敗，對手獲勝':'對手空抽，你獲勝！';settle(pl!==G.p);return}const c=pl.deck.pop();pl.hand.push(c);if(pl===G.p)markSeen(c.id);pl.drawsThisTurn=(pl.drawsThisTurn||0)+1;checkTraps(pl===G.p?G.e:G.p,pl,{type:'draw',drawsThisTurn:pl.drawsThisTurn})}
-function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.curseUsedThisTurn=false;pl.postureLock=false;pl.handLocked=false;pl.playedThisTurn=0;pl.drawsThisTurn=0;if(pl.exiled&&pl.exiled.length){pl.exiled=pl.exiled.filter(x=>{x.turns--;if(x.turns<=0&&pl.units.length<6){x.unit.sick=true;pl.units.push(x.unit);log(x.unit.name+' 自放逐返回',''+enName(x.unit)+' returns from exile');return false}return true})}pl.units.forEach(u=>{u.attacksThisTurn=0;u.movedThisTurn=false;u.comboUsedThisTurn=false;if(u.submerged){if(u.submergedFresh)u.submergedFresh=false;else{u.submerged--;if(!u.submerged)log(u.name+' 淹沒結束',enName(u)+' is no longer Submerged')}}if(u.frozen>0){u.frozen--;u.sick=true;u.atkd=true;u.attacksLeft=0;log(u.name+' 凍結／休眠中，本回合無法攻擊',enName(u)+' is frozen/asleep and cannot attack this turn')}else{u.sick=false;u.atkd=false;u.attacksLeft=u.id==='DC01-005'?2:1}});if(!first)draw(pl)}
+function startTurn(pl,first){pl.cpuMax=Math.min(10,pl.cpuMax+1);pl.cpu=pl.cpuMax;pl.curseUsedThisTurn=false;pl.corePlusUsed=false;pl.postureLock=false;pl.handLocked=false;pl.playedThisTurn=0;pl.drawsThisTurn=0;if(pl.exiled&&pl.exiled.length){pl.exiled=pl.exiled.filter(x=>{x.turns--;if(x.turns<=0&&pl.units.length<6){x.unit.sick=true;pl.units.push(x.unit);log(x.unit.name+' 自放逐返回',''+enName(x.unit)+' returns from exile');return false}return true})}pl.units.forEach(u=>{u.attacksThisTurn=0;u.movedThisTurn=false;u.comboUsedThisTurn=false;if(u.submerged){if(u.submergedFresh)u.submergedFresh=false;else{u.submerged--;if(!u.submerged)log(u.name+' 淹沒結束',enName(u)+' is no longer Submerged')}}if(u.frozen>0){u.frozen--;u.sick=true;u.atkd=true;u.attacksLeft=0;log(u.name+' 凍結／休眠中，本回合無法攻擊',enName(u)+' is frozen/asleep and cannot attack this turn')}else{u.sick=false;u.atkd=false;u.attacksLeft=u.id==='DC01-005'?2:1}});if(!first)draw(pl)}
 function collectDead(pl){const dead=pl.units.filter(u=>u.curHp<=0);pl.units=pl.units.filter(u=>u.curHp>0);
  dead.forEach(u=>{checkTraps(pl,pl===G.p?G.e:G.p,{type:'allyDeath',dead:u});const eq=collectEquipment(u);pl.grave.push(u,...eq.cards);if(u.baseUnder)pl.grave.push(u.baseUnder);
   if(eq.cards.length)log(u.name+' 陣亡，裝備進墓地：'+eq.cards.map(c=>c.name).join('、'),enName(u)+' died; equipment to graveyard: '+eq.cards.map(c=>enName(c)).join(', '));
@@ -1022,7 +1056,7 @@ function play(i){const c=G.p.hand[i];if(G.winner||ENEMY_FX.active)return;if(G.mu
    else{log('結算（簡化，效果文字）：'+c.text,'Resolved (simplified, card text): '+enText(c));G.p.grave.push(c)}});render()}
 function doAttack(ti){if(ENEMY_FX.active)return;if(G.mulligan&&G.mulligan.pending)return alertB('先完成起手調度','Finish your mulligan first');const u=G.p.units[sel];if(!u||u.sick||u.atkd||kind(u)==='junaikey')return alertB('先選可攻擊單位',ALERT_EN.selectAttacker);if(ti>=0&&kind(G.e.units[ti])==='junaikey')return alertB('JunAiKey 不可被攻擊指定（規則 v2.2.0）',ALERT_EN.junaikeyNotTargetable);
  const prof=attackModifiers(u,ti>=0?G.e.units[ti]:null,G.e.units,ti,G.p.units.length===G.e.units.length);
- fsm(u.name+' 攻擊',enName(u)+' attacks',()=>{u.attacksLeft=(u.attacksLeft??1)-1;u.atkd=u.attacksLeft<=0;u.attacksThisTurn=(u.attacksThisTurn||0)+1;
+ fsm(u.name+' 攻擊',enName(u)+' attacks',()=>{if(prof.triggers&&prof.triggers.length)log('裝備被動觸發順序：'+prof.triggers.map(t=>t.name+'（'+t.phase+'）').join(' → '),'Equipment passive order: '+prof.triggers.map(t=>enName({name:t.name,id:t.cardId})+' ('+t.phase+')').join(' -> '));u.attacksLeft=(u.attacksLeft??1)-1;u.atkd=u.attacksLeft<=0;u.attacksThisTurn=(u.attacksThisTurn||0)+1;
   let atkVal=prof.atk,targetIdx=ti;
   const teff=prof.skipTrap?null:checkTraps(G.e,G.p,{type:'attack',attacker:u,targetType:ti<0?'bastion':'unit',targetUnit:ti>=0?G.e.units[ti]:null,attackIndexThisTurn:u.attacksThisTurn,defenderUnitCount:G.e.units.length});
   if(prof.skipTrap&&G.e.traps.length)log('昆古尼爾【必中貫穿】：無視陷阱中斷','Gungnir [Certain-Hit Pierce]: ignores Trap interruption');
@@ -1070,6 +1104,7 @@ async function endTurn(){if(G.winner||ENEMY_FX.active)return;if(G.mulligan&&G.mu
     log('對手 '+u.name+' 裝上【'+SLOT_ZH[r.slot]+'】'+c.name+'（+'+r.mods.atk+'/+' +r.mods.hp+'）','Opponent '+enName(u)+' equipped ['+SLOT_EN[r.slot]+'] '+enName(c)+' (+'+r.mods.atk+'/+' +r.mods.hp+')')}
    else if(kind(c)==='trap')G.e.traps.push(c);else if(kind(c)==='environment'){if(G.env)(G.envOwner==='p'?G.p:G.e).grave.push(G.env);G.env=c;G.envOwner='e';log('對手環境（全場共用）：'+c.name,'Opponent environment (shared): '+dispName(c))}else if(c.id==='DC01-008'){const curE=G.e.units.find(u=>HERMES_FORMS.includes(u.id)&&!u.awakened);protocolOverride(G.e,curE?(G.e.units.some(u=>u.id==='DC01-018'&&u.awakened)&&curE.id!=='DC01-001'?'DC01-001':curE.id!=='DC01-003'?'DC01-003':'DC01-001'):null,G.p);G.e.grave.push(c)}else if(c.id==='DC01-029'){G.p.postureLock=true;log('對手斯提克斯暗網封鎖：你本回合無法姿態切換／覺醒','Opponent Styx Darknet Lockdown: you cannot stance-shift/awaken this turn');G.e.grave.push(c)}else{log('對手結算（簡化）：'+c.text,'Opponent resolved (simplified): '+enText(c));G.e.grave.push(c)}})});if(_fxToken!==ENEMY_FX.token)return}
  {const a=(G.e.awakening||[]).find(x=>awakeningCond(G.e,x).ok);if(a)await enemyFxStep(_fxToken,'awakening','敵方覺醒 '+a.name,'Opponent awakens '+enName(a),()=>playAwakening(a.id,'e'));if(_fxToken!==ENEMY_FX.token)return}
+ {const _core=omniCoreOf(G.e);if(_core&&!G.e.corePlusUsed)await enemyFxStep(_fxToken,'coreplus','敵方萬能元鑰核心 [+1] 檢索奧義','Opponent Omni Core [+1] searches a Secret Art',()=>{const r=omniCorePlusOne(G.e,G.e.secret?G.e.secret.id:null);if(r.ok)log('對手 🔑 萬能元鑰核心 [+1]：忠誠度 '+r.loyalty+(r.searched?'，檢索奧義【'+r.searched.name+'】':''),'Opponent Omni Core [+1]: Loyalty '+r.loyalty)});if(_fxToken!==ENEMY_FX.token)return}
  if(secretCond(G.e,G.p).ok){await enemyFxStep(_fxToken,'secret','敵方打出奧義 '+(G.e.secret?G.e.secret.name:''),'Opponent plays Secret Art',()=>playSecretArt('e'));if(_fxToken!==ENEMY_FX.token)return}
  if((G.e.starlight||0)>=3){await enemyFxStep(_fxToken,'starlight','敵方星輝兌換：抽 1 張，護盾 +2','Opponent Starlight: draw 1, +2 Shield',()=>{if(spendStarlightArena(G.e)!==null)log('對手星輝兌換：消耗 3 星輝，抽 1 張，主堡護盾 +2','Opponent Starlight exchange: spent 3, draw 1, +2 Shield')});if(_fxToken!==ENEMY_FX.token)return}
  {const mv=G.e.units.filter(u=>kind(u)==='unit'&&!u.submerged&&!u.movedThisTurn).sort((a,b)=>effAtk(b)-effAtk(a))[0];
@@ -1159,7 +1194,7 @@ function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('esh
  const sc=secretCond(G.p,G.e);
  const sa=G.p.secret,san=sa?(LANG==='en'?SECRET_ART_EN[sa.id].name:sa.name):'',sar=sa?(LANG==='en'?SECRET_ART_EN[sa.id].rules:sa.rules):'';
  $('secretinfo').textContent=sa?tr('你的奧義：'+san+'（'+sa.cost+' 費）— '+sar+(G.p.secretUsed?'（已打出，移出對局）':sc.ok?'（可打出）':'（'+sc.reason+'）'),'Your Secret Art: '+san+' ('+sa.cost+' Cost) — '+sar+(G.p.secretUsed?' (played, removed from the game)':sc.ok?' (playable)':' ('+reasonEn(sc.reason)+')')):tr('維度信使模式無奧義牌組（覺醒 4／備牌 6）','No Secret Art deck in Dimension Courier mode (Awakening 4 / Sideboard 6)');
- $('secretbtn').disabled=!sc.ok||!!G.winner;$('secretbtn').title=sc.ok?sar:tr(sc.reason,reasonEn(sc.reason));
+ $('secretbtn').disabled=!sc.ok||!!G.winner;{const _cb=$('coreplusbtn'),_core=omniCoreOf(G.p);if(_cb){_cb.disabled=!_core||!!G.p.corePlusUsed||!!G.winner;_cb.title=_core?(G.p.corePlusUsed?tr('本回合已啟動','Already activated this turn'):tr('[+1] 檢索一張奧義卡；[-X] 奉獻換取神器','[+1] Search a Secret Art; [-X] Devotion for an artifact')):tr('場上沒有萬能元鑰核心','No Omni Core in play')}}$('secretbtn').title=sc.ok?sar:tr(sc.reason,reasonEn(sc.reason));
  const awk=G.p.awakening||[];
  $('awakeninfo').textContent=awk.length||G.e.awakening?.length?tr('你的覺醒區 '+awk.length+' 張／對手覺醒區 '+(G.e.awakening||[]).length+' 張'+(G.p.postureLock?'（姿態切換被封鎖）':''),'Your Awakening zone '+awk.length+' / Opponent Awakening zone '+(G.e.awakening||[]).length+(G.p.postureLock?' (stance shift blocked)':'')):tr('本模式無覺醒區（選 DC01／124 預組啟用覺醒 4）','No Awakening zone in this mode (pick a DC01 / 124 deck to enable Awakening 4)');
  $('awakenbtns').innerHTML=awk.map(c=>{const ac=awakeningCond(G.p,c);
