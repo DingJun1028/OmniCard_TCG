@@ -31,3 +31,10 @@
 - **對手牌組分析**：聚合對手牌組我方勝率/場次/平均回合，標最常遇與最難打（≥2 場我方勝率最低）；隨機牌組只記名稱。
 - **一鍵挑戰該牌組**：排行榜列與對手分析列皆可挑戰；只接受完整 30 張且牌組 ID 與內容相符者，不補牌、不猜測，未知卡牌拒絕開局。挑戰以該牌組原 30 張為對手牌組開新局（我方牌組沿用目前設定），結算照常記錄雙方牌組。
 - 純邏輯 `deckTrend`／`opponentAnalysis`／`challengePlan`／`rankStory` 於 `src/decks/deck-id.mjs`，arena 懶載副本同步；只存本機、不蒐個資、不自動上傳，不改規則/數值/存檔。
+
+## 8 套備份匯入匯出＋分享落地預覽（2026-12-17）
+- **匯出**：構築器牌組 ID 區「匯出 8 套備份」下載 `omnicard-deckslots-backup.json`（kind/v/exportedAt/8 槽含牌組 ID/checksum）。
+- **匯入**：選備份檔先預覽（填入/相同/跳過衝突/覆寫/清空計數），再選「填空匯入（不覆寫）」或「覆蓋全部匯入」；checksum 或牌組 ID 與內容不符、未來版本一律拒絕，不靜默覆寫。
+- **分享碼 v2**：`OMNI-DECK-1.` 內容含 format＋牌組 ID；v1 舊碼仍可匯入（賽制預設 Standard 並標示）。構築器匯入預覽顯示牌組 ID 與賽制，確認匯入同步賽制。
+- **分享落地預覽**：`?ref=deck&deck=<碼>` 落地顯示牌組名/ID/賽制/張數預覽（未覆寫目前牌組），可預覽匯入、存入空槽（滿槽明示拒絕）、滿 30 張可一鍵挑戰；ID 不符拒絕預覽。挑戰連結 `ref=share` 不攔截。
+- 純邏輯 `exportSlotsBackup`／`parseSlotsBackup`／`importSlotsPlan`／`encodeDeckCode`／`decodeDeckCode`／`shareLandingPreview`，arena 懶載副本同步；只存本機、不自動上傳。

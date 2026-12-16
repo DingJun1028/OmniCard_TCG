@@ -101,16 +101,78 @@ function challengeDeck(row){var plan=challengePlan(row);
  if(typeof render==='function')render();
  toast('挑戰「'+plan.foe.name+'」'+plan.foe.id)}
 function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function deckCode(name,counts){var main={};Object.keys(counts).sort().forEach(function(g){main[g]=counts[g]});
- return 'OMNI-DECK-1.'+b64e(JSON.stringify({v:1,name:String(name||'自訂牌組').slice(0,40),main:main}))}
+function deckCode(name,counts,format){var main={};Object.keys(counts).sort().forEach(function(g){main[g]=counts[g]});
+ return 'OMNI-DECK-1.'+b64e(JSON.stringify({v:2,name:String(name||'自訂牌組').slice(0,40),
+  format:format==='legacy'?'legacy':'standard',id:deckId(main,format),main:main}))}
 function shareDeck(name,counts,format){
- var code=deckCode(name,counts),id=deckId(counts,format);
+ var code=deckCode(name,counts,format),id=deckId(counts,format);
  var u=new URL(location.href);u.searchParams.set('ref','deck');u.searchParams.set('deck',code);u.hash='';
  var text='萬能卡牌 TCG 牌組「'+name+'」\n牌組 ID Deck ID：'+id+'\n牌組碼 Deck code：'+code+'\n'+u.toString();
  function done(){if(typeof toast==='function')toast('牌組已分享／複製 Deck shared/copied：'+id)}
  if(navigator.share)navigator.share({title:'萬能卡牌 TCG 牌組',text:text,url:u.toString()}).then(done,function(){});
  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,function(){prompt('複製牌組分享',text)});
  else prompt('複製牌組分享',text)}
+
+/* 8 套備份匯入匯出＋分享落地預覽（同步 src/decks/deck-id.mjs） */
+function fnv(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),0x01000193)>>>0;
+ return h.toString(16).padStart(8,'0')}
+function exportBackup(){var norm=slots();
+ var body={kind:'omnicard-deckslots',v:1,exportedAt:new Date().toISOString(),
+  slots:norm.map(function(x){return x&&{name:x.name,format:x.format,id:x.id,counts:x.counts}})};
+ body.checksum=fnv(JSON.stringify(body.slots));return body}
+function parseBackup(text){var d;try{d=JSON.parse(text)}catch(e){return{ok:false,reason:'備份檔不是合法 JSON'}}
+ if(!d||d.kind!=='omnicard-deckslots')return{ok:false,reason:'不是 8 套牌組備份檔'};
+ if(d.v!==1)return{ok:false,reason:'不支援的備份版本 v'+d.v};
+ if(!Array.isArray(d.slots)||d.slots.length>MAX)return{ok:false,reason:'備份槽位須為至多 8 槽陣列'};
+ if(d.checksum&&d.checksum!==fnv(JSON.stringify(d.slots)))return{ok:false,reason:'備份 checksum 不符，檔案可能損毀'};
+ for(var i=0;i<d.slots.length;i++){var x=d.slots[i];if(!x)continue;
+  if(!x.counts||typeof x.counts!=='object')return{ok:false,reason:'備份槽缺少牌組內容'};
+  if(x.id&&x.id!==deckId(x.counts,x.format))return{ok:false,reason:'牌組 ID 與內容不符：'+x.id}}
+ var norm=normalizeSlots(d.slots);
+ return{ok:true,slots:norm,exportedAt:d.exportedAt||null,filled:norm.filter(Boolean).length}}
+function importPlan(cur,inc,mode){cur=normalizeSlots(cur);inc=normalizeSlots(inc);
+ var rows=inc.map(function(x,i){return{slot:i+1,incoming:x,current:cur[i],
+  action:!x?(mode==='replace'&&cur[i]?'clear':'skip-empty'):!cur[i]?'fill'
+   :cur[i].id===x.id?'same':mode==='replace'?'overwrite':'skip-conflict'}});
+ var next=cur.map(function(c,i){return rows[i].action==='fill'||rows[i].action==='overwrite'?inc[i]
+  :rows[i].action==='clear'?null:c});
+ function count(a){return rows.filter(function(r){return r.action===a}).length}
+ return{mode:mode,rows:rows,next:next,summary:{fill:count('fill'),overwrite:count('overwrite'),
+  clear:count('clear'),same:count('same'),skipped:count('skip-conflict')+count('skip-empty')}}}
+function b64d(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';
+ return decodeURIComponent(escape(atob(str)))}
+function decodeDeckCode(code){var raw=String(code||'').trim();
+ if(raw.indexOf('OMNI-DECK-1.')!==0)return{ok:false,reason:'須以 OMNI-DECK-1. 開頭'};
+ var d;try{d=JSON.parse(b64d(raw.slice(12)))}catch(e){return{ok:false,reason:'牌組碼損毀，無法解析'}}
+ if(!d||(d.v!==1&&d.v!==2)||!d.main||typeof d.main!=='object'||Array.isArray(d.main))
+  return{ok:false,reason:'牌組碼格式不合法'};
+ var format=d.format==='legacy'?'legacy':'standard',counts={},total=0,gids=Object.keys(d.main);
+ for(var i=0;i<gids.length;i++){var gid=gids[i],n=d.main[gid];
+  if(!/^(courier|omni|dc01|cc01):[A-Za-z0-9-]+$/.test(gid)||!Number.isInteger(n)||n<1)
+   return{ok:false,reason:'不合法卡號或張數：'+gid};
+  counts[gid]=n;total+=n}
+ var id=deckId(counts,format);
+ if(d.id&&d.id!==id)return{ok:false,reason:'牌組 ID 與內容不符，拒絕預覽'};
+ return{ok:true,name:String(d.name||'匯入牌組').slice(0,40),counts:counts,format:format,id:id,
+  total:total,complete:total===30,legacyCode:d.v===1,kinds:gids.length}}
+function landingPreview(){try{var q=new URLSearchParams(location.search);
+ if(q.get('ref')!=='deck'||!q.get('deck'))return null;
+ var p=decodeDeckCode(q.get('deck'));if(p.ok)p.code=q.get('deck');return p}catch(e){return null}}
+var pendingBackup=null;
+function backupHtml(){var h='<h4>8 套備份 Backup</h4><p style="font-size:12px">'
+ +'<button type="button" data-dk-export>匯出 8 套備份 Export</button> '
+ +'<label>匯入備份 <input type="file" data-dk-import accept="application/json,.json"></label></p>'
+ +'<div data-dk-backup-preview style="font-size:12px"></div>';
+ return h}
+function landingHtml(){var p=landingPreview();if(!p)return '';
+ if(!p.ok)return '<h4>分享牌組預覽 Shared Deck</h4><p style="font-size:12px">✗ '+esc(p.reason)+'</p>';
+ return '<h4>分享牌組預覽 Shared Deck（未覆寫目前牌組）</h4>'
+  +'<p style="font-size:12px">「'+esc(p.name)+'」・'+p.id+'・'+(p.format==='legacy'?'Legacy':'Standard')
+  +'・'+p.total+'/30 張・'+p.kinds+' 種卡'+(p.legacyCode?'・舊版牌組碼（賽制預設 Standard）':'')
+  +(p.complete?'':'・未滿 30 張')+'<br>機制：先預覽再決定匯入或存槽。劇情：信使拆封前先核郵戳，Core Bastion 不收來路不明的牌組。</p>'
+  +'<p><button type="button" data-dk-landing-import>預覽匯入 Preview import</button> '
+  +'<button type="button" data-dk-landing-save>存入空槽 Save to empty slot</button> '
+  +(p.complete?'<button type="button" data-dk-landing-challenge>一鍵挑戰 Challenge</button>':'')+'</p>'}
 function opponentHtml(recs){var a=opponentAnalysis(recs,5);
  if(!a.rows.length)return '<p style="font-size:12px">尚無對手分析，完成一局後產生。</p>';
  var head='<p style="font-size:12px">共 '+a.total+' 場・'+a.distinct+' 套對手牌組'
@@ -133,6 +195,7 @@ function render(){var box=document.getElementById('deckidbox');if(!box)return;
   +'<button type="button" data-dk-save="'+i+'">存入</button>'
   +(s?'<button type="button" data-dk-load="'+i+'">載入</button><button type="button" data-dk-share="'+i+'">分享</button><button type="button" data-dk-del="'+i+'">刪除</button>':'')
   +'</div>'}).join('')
+ +landingHtml()+backupHtml()
  +'<h4>排行榜牌組 Leaderboard（本機・勝率趨勢）</h4>'
  +(board.length?board.map(function(r,i){return '<div class="brow"><span>'+(i+1)+'. '+esc(r.name)+'・'+r.id+'・'+r.wins+'勝/'+r.games+'場（'+Math.round(r.winRate*100)+'%）<br><small>'+esc(trendText(r))+'｜'+esc(rankStory(r))+'</small></span>'
    +'<button type="button" data-dk-challenge="'+esc(r.id)+'">一鍵挑戰</button>'
@@ -160,7 +223,40 @@ function render(){var box=document.getElementById('deckidbox');if(!box)return;
   if(r)challengeDeck(r)}});
  box.querySelectorAll('[data-dk-foe]').forEach(function(b){b.onclick=function(){
   var r=opponentAnalysis(records()).rows.find(function(x){return x.id===b.dataset.dkFoe});
-  if(r)challengeDeck(r)}})}
+  if(r)challengeDeck(r)}});
+ var ex=box.querySelector('[data-dk-export]');if(ex)ex.onclick=function(){
+  var blob=new Blob([JSON.stringify(exportBackup(),null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='omnicard-deckslots-backup.json';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast('8 套備份已匯出')};
+ var imp=box.querySelector('[data-dk-import]');if(imp)imp.onchange=function(){
+  var f=imp.files&&imp.files[0];if(!f)return;
+  f.text().then(function(text){var p=parseBackup(text),pv=box.querySelector('[data-dk-backup-preview]');
+   if(!p.ok){pendingBackup=null;pv.innerHTML='✗ '+esc(p.reason);return}
+   pendingBackup=p;var fill=importPlan(slots(),p.slots,'fill'),rep=importPlan(slots(),p.slots,'replace');
+   pv.innerHTML='備份預覽：'+p.filled+'/8 套'+(p.exportedAt?'・匯出於 '+esc(p.exportedAt):'')
+    +'<br>填空匯入：填入 '+fill.summary.fill+'、相同 '+fill.summary.same+'、跳過衝突 '+fill.summary.skipped
+    +'<br>覆蓋匯入：覆寫 '+rep.summary.overwrite+'、清空 '+rep.summary.clear
+    +'<br><button type="button" data-dk-apply="fill">填空匯入（不覆寫）</button> '
+    +'<button type="button" data-dk-apply="replace">覆蓋全部匯入</button> '
+    +'<button type="button" data-dk-apply="cancel">取消</button>';
+   pv.querySelectorAll('[data-dk-apply]').forEach(function(b){b.onclick=function(){
+    if(b.dataset.dkApply==='cancel'||!pendingBackup){pendingBackup=null;render();return}
+    var plan=importPlan(slots(),pendingBackup.slots,b.dataset.dkApply);
+    save(SLOT_KEY,plan.next);pendingBackup=null;render();
+    toast('8 套備份已匯入（'+b.dataset.dkApply+'）')}})})};
+ var li=box.querySelector('[data-dk-landing-import]');if(li)li.onclick=function(){var p=landingPreview();if(!p||!p.ok)return;
+  var inp=document.getElementById('bcode');if(inp)inp.value=p.code;
+  var bf=document.getElementById('bformat');if(bf)bf.value=p.format;
+  if(typeof builderImport==='function')builderImport()};
+ var ls=box.querySelector('[data-dk-landing-save]');if(ls)ls.onclick=function(){var p=landingPreview();if(!p||!p.ok)return;
+  var next=slots(),i=next.indexOf(null);
+  if(i<0)return toast('8 槽已滿，請先刪除一槽或用備份匯入覆蓋');
+  next[i]={name:p.name,counts:p.counts,format:p.format,id:p.id};save(SLOT_KEY,next);render();
+  toast('已存入槽 '+(i+1)+'：'+p.id)};
+ var lc=box.querySelector('[data-dk-landing-challenge]');if(lc)lc.onclick=function(){var p=landingPreview();
+  if(p&&p.ok)challengeDeck({name:p.name,counts:p.counts,format:p.format,id:p.id})};
+}
 /* 對局結算記錄：own/foe 由 newGame 的 G.deckMeta 提供（預組 main 裸卡號轉全域 ID） */
 function nsCounts(main,pool){if(!main)return null;var ns=pool==='courier124'?'courier':pool==='cc01'?'courier':'dc01';var o={};
  Object.keys(main).forEach(function(id){o[id.includes(':')?id:ns+':'+id]=main[id]});return o}
@@ -177,6 +273,7 @@ window.OmniDeckId={deckId:deckId,slots:slots,records:records,leaderboard:functio
  deckTrend:function(id){return deckTrend(records(),id)},
  opponentAnalysis:function(){return opponentAnalysis(records())},
  challengePlan:challengePlan,challengeDeck:challengeDeck,rankStory:rankStory,
- shareDeck:shareDeck,render:render};
+ shareDeck:shareDeck,render:render,exportBackup:exportBackup,parseBackup:parseBackup,
+ importPlan:importPlan,decodeDeckCode:decodeDeckCode,landingPreview:landingPreview};
 render();
 })();
