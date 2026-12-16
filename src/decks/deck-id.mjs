@@ -69,9 +69,86 @@ export function leaderboard(records, limit = 10) {
   };
   for (const rec of records || []) { add(rec.own, rec.win); add(rec.foe, !rec.win); }
   return [...map.values()]
-    .map(r => ({ ...r, winRate: r.games ? +(r.wins / r.games).toFixed(3) : 0 }))
+    .map(r => { const tr = deckTrend(records, r.id);
+      return { ...r, winRate: r.games ? +(r.wins / r.games).toFixed(3) : 0,
+        recentWinRate: tr.recentWinRate, delta: tr.delta, streak: tr.streak, trend: tr.label }; })
     .sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.games - a.games || a.id.localeCompare(b.id))
     .slice(0, limit);
+}
+// 勝率趨勢：該牌組出賽序列（自己勝／對手勝皆以該牌組視角），近 window 場 vs 前 window 場。
+// 樣本 <3 明示不足不下結論；delta 為百分點差（近−前），無前段為 null 不猜。
+export function deckTrend(records, id, window = 10) {
+  const seq = [];
+  for (const rec of records || []) {
+    if (rec.own?.id === id) seq.push({ won: !!rec.win, at: rec.at || null });
+    else if (rec.foe?.id === id) seq.push({ won: !rec.win, at: rec.at || null });
+  }
+  const rate = (a) => a.length ? +(a.filter(x => x.won).length / a.length).toFixed(3) : null;
+  const recent = seq.slice(-window), prev = seq.slice(-window * 2, -window);
+  const recentWinRate = rate(recent), prevWinRate = rate(prev);
+  const delta = recentWinRate !== null && prevWinRate !== null
+    ? +((recentWinRate - prevWinRate) * 100).toFixed(1) : null;
+  let streak = 0;
+  for (let i = seq.length - 1; i >= 0; i--) {
+    if (i === seq.length - 1) streak = seq[i].won ? 1 : -1;
+    else if ((seq[i].won && streak > 0) || (!seq[i].won && streak < 0)) streak += streak > 0 ? 1 : -1;
+    else break;
+  }
+  const series = seq.map((x, i) => +(seq.slice(0, i + 1).filter(y => y.won).length / (i + 1)).toFixed(3));
+  const label = seq.length < 3 ? 'insufficient' : delta === null ? 'flat'
+    : delta >= 10 ? 'rising' : delta <= -10 ? 'falling' : 'flat';
+  return { id, games: seq.length, wins: seq.filter(x => x.won).length, series,
+    recentWinRate, prevWinRate, delta, streak, label, lastAt: seq.at(-1)?.at || null };
+}
+// 對手牌組分析：以對手牌組聚合我方戰績；最常遇／最難打（≥2 場我方勝率最低）分開標。
+export function opponentAnalysis(records, limit = 10) {
+  const map = new Map();
+  for (const rec of records || []) {
+    if (!rec.foe) continue;
+    const key = rec.foe.id || `name:${rec.foe.name}`;
+    const r = map.get(key) || { id: rec.foe.id || null, name: rec.foe.name, counts: rec.foe.counts || null,
+      format: rec.foe.format || 'standard', games: 0, myWins: 0, turns: 0, turnGames: 0, lastAt: null };
+    r.games++; if (rec.win) r.myWins++; r.name = rec.foe.name;
+    if (rec.foe.counts) r.counts = rec.foe.counts;
+    if (Number.isFinite(rec.turn)) { r.turns += rec.turn; r.turnGames++; }
+    if (rec.at) r.lastAt = rec.at;
+    map.set(key, r);
+  }
+  const rows = [...map.values()].map(r => ({ ...r,
+    myWinRate: r.games ? +(r.myWins / r.games).toFixed(3) : 0,
+    avgTurn: r.turnGames ? +(r.turns / r.turnGames).toFixed(1) : null }))
+    .sort((a, b) => b.games - a.games || a.myWinRate - b.myWinRate || a.name.localeCompare(b.name));
+  const eligible = rows.filter(r => r.games >= 2);
+  return { total: rows.reduce((s, r) => s + r.games, 0), distinct: rows.length,
+    rows: rows.slice(0, limit), mostFaced: rows[0] || null,
+    hardest: eligible.length ? [...eligible].sort((a, b) => a.myWinRate - b.myWinRate || b.games - a.games)[0] : null };
+}
+// 一鍵挑戰計畫：只接受完整 30 張且 ID 與內容相符的牌組，不補牌、不猜測。
+export function challengePlan(row) {
+  if (!row?.counts) return { ok: false, reason: '無牌組內容（隨機牌組不可挑戰）' };
+  const total = Object.values(row.counts).reduce((s, n) => s + (Number.isInteger(n) ? n : 0), 0);
+  if (total !== 30) return { ok: false, reason: `主牌組須 30 張（現 ${total}）` };
+  const id = deckId(row.counts, row.format);
+  if (row.id && row.id !== id) return { ok: false, reason: '牌組 ID 與內容不符，拒絕挑戰' };
+  return { ok: true, foe: { name: String(row.name || '排行榜牌組').slice(0, 40), id,
+    counts: row.counts, format: row.format === 'legacy' ? 'legacy' : 'standard' } };
+}
+// 機制—劇情融合（呈現層）：趨勢判讀對應維度郵路，canon JunAiKey/Core Bastion/Seal/Devotion。
+export function rankStory(row) {
+  const t = row?.trend || 'flat';
+  const map = {
+    rising: ['近況勝率上升，封緘節奏成形', '信使的郵路越走越順，Core Bastion 前的信標逐封點亮。',
+      'Recent win rate rising; Seal tempo forming', 'The courier route smooths out, beacons lighting before the Core Bastion.'],
+    falling: ['近況勝率下滑，檢視費用曲線與奉獻時機', '郵路遇上逆風，JunAiKey 提醒先守主堡再談反擊。',
+      'Recent win rate falling; review curve and Devotion timing', 'Headwinds on the route — JunAiKey counsels guarding the Bastion first.'],
+    insufficient: ['樣本不足（<3 場），不下結論', '第一封信才剛寄出，郵戳未乾，不急著定版。',
+      'Insufficient sample (<3 games); no verdict', 'The first letter just left; the postmark is still wet.'],
+    flat: ['勝率持平，穩定送達', '郵路如常，封緘與奉獻各守其位。',
+      'Win rate steady, deliveries on time', 'The route holds; Seal and Devotion each keep their place.'],
+  };
+  const [mechanic, story, mechanicEn, storyEn] = map[t] || map.flat;
+  return { mechanic, story, mechanicEn, storyEn, fused: `機制：${mechanic}。劇情：${story}`,
+    fusedEn: `Mechanic: ${mechanicEn}. Story: ${storyEn}` };
 }
 export function opponentHistory(records, limit = 10) {
   return [...(records || [])].reverse().filter(r => r.foe).slice(0, limit)
