@@ -10,7 +10,7 @@ const checks=[
  ['rookie shield disclosed',block.includes('G.p.shield=(G.p.shield|0)+3')&&block.includes('新手護盾 +3')],
  ['nav locks except battle/settings (script locks settings too)',block.includes('frLocked')&&block.includes('i===0||(i===6&&!SCRIPT.active)')],
  ['script step highlight',block.includes('frHighlight')&&block.includes('fsHighlight')&&block.includes('#hand > *')],
- ['script tutorial chained',block.includes('startScript()')&&block.includes('FS_STEPS')],
+ ['script tutorial chained',block.includes('startScript(!!replay)')&&block.includes('FS_STEPS')],
  ['unlock on first settle',block.includes('settle=function')&&block.includes('showUnlock')],
  ['unlock next steps',block.includes('panel-campaign')&&block.includes('全模式解鎖')],
  ['bilingual',block.includes('Welcome to OmniCard')&&block.includes('歡迎來到萬能卡牌')],
