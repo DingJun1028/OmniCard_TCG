@@ -18,4 +18,4 @@
 - 自願 analytics 匯出漏斗：設定頁摘要顯示 page_view → play_start → match_start → match_complete → share_click 各段計數與轉換率；匯出 JSON 含 `voluntary:true`、summary、funnel、events，仍只存本機、玩家自願匯出、絕不自動上傳。
 
 ## 未做（後續）
-卡圖嵌卡面美術／QR code、回放連結入卡、每日挑戰分享卡。
+卡圖嵌卡面美術／QR code、結算卡嵌回放連結、每日挑戰分享卡。（回放定點連結＋逐步解說已於 2026-12-17 完成，見 docs/REPLAY-SHARE.md）

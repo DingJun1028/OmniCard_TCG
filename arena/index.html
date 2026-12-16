@@ -623,8 +623,11 @@ body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
 <button onclick="avgSkip()">跳過劇情</button></div></div></div>
 <section class="panel" id="panel-log" role="tabpanel" data-view="log" aria-hidden="true"><div class="zone"><h2>對戰回放</h2>
 <div id="replayinfo">尚無回放（對局中自動記錄每步）</div><div id="replayview" style="white-space:pre-wrap;font-size:13px"></div>
-<button onclick="replayPlay()">▶ 播放</button> <button onclick="replayPause()">⏸ 暫停</button>
-<button onclick="replayFast()">⏩ 快轉</button> <button onclick="shareReplay()">分享回放</button>
+<div id="replaycommentary" aria-live="polite" style="font-size:13px;line-height:1.7;margin:6px 0"></div>
+<div id="replayhighlights" style="font-size:12px;margin:4px 0"></div>
+<button onclick="replayStepBy(-1)" aria-label="上一步 Previous step">◀ 上一步</button> <button onclick="replayPlay()">▶ 播放</button> <button onclick="replayPause()">⏸ 暫停</button>
+<button onclick="replayStepBy(1)" aria-label="下一步 Next step">下一步 ▶</button>
+<button onclick="replayFast()">⏩ 快轉</button> <button onclick="shareReplay()">分享回放（定點此步）</button>
 <input type="range" id="replayslider" aria-label="回放進度 Replay position" min="0" max="0" value="0" oninput="replaySeek(this.value)" style="width:100%"></div>
 <div class="log" id="log"></div></section>
 <section class="panel" id="panel-settings" role="tabpanel" data-view="settings" aria-hidden="true"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
@@ -1670,10 +1673,11 @@ function avgFinish(){$('avgOverlay').classList.remove('open');const cb=AVG&&AVG.
 renderRpg();
 
 /* 對戰回放（記錄每步/播放/暫停/快轉/分享；存 omnicard.replay.v1） */
-let REPLAY=[],replayIdx=0,replayTimer=null,replaySpeed=900;
+let REPLAY=[],replayIdx=0,replayTimer=null,replaySpeed=900,replayLocked=false,replayShareLoading=false,replayShareQueue=[];
+function loadReplayShare(cb){if(window.OmniReplayShare)return cb();replayShareQueue.push(cb);if(replayShareLoading)return;replayShareLoading=true;const sc=document.createElement('script');sc.src='replay-share.js';sc.onload=()=>{replayShareLoading=false;replayShareQueue.splice(0).forEach(f=>f())};sc.onerror=()=>{replayShareLoading=false;replayShareQueue.length=0};document.head.appendChild(sc)}
 function sanitizeReplay(d){if(!Array.isArray(d))return[];const num=v=>Number.isFinite(+v)?+v:0,str=v=>String(v??'').slice(0,300),units=v=>Array.isArray(v)?v.slice(0,12).map(u=>({name:str(u&&u.name).slice(0,80),atk:num(u&&u.atk),hp:num(u&&u.hp)})):[];return d.slice(-500).filter(x=>x&&typeof x==='object').map(x=>({turn:num(x.turn),php:num(x.php),ehp:num(x.ehp),pshield:num(x.pshield),eshield:num(x.eshield),cpu:str(x.cpu).slice(0,20),pUnits:units(x.pUnits),eUnits:units(x.eUnits),hand:num(x.hand),log:str(x.log),seed:num(x.seed)>>>0}))} try{REPLAY=sanitizeReplay(window.OmniSave?OmniSave.load('omnicard.replay.v1'):JSON.parse(localStorage.getItem('omnicard.replay.v1')))}catch(e){}
-if(location.hash.startsWith('#replay=')){try{const d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/')))));REPLAY=sanitizeReplay(d)}catch(e){}}
-function recordStep(){if(!G)return;
+if(location.hash.startsWith('#replay=')){const keepHash=location.hash;loadReplayShare(()=>{const d=OmniReplayShare.decodeReplayHash(keepHash);if(!d.steps.length)return;REPLAY=d.steps;replayIdx=d.step;replayLocked=true;renderReplay();if(typeof showPanel==='function'){showPanel('panel-log',document.querySelector('#bottomnav button[data-view="log"]'));if(location.hash!==keepHash)location.hash=keepHash}})}
+function recordStep(){if(!G||replayLocked)return;
  const units=u=>u.map(c=>({name:c.name,atk:c.atk,hp:c.curHp??c.hp}));
  const step={turn:G.turn,php:G.p.hp,ehp:G.e.hp,pshield:G.p.shield||0,eshield:G.e.shield||0,cpu:G.p.cpu+'/'+G.p.cpuMax,pUnits:units(G.p.units),eUnits:units(G.e.units),hand:G.p.hand.length,seed:(G.replaySeed>>>0),log:G.log.length?(LANG==='en'?G.log[G.log.length-1].en:G.log[G.log.length-1].zh):''};
  if(REPLAY.length&&JSON.stringify(REPLAY[REPLAY.length-1])===JSON.stringify(step))return;
@@ -1686,22 +1690,28 @@ function renderReplay(){if(!$('replayinfo'))return;
  const st=REPLAY[replayIdx];
  $('replayview').textContent=st?('第 '+st.turn+' 回合・主堡 我方 '+st.php+' / 對手 '+st.ehp+'・CPU '+st.cpu+'・手牌 '+st.hand+
   '\n敵單位：'+(st.eUnits.map(u=>u.name+' '+u.atk+'/'+u.hp).join('、')||'無')+
-  '\n我單位：'+(st.pUnits.map(u=>u.name+' '+u.atk+'/'+u.hp).join('、')||'無')+'\n'+st.log):''}
-function replaySeek(v){replayIdx=+v;renderReplay()}
+  '\n我單位：'+(st.pUnits.map(u=>u.name+' '+u.atk+'/'+u.hp).join('、')||'無')+'\n'+st.log):'';
+ const cm=$('replaycommentary'),hl=$('replayhighlights');
+ if(st&&!window.OmniReplayShare)loadReplayShare(renderReplay);
+ if(cm)cm.textContent=(st&&window.OmniReplayShare)?OmniReplayShare.stepCommentary(REPLAY,replayIdx,LANG).text:'';
+ if(hl){hl.textContent='';if(REPLAY.length&&window.OmniReplayShare){const sum=OmniReplayShare.replaySummary(REPLAY);
+  hl.appendChild(document.createTextNode((LANG==='en'?'Highlights: ':'亮點：')+(sum.highlights.length?'':(LANG==='en'?'none yet':'尚無'))));
+  sum.highlights.forEach(h=>{const b=document.createElement('button');b.textContent=(LANG==='en'?h.en:h.zh)+' '+(h.step+1);b.onclick=()=>replaySeek(h.step);hl.appendChild(b)})}}}
+function replaySeek(v){replayIdx=Math.max(0,Math.min(REPLAY.length-1,+v||0));renderReplay()}
+function replayStepBy(d){replayPause();replaySeek(replayIdx+d)}
 function replayPlay(){replayPause();if(replayIdx>=REPLAY.length-1)replayIdx=0;
  replayTimer=setInterval(()=>{if(replayIdx>=REPLAY.length-1)return replayPause();replayIdx++;renderReplay()},replaySpeed)}
 function replayPause(){clearInterval(replayTimer);replayTimer=null}
 function replayFast(){replaySpeed=replaySpeed>250?250:900;if(replayTimer)replayPlay();
  $('replayinfo').textContent+='（速度 '+(replaySpeed===250?'快轉':'正常')+'）'}
-function shareReplay(){if(!REPLAY.length)return;
- const enc=btoa(unescape(encodeURIComponent(JSON.stringify(REPLAY)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- const url=location.origin+location.pathname+'#replay='+enc;
- const text='萬能卡牌 TCG 對戰回放（'+REPLAY.length+' 步）：'+url;
+function shareReplay(){if(!REPLAY.length)return;if(!window.OmniReplayShare)return loadReplayShare(shareReplay);
+ const pack=OmniReplayShare.replayShareText(location.origin+location.pathname,REPLAY,{step:replayIdx});
+ const url=pack.url,text=pack.text;
  if(navigator.share)navigator.share({title:'萬能卡牌 TCG 回放',text,url}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('replayinfo').textContent='回放連結已複製（'+REPLAY.length+' 步）'});
  else prompt('複製回放連結',url)}
 const _renderOrig=render;render=function(){_renderOrig();recordStep()};
-const _newGameOrig=newGame;newGame=function(seed){REPLAY=[];replayIdx=0;_newGameOrig(seed);recordStep()};
+const _newGameOrig=newGame;newGame=function(seed){replayLocked=false;REPLAY=[];replayIdx=0;_newGameOrig(seed);recordStep()};
 renderReplay();
 
 applyLang();
