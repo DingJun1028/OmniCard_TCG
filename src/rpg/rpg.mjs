@@ -256,6 +256,13 @@ export function claimOffline(state, now = new Date()) {
 // 抽卡與集換式：保底/機率公開、收藏交換/碎片合成
 export const GACHA_RATES = { common: 40, uncommon: 25, rare: 16, epic: 9, legendary: 5, mythic: 3, cosmic: 2 }; // 合計 100
 export const PITY_PACKS = 10; // 每 10 包保底至少 1 張 epic 以上
+/* 經濟透明（專家#8）：UI 明示的換算與上限，單一真相來源，arena 同步顯示。
+   星級：34 關×3★=102★，每顆新星 20 碎片、每關首次 3★ 1 包 → 上限 2,040 碎片＋34 包，只發新星不刷。
+   每日挑戰：每日首次結算上限 30 碎片，連續 7 天卡包 +1。 */
+export const RECYCLE_MULTIPLIER = 1.5; // 重複副本回收 = SHARD_VALUE × 1.5（四捨五入）
+export const EXCHANGE_DUPES = 3; // 3 張同稀有度重複 → 1 張同稀有度未擁有
+export const STAR_REWARD_CAP = { stars: 102, shards: 2040, packs: 34 };
+export const DAILY_REWARD_CAP = { shardsPerDay: 30, packPerStreakDays: 7 };
 export const isEpicPlus = r => ['epic', 'legendary', 'mythic', 'cosmic'].includes(r);
 export function ensureGacha(state) {
   if (!state.gacha) state.gacha = { packsOpened: 0, sinceEpic: 0 };
@@ -315,7 +322,7 @@ export function exchange(state, owned, pool, rarity, rng = Math.random) {
 export function recycleDuplicate(state, card, owned) {
   if ((owned[card.id]?.copies || 0) <= 1) return null;
   owned[card.id].copies--;
-  const shards = Math.round((SHARD_VALUE[card.rarity] || 10) * 1.5);
+  const shards = Math.round((SHARD_VALUE[card.rarity] || 10) * RECYCLE_MULTIPLIER);
   state.shards += shards;
   return { shards };
 }

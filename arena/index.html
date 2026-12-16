@@ -518,6 +518,7 @@ body.enemyacting #hand .card,body.enemyacting #punits .card{pointer-events:none}
 <div id="rpgquests"></div><div id="rpgmastery" style="font-size:12px"></div>
 <button onclick="openPackUI()">開卡包（3 張）</button> <span id="packresult"></span>
 <div id="gachaRates" style="font-size:12px">抽卡機率公開：common 40%・uncommon 25%・rare 16%・epic 9%・legendary 5%・mythic 3%・cosmic 2%；保底：每 10 包至少 1 張 epic 以上（pity）。<span id="pityinfo"></span></div>
+<div id="economyinfo" style="font-size:12px" aria-live="polite"></div>
 <div id="exchangebox"></div><br>
 <label>碎片合成 <select id="craftsel"></select></label> <button onclick="craftUI()">合成</button></div>
 <div class="zone"><h2>ARPG 地圖・維度之間</h2><p style="font-size:12px">點選格子移動，或用搖桿／方向鍵。踩到 ⚔ 遭遇節點觸發對戰。</p>
@@ -1129,9 +1130,10 @@ function renderCollection(){if(!$('collinfo'))return;const d=collDerive();
  const ss=$('secretselect'),unlocked=COLL.unlockedRewards.includes('secret-art-select');
  ss.disabled=!unlocked;ss.value=COLL.secretArtSelection||'';
  $('secrethint').textContent=unlocked?tr('已解鎖奧義自選，變更於下一局生效',COLLECTION_UI_EN.secretUnlocked):tr('擁有 25 張解鎖奧義自選（目前隨機）',COLLECTION_UI_EN.secretLocked);
- $('rewards').innerHTML=REWARDS.map(([id,name,kind])=>{const on=COLL.unlockedRewards.includes(id);
+ const needText=need=>need.complete?tr('滿冊 '+d.owned+'/'+CODEX.length,'Complete codex '+d.owned+'/'+CODEX.length):need.owned!=null?tr('擁有 '+d.owned+'/'+need.owned,'Own '+d.owned+'/'+need.owned):tr('收藏分 '+d.score+'/'+need.score,'Score '+d.score+'/'+need.score);
+ $('rewards').innerHTML=REWARDS.map(([id,name,kind,need])=>{const on=COLL.unlockedRewards.includes(id);
   const eq=(kind==='frame'||kind==='title')&&on?` onclick="collEquip('${kind}Id','${id}')" title="${tr('點擊裝備',COLLECTION_UI_EN.clickToEquip)}"`:'';
-  return `<span class="rw${on?' on':''}"${eq}>${on?'✓':'🔒'} ${LANG==='en'?(REWARD_EN[name]||name):name}</span>`}).join('');
+  return `<span class="rw${on?' on':''}"${eq}>${on?'✓':'🔒'} ${LANG==='en'?(REWARD_EN[name]||name):name}（${needText(need)}）</span>`}).join('');
  const f=$('collfilter').value;
  $('album').innerHTML=CODEX.filter(c=>!f||c.rarity===f).map(c=>{
   const st=COLL.owned[c.id]?'owned':COLL.seen[c.id]?'seen':'unseen';
@@ -1203,8 +1205,8 @@ function campUnlocked(i){return i===0||CAMP.cleared.includes(CAMPAIGN_STAGES[i-1
 function renderCampaign(){const sel=$('campaign');if(!sel)return;const cur=sel.value;
  sel.innerHTML=CAMPAIGN_STAGES.map((s,i)=>`<option value="${s.id}" ${campUnlocked(i)?'':'disabled'}>${CAMP.cleared.includes(s.id)?'✓':campUnlocked(i)?'▶':'🔒'} ${starText(CAMP.stars[s.id]|0)} ${s.order}. [${stageArc(s)}] ${stageTitle(s)}${LANG==='en'?' (Enemy Core Bastion '+s.enemyHp+')':'（敵主堡 '+s.enemyHp+'）'}</option>`).join('');
  const nxt=CAMPAIGN_STAGES.find(s=>!CAMP.cleared.includes(s.id));sel.value=cur&&CAMPAIGN_STAGES.some(s=>s.id===cur)?cur:(nxt?nxt.id:CAMPAIGN_STAGES[33].id);
- $('campinfo').textContent=LANG==='en'?('Cleared '+CAMP.cleared.length+' / 34 · Stars '+campTotalStars()+' / 102'+(nxt?' · Next: '+stageTitle(nxt):' · All cleared!')):('已通關 '+CAMP.cleared.length+' / 34・星級 '+campTotalStars()+' / 102'+(nxt?'・下一關：'+nxt.title:'・全通關！'));campObj()}
-function campObj(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;const par=starPar(s);$('campobj').textContent=LANG==='en'?('Objective: '+stageObjText(s)+' | Stars: '+starText(CAMP.stars[s.id]|0)+' (1 clear, +1 Core Bastion ≥ half, +1 within '+par+' turns) | Reward: +20 shards per new star, first 3★ +1 pack, plus unlock/drop | Source: '+(s.source.startsWith('docs/')?s.source:'Novel Complete Collection, Part 6 (25 installments, Google Docs, 2026-12-14)')):('目標：'+s.objective+'｜星級：'+starText(CAMP.stars[s.id]|0)+'（通關1★・主堡≥半血+1★・'+par+'回合內+1★）｜獎勵：每顆新星碎片+20、首次3★卡包+1，另解鎖下一關＋收藏掉落｜來源：'+s.source)}
+ $('campinfo').textContent=LANG==='en'?('Cleared '+CAMP.cleared.length+' / 34 · Stars '+campTotalStars()+' / 102 · Star reward cap: 2,040 shards + 34 packs (new stars only, no farming)'+(nxt?' · Next: '+stageTitle(nxt):' · All cleared!')):('已通關 '+CAMP.cleared.length+' / 34・星級 '+campTotalStars()+' / 102・星級獎勵上限：碎片 2,040＋卡包 34（只發新星、重打不刷）'+(nxt?'・下一關：'+nxt.title:'・全通關！'));campObj()}
+function campObj(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;const par=starPar(s);$('campobj').textContent=LANG==='en'?('Objective: '+stageObjText(s)+' | Stars: '+starText(CAMP.stars[s.id]|0)+' (1 clear, +1 Core Bastion ≥ half, +1 within '+par+' turns) | Reward: +20 shards per new star, first 3★ +1 pack (cap 2,040 shards + 34 packs total), plus unlock/drop | Source: '+(s.source.startsWith('docs/')?s.source:'Novel Complete Collection, Part 6 (25 installments, Google Docs, 2026-12-14)')):('目標：'+s.objective+'｜星級：'+starText(CAMP.stars[s.id]|0)+'（通關1★・主堡≥半血+1★・'+par+'回合內+1★）｜獎勵：每顆新星碎片+20、首次3★卡包+1（總上限碎片 2,040＋卡包 34），另解鎖下一關＋收藏掉落｜來源：'+s.source)}
 function startCampaign(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;startDialogue(s,'pre',true,()=>beginCampaign(s))}
 function beginCampaign(s){
  $('pool').value=s.pool;$('mode').value=s.mode;$('deck').value=s.deck||'';CAMP_STAGE=s;newGame();goBattlefield();
@@ -1340,7 +1342,15 @@ function renderRpg(){if(!$('rpginfo'))return;ensureQuests();const L=levelFromXp(
  const top=Object.entries(RPG.mastery).sort((a,b)=>b[1]-a[1]).slice(0,8);
  $('rpgmastery').textContent='卡牌熟練度：'+(top.length?top.map(([id,xp])=>id+' Lv.'+masteryLevel(xp)+(masteryLevel(xp)>=3?'✨閃卡':'')+(masteryLevel(xp)>=5?'・異圖資格':'')).join('、'):'尚無，出戰累積');
  $('craftsel').innerHTML=CODEX.filter(c=>!COLL.owned[c.id]).map(c=>`<option value="${c.id}">${c.name}（${CRAFT_COST[c.rarity]??160} 碎片）</option>`).join('')||'<option value="">已滿冊</option>';
- if($('pityinfo'))$('pityinfo').textContent=' 距保底 '+(10-((RPG.gacha&&RPG.gacha.sinceEpic)||0))+' 包。';
+ const sinceEpic=(RPG.gacha&&RPG.gacha.sinceEpic)||0;
+ if($('pityinfo'))$('pityinfo').textContent=LANG==='en'?(' Pity progress '+sinceEpic+'/10 packs since epic+; guaranteed epic+ within '+(10-sinceEpic)+' pack(s).'):(' 保底進度 '+sinceEpic+'/10 包未出 epic 以上；最多再 '+(10-sinceEpic)+' 包必出 epic 以上。');
+ if($('economyinfo')){const rar=['common','uncommon','rare','epic','legendary','mythic','cosmic'];
+  const rows=rar.map(r=>r+'：'+tr('重複→','dup→')+SHARD_VALUE[r]+tr('碎片／回收 ',' shards / recycle ')+Math.round(SHARD_VALUE[r]*1.5)+tr('／合成 ',' / craft ')+CRAFT_COST[r]).join('・');
+  $('economyinfo').innerHTML='<b>'+tr('經濟透明','Economy Transparency')+'</b><br>'+rows+'<br>'+
+   tr('集換：3 張同稀有度重複→1 張同稀有度未擁有。保底：每 10 包至少 1 張 epic 以上，目前 '+sinceEpic+'/10。',
+      'Exchange: 3 duplicates of a rarity → 1 unowned of that rarity. Pity: at least 1 epic+ per 10 packs, now '+sinceEpic+'/10.')+'<br>'+
+   tr('獎勵上限：星級總上限碎片 2,040＋卡包 34（102★，只發新星）；每日挑戰每日上限 30 碎片、連續 7 天卡包 +1；收藏獎勵僅外觀／稱號／便利，不影響勝負。',
+      'Reward caps: stars max 2,040 shards + 34 packs (102★, new stars only); daily challenge max 30 shards/day, +1 pack per 7-day streak; collection rewards are cosmetic/title/convenience only.')}
  const dupByRarity={};for(const c of CODEX){const cp=COLL.owned[c.id]?.copies||0;if(cp>1)dupByRarity[c.rarity]=(dupByRarity[c.rarity]||0)+(cp-1)}
  $('exchangebox').innerHTML='<b>集換交換</b><br><small>3 張同稀有度重複 → 1 張同稀有度未擁有</small><br>'+
   (Object.entries(dupByRarity).map(([r,n])=>`${r} 重複 ${n} <button ${n<3||!CODEX.some(c=>c.rarity===r&&!COLL.owned[c.id])?'disabled':''} onclick="exchangeUI('${r}')">交換</button>`).join(' ')||'尚無重複卡')+
