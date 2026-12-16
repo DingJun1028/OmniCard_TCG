@@ -41,6 +41,7 @@
 - 結算分享卡 P1：結算後 Canvas 產 PNG（勝負/回合/主堡血量/牌組碼/`?ref=share`），Web Share 附圖→下載→複製文字，見 `docs/SHARE-CARD.md`
 - 每日挑戰 P1：台北日期固定種子＋固定預組（開局全玩家一致）、每日首次結算計分（勝+30/敗+10 碎片、連續 7 天卡包+1）、重打練習不計分，見 `docs/DAILY-CHALLENGE.md`
 - 英文入門卡 P1：CC01 24 張英文入門卡＋固定 30 張 English Starter 預組（鏡像局）＋`?lang=en&deck=english-starter` 深連結，見 `docs/ENGLISH-STARTER.md`
+- 敵方回合演出 P0：出牌/覺醒/奧義/星輝/移動/攻擊逐項演出＋敵方上回合摘要，可加速/跳過，reduced-motion 直接完成，見 `docs/ENEMY-PRESENTATION.md`
 - LoR 化戰場介面：全屏場景、單位站場大圖＋攻/血徽章、手牌扇形、CPU 水晶、右側圓形結束回合、攻擊指示物與回合橫幅（呈現層），見 `docs/LOR-UI.md`
 - 競技場 RWD/UIUX 與美術一致性：設計代幣（午夜靛藍／金邊／青紫能量）統一戰場、面板、卡牌、AVG 對話框、卡牌詳情與 toast；≤360／481／768px 與橫向矮屏斷點、safe-area、對話框焦點陷阱，見 `docs/RWD-UIUX.md`
 - `src/engine/pb-balance.mjs` PB 平衡對齊（PB = ATK + HP×0.9 + 關鍵字/技能權重，1 費 ≈ 2.2–2.5 PB；全池 292 張掃描與修正建議見 `docs/PB-BALANCE.md`）

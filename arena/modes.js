@@ -126,7 +126,7 @@ else{S.tower.best=Math.max(S.tower.best,p.floor-1);S.tower.floor=1;S.tower.runAc
 persist();renderModes()}
 /* 掛接結算與雙人輪替（不改引擎） */
 if(typeof settle==='function'){const _s=settle;settle=function(win){_s(win);onSettle(win)}}
-if(typeof endTurn==='function'){const _e=endTurn;endTurn=function(){_e();
+if(typeof endTurn==='function'){const _e=endTurn;endTurn=async function(){await _e();
 if(pending&&pending.kind==='duo'){S.duo.operator=S.duo.operator===1?2:1;persist();
 if(typeof log==='function')log('雙人合作：換玩家 '+S.duo.operator+' 操作','Co-op: player '+S.duo.operator+' to move');renderModes()}}}
 /* 注入面板與導覽 */

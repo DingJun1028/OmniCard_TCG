@@ -577,10 +577,10 @@ if(typeof play==='function'){var _play=play;
   s.lastUnits=G.p.units.length;
   if(typeof render==='function')render()}}
 if(typeof endTurn==='function'){var _et=endTurn;
- endTurn=function(){var s=st();
+ endTurn=async function(){var s=st();
   var sealedBefore=(typeof G!=='undefined'&&G)?G.p.hand.filter(function(c){return c.sealed}).length:0;
   var played=s?s.played:0;
-  _et();
+  await _et();
   if(!s||!on()||typeof G==='undefined'||!G)return;
   var gain=has('seal-echo')?Math.min(3,sealedBefore):0;
   if(gain>0){G.p.shield=(G.p.shield||0)+gain;factionBonus('seal-echo');gainXp(1);
