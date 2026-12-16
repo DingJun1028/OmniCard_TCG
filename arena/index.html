@@ -602,7 +602,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 <script src="save-store.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
-function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);alert('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);location.reload()}catch(e){alert('匯入失敗：'+e.message)}});input.value=''}
+function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
 </script>
 <script src="card-thumbs.js"></script>
 <script>
