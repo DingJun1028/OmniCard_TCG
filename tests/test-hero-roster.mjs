@@ -32,11 +32,13 @@ check('canon wording: Seal / 奉獻, no forbidden terms', () => {
   assert.ok(!text.includes('犧牲') && !text.includes('鵬洛客') && !text.includes('Planeswalker'));
   assert.ok(!text.includes('萬用元鑰'));
 });
-check('awakening narratives filled, card numbers not invented', () => {
-  const gaps = HERO_ROSTER.filter((h) => h.awakeningCard === null).map((h) => h.code);
-  assert.deepEqual(gaps, ['HERO-10', 'HERO-11', 'HERO-12', 'HERO-13', 'HERO-14', 'HERO-16']);
-  for (const h of HERO_ROSTER.filter((x) => !x.awakeningCard)) {
-    assert.ok(h.awakeningNarrative?.nameZh && h.awakeningNarrative?.narrativeZh && h.awakeningNarrative?.flavorZh);
+check('awakening card numbers assigned, mechanic fused', () => {
+  assert.ok(HERO_ROSTER.every((h) => h.awakeningCard && h.standardLegal === false));
+  assert.equal(new Set(HERO_ROSTER.map((h) => h.awakeningCard)).size, 16);
+  assert.deepEqual(['HERO-10','HERO-11','HERO-12','HERO-13','HERO-14','HERO-16'].map((c) => getHero(c).awakeningCard.split(' ')[0]),
+    ['EG01-017','EG01-018','EG01-019','NS01-017','NS01-018','TK01-017']);
+  for (const h of HERO_ROSTER.filter((x) => x.awakeningNarrative)) {
+    assert.ok(h.awakeningNarrative.mechanic?.keyword && h.awakeningNarrative.mechanic?.effectZh && h.awakeningNarrative.mechanic?.fusedZh);
     assert.ok(!h.profileZh.includes('待補敘事'));
   }
   assert.equal(getHero('HERO-10').awakeningNarrative.nameZh, '蒼穹之眼·完全體荷魯斯');

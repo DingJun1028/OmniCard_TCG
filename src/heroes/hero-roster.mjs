@@ -65,27 +65,27 @@ const ROWS = [
 ['第18篇・赫利奧波利斯擴充'],
 ['天照（雙日永恆耀斑）', '阿波菲斯（宿敵）']],
 ['HERO-10', '荷魯斯', 'Horus, Sky Falcon', '赫利奧波利斯', '天空', 'Falcon_Cyan', '機動偵察', 4, 4, 3,
-'EG01-003 天空戰隼·機動荷魯斯', null, 'EG01-002 太陽神之眼：荷魯斯全息目鏡', 13, '荷魯斯全息目鏡',
+'EG01-003 天空戰隼·機動荷魯斯', 'EG01-017 蒼穹之眼·完全體荷魯斯', 'EG01-002 太陽神之眼：荷魯斯全息目鏡', 13, '荷魯斯全息目鏡',
 '天空戰隼，太陽神之眼全息目鏡為其專屬寶具；聖甲蟲護衛隊（EG01-012）為其近衛。',
 ['第18篇・赫利奧波利斯擴充'],
 ['量子拉（太陽船）']],
 ['HERO-11', '量子阿努比斯', 'Quantum Anubis, Judge of the Dead', '赫利奧波利斯', '冥界審判', 'Anubis_Black', '審判／對帳', 5, 4, 6,
-'EG01-004 冥界審判官·量子阿努比斯', null, 'EG01-014 阿努比斯的冥界權杖', 16, '冥界權杖',
+'EG01-004 冥界審判官·量子阿努比斯', 'EG01-018 靈魂天秤·終審阿努比斯', 'EG01-014 阿努比斯的冥界權杖', 16, '冥界權杖',
 '冥界審判官，靈魂天秤（EG01-009）秤量每封信的命運；與雅典娜絕對秩序天秤（OM01-008）跨神域合體——秩序與審判同秤。',
 ['第18篇・赫利奧波利斯擴充'],
 ['雅典娜（絕對秩序天秤）', '瑪阿特（真理之羽 EG01-005）']],
 ['HERO-12', '量子托特', 'Quantum Thoth, Scribe of Truth', '赫利奧波利斯', '真理書記', 'Thoth_Ivory', '記錄／校準', 4, 2, 5,
-'EG01-011 真理書記官·量子托特', null, 'EG01-015 星軌校準羅盤：三重協議', 15, '星軌校準羅盤',
+'EG01-011 真理書記官·量子托特', 'EG01-019 三重協議·星軌托特', 'EG01-015 星軌校準羅盤：三重協議', 15, '星軌校準羅盤',
 '真理書記官，記錄神域協議與星軌校準；三重協議羅盤呼應信使的送達誓言。',
 ['第19篇・真理書記擴充'],
 ['瑪阿特（真理之羽）', '荷米斯（協議）']],
 ['HERO-13', '量子奧丁', 'Quantum Odin, One-Eyed Sage', '瓦爾哈拉', '英靈殿', 'Valhalla_Frost', '智者／統帥', 7, 5, 8,
-'NS01-001 獨眼智者·量子奧丁', null, 'NS01-002 永恆之槍：昆古尼爾軌道系統', 18, '昆古尼爾軌道槍',
+'NS01-001 獨眼智者·量子奧丁', 'NS01-017 諸神黃昏協議·完全體奧丁', 'NS01-002 永恆之槍：昆古尼爾軌道系統', 18, '昆古尼爾軌道槍',
 '瓦爾哈拉獨眼智者，世界樹量子主機核心（NS01-013）為其根基；諸神黃昏最終防禦協議（NS01-008）是其終局指令。',
 ['北歐擴充・瓦爾哈拉'],
 ['宙斯（雙王雷霆裁決）', '海姆達爾（彩虹橋守望者 NS01-009）']],
 ['HERO-14', '機甲索爾', 'Mecha Thor, Thunder Hammer', '瓦爾哈拉', '雷霆', 'Thor_Storm', '重裝突擊', 5, 6, 5,
-'NS01-003 雷霆重錘·機甲索爾', null, 'NS01-007 彩虹橋·跨維度傳送陣', 17, '雷霆重錘',
+'NS01-003 雷霆重錘·機甲索爾', 'NS01-018 雷霆重錘·完全體索爾', 'NS01-007 彩虹橋·跨維度傳送陣', 17, '雷霆重錘',
 '雷霆重錘機甲，彩虹橋跨維度傳送陣為其投送通道；女武神機甲布倫希爾德（NS01-004）與其並肩。',
 ['北歐擴充・瓦爾哈拉'],
 ['布倫希爾德（女武神機甲）', '洛基（詭計駭客 NS01-005）']],
@@ -95,21 +95,22 @@ const ROWS = [
 ['高天原擴充・幕府'],
 ['量子拉（雙日永恆耀斑）', '須佐之男（雷鳴劍豪）']],
 ['HERO-16', '須佐之男', 'Susanoo, Thunder Swordsman', '高天原', '雷鳴', 'Susanoo_Storm', '劍豪破陣', 5, 5, 4,
-'TK01-003 須佐之男·雷鳴劍豪', null, 'TK01-004 天叢雲劍：高頻電磁太刀', 15, '天叢雲劍',
+'TK01-003 須佐之男·雷鳴劍豪', 'TK01-017 天叢雲·雷鳴完全體須佐之男', 'TK01-004 天叢雲劍：高頻電磁太刀', 15, '天叢雲劍',
 '雷鳴劍豪，天叢雲劍高頻電磁太刀為其專屬武器；居合反擊櫻吹雪幻影（TK01-011）為其劍技。與阿瑞斯雷炎破陣雙刃（OM01-009）。',
 ['高天原擴充・幕府'],
 ['阿瑞斯（雷炎破陣雙刃）', '天照（日輪）']],
 ];
 
 
-// 6 位覺醒敘事（2026-12-16 DingJun 核准草案）：不虛構覺醒卡號，awakeningCard 維持 null 待給號。
+// 6 位覺醒敘事＋卡號指派（2026-12-16）：各神域下一序號 EG01-017~019／NS01-017~018／TK01-017，
+// standardLegal=false 不入 Standard 192；機制與敘事完全融合，覺醒保留已受傷害（最低 1）。
 const AWAKENING_NARRATIVES = {
-'HERO-10': { nameZh: '蒼穹之眼·完全體荷魯斯', narrativeZh: '太陽神之眼全息目鏡（EG01-002）由偵察模式切換為裁決模式——目鏡不再只是看見戰場，而是把整片天空標記為太陽船的航道；聖甲蟲護衛隊（EG01-012）由近衛改為標記的執行者。覺醒的代價是視野全開：他看見所有陷阱，也被所有人看見。', flavorZh: '天空沒有死角。死角只是還沒被標記。', artZh: '目鏡全息光環擴至全臉、視線俯瞰戰場、信物「荷魯斯全息目鏡」放大為主視覺；Falcon_Cyan 主色。' },
-'HERO-11': { nameZh: '靈魂天秤·終審阿努比斯', narrativeZh: '靈魂天秤（EG01-009）由秤量改為終審——每封未送達的信在此對帳：寄件人、收件人、封緘狀態逐項核銷，不再只是登記（與黑帝斯「只登記不評判」形成對照：黑帝斯收容，阿努比斯結案）。', flavorZh: '每一封信，都要結案。', artZh: '冥界權杖（EG01-014）與天秤同框、羽毛與信封分置兩盤、視線直視觀者如宣判；Anubis_Black 主色。' },
-'HERO-12': { nameZh: '三重協議·星軌托特', narrativeZh: '星軌校準羅盤（EG01-015）三重協議全開——記錄、校準、見證同時運作；托特不再事後書記，而是讓協議在發生的當下就被寫入星軌，任何改寫都會留下軌跡偏差。這是對封緘篡改的敘事性反制，與荷米斯「信不能消失」互為表裡：荷米斯保送達，托特保紀錄。', flavorZh: '寫下的，不會被偷改；偷改的，會留下軌跡。', artZh: '羅盤三環展開環繞、書記筆尖點在星軌交點、視線專注於落筆處；Thoth_Ivory 主色。' },
-'HERO-13': { nameZh: '諸神黃昏協議·完全體奧丁', narrativeZh: '諸神黃昏最終防禦協議（NS01-008）啟動，世界樹量子主機核心（NS01-013）由根基轉為戰時運算——獨眼智者以一隻眼換來的不是知識，是終局的推演權：所有英靈的部署在協議下重新編排。覺醒即宣示「防禦已無退路」。', flavorZh: '黃昏不是結束。是最後一次部署。', artZh: '昆古尼爾軌道槍（NS01-002）軌道環全開、獨眼光芒與世界樹枝幹數據流同框、視線望向戰場盡頭；Valhalla_Frost 主色。' },
-'HERO-14': { nameZh: '雷霆重錘·完全體索爾', narrativeZh: '彩虹橋跨維度傳送陣（NS01-007）由投送通道改為雷霆導引——重錘每一擊都經彩虹橋借道，落點不再是揮擊的位置，而是橋的另一端；布倫希爾德（NS01-004）並肩標記落點，洛基（NS01-005）的詭計在橋上無處藏身。', flavorZh: '你躲得開錘子。躲不開橋。', artZh: '重錘高舉、彩虹橋光弧自錘頭延伸出框、視線鎖定落點；Thor_Storm 主色。信物「雷霆重錘」與專屬卡彩虹橋並存（武器為信物、投送系統為專屬卡）。' },
-'HERO-16': { nameZh: '天叢雲·雷鳴完全體須佐之男', narrativeZh: '居合反擊櫻吹雪幻影（TK01-011）由反擊技升為領域——天叢雲劍（TK01-004）高頻電磁太刀的斬擊軌跡停留在空氣中如櫻吹雪，踏入者先被軌跡切過，才聽見雷聲。與天照日輪神樂完全體（TK01-015）一靜一動：日輪照耀，雷鳴清場。', flavorZh: '雷聲到的時候，刀已經收了。', artZh: '拔刀瞬間、櫻瓣與電弧同軌、視線與刀鋒同向；Susanoo_Storm 主色。' },
+'HERO-10': { nameZh: '蒼穹之眼·完全體荷魯斯', narrativeZh: '太陽神之眼全息目鏡（EG01-002）由偵察模式切換為裁決模式——目鏡不再只是看見戰場，而是把整片天空標記為太陽船的航道；聖甲蟲護衛隊（EG01-012）由近衛改為標記的執行者。覺醒的代價是視野全開：他看見所有陷阱，也被所有人看見。', flavorZh: '天空沒有死角。死角只是還沒被標記。', mechanic:{keyword:'標記／揭露',effectZh:'覺醒進場：揭露敵方全部蓋放陷阱（只揭露不移除）；被標記單位受攻擊時先結算標記。',fusedZh:'目鏡裁決模式把天空標成航道——揭露即標記，陷阱無死角。'}, artZh: '目鏡全息光環擴至全臉、視線俯瞰戰場、信物「荷魯斯全息目鏡」放大為主視覺；Falcon_Cyan 主色。' },
+'HERO-11': { nameZh: '靈魂天秤·終審阿努比斯', narrativeZh: '靈魂天秤（EG01-009）由秤量改為終審——每封未送達的信在此對帳：寄件人、收件人、封緘狀態逐項核銷，不再只是登記（與黑帝斯「只登記不評判」形成對照：黑帝斯收容，阿努比斯結案）。', flavorZh: '每一封信，都要結案。', mechanic:{keyword:'終審／對帳',effectZh:'覺醒進場：檢視雙方墓地並登記結案；此後離場單位先經終審登記才進墓地。',fusedZh:'天秤由秤量改終審——離場不是消失，是結案。'}, artZh: '冥界權杖（EG01-014）與天秤同框、羽毛與信封分置兩盤、視線直視觀者如宣判；Anubis_Black 主色。' },
+'HERO-12': { nameZh: '三重協議·星軌托特', narrativeZh: '星軌校準羅盤（EG01-015）三重協議全開——記錄、校準、見證同時運作；托特不再事後書記，而是讓協議在發生的當下就被寫入星軌，任何改寫都會留下軌跡偏差。這是對封緘篡改的敘事性反制，與荷米斯「信不能消失」互為表裡：荷米斯保送達，托特保紀錄。', flavorZh: '寫下的，不會被偷改；偷改的，會留下軌跡。', mechanic:{keyword:'見證／防篡改',effectZh:'覺醒後：對我方單位的封緘（Seal）與費用改寫留下見證紀錄，下回合開始時還原被改寫值。',fusedZh:'協議寫入星軌——偷改留下軌跡偏差，偏差即還原依據。'}, artZh: '羅盤三環展開環繞、書記筆尖點在星軌交點、視線專注於落筆處；Thoth_Ivory 主色。' },
+'HERO-13': { nameZh: '諸神黃昏協議·完全體奧丁', narrativeZh: '諸神黃昏最終防禦協議（NS01-008）啟動，世界樹量子主機核心（NS01-013）由根基轉為戰時運算——獨眼智者以一隻眼換來的不是知識，是終局的推演權：所有英靈的部署在協議下重新編排。覺醒即宣示「防禦已無退路」。', flavorZh: '黃昏不是結束。是最後一次部署。', mechanic:{keyword:'終局部署',effectZh:'覺醒進場：我方全部單位可重新部署至任意空格（保留已受傷害與裝備）；此後單位離場改為退回部署區一次。',fusedZh:'黃昏協議重編英靈部署——退場是重新部署，不是結束。'}, artZh: '昆古尼爾軌道槍（NS01-002）軌道環全開、獨眼光芒與世界樹枝幹數據流同框、視線望向戰場盡頭；Valhalla_Frost 主色。' },
+'HERO-14': { nameZh: '雷霆重錘·完全體索爾', narrativeZh: '彩虹橋跨維度傳送陣（NS01-007）由投送通道改為雷霆導引——重錘每一擊都經彩虹橋借道，落點不再是揮擊的位置，而是橋的另一端；布倫希爾德（NS01-004）並肩標記落點，洛基（NS01-005）的詭計在橋上無處藏身。', flavorZh: '你躲得開錘子。躲不開橋。', mechanic:{keyword:'彩虹橋導引',effectZh:'覺醒後：索爾攻擊可指定任意敵方單位（繞過嘲諷），落點經彩虹橋導引結算。',fusedZh:'重錘借道橋的另一端——躲得開錘子，躲不開橋。'}, artZh: '重錘高舉、彩虹橋光弧自錘頭延伸出框、視線鎖定落點；Thor_Storm 主色。信物「雷霆重錘」與專屬卡彩虹橋並存（武器為信物、投送系統為專屬卡）。' },
+'HERO-16': { nameZh: '天叢雲·雷鳴完全體須佐之男', narrativeZh: '居合反擊櫻吹雪幻影（TK01-011）由反擊技升為領域——天叢雲劍（TK01-004）高頻電磁太刀的斬擊軌跡停留在空氣中如櫻吹雪，踏入者先被軌跡切過，才聽見雷聲。與天照日輪神樂完全體（TK01-015）一靜一動：日輪照耀，雷鳴清場。', flavorZh: '雷聲到的時候，刀已經收了。', mechanic:{keyword:'居合領域／反擊',effectZh:'覺醒後：敵方單位攻擊須佐之男或踏入其格鄰時，先受居合反擊結算，再進行原攻擊。',fusedZh:'斬擊軌跡如櫻吹雪停留——踏入者先被軌跡切過，才聽見雷聲。'}, artZh: '拔刀瞬間、櫻瓣與電弧同軌、視線與刀鋒同向；Susanoo_Storm 主色。' },
 };
 
 export const HERO_ROSTER = Object.freeze(ROWS.map((r) => Object.freeze({
@@ -130,18 +131,21 @@ export const heroesByPantheon = (p) => HERO_ROSTER.filter((h) => h.pantheon === 
 export function validateHeroRoster(roster = HERO_ROSTER) {
 const errors = [];
 if (roster.length!== 16) errors.push(`size:${roster.length}`);
-const seen = new Set(); const tokens = new Set(); const base = new Set();
+const seen = new Set(); const tokens = new Set(); const base = new Set(); const awk = new Set();
 for (const h of roster) {
 if (seen.has(h.id)) errors.push(`duplicate:${h.id}`); seen.add(h.id);
 if (!h.id.startsWith('hero:HERO-')) errors.push(`namespace:${h.id}`);
 if (tokens.has(h.token)) errors.push(`token-duplicate:${h.token}`); tokens.add(h.token);
 if (base.has(h.baseCard)) errors.push(`base-duplicate:${h.baseCard}`); base.add(h.baseCard);
+if (h.awakeningCard) { if (awk.has(h.awakeningCard)) errors.push(`awakening-duplicate:${h.awakeningCard}`); awk.add(h.awakeningCard); }
 if (!/^(DC0[1-5]|EG01|NS01|TK01|OM01)-\d{3} /.test(h.baseCard)) errors.push(`base-format:${h.code}`);
 if (h.standardLegal!== false) errors.push(`standard:${h.code}`);
 if (powerBudget(h) > h.cost * 2.5) errors.push(`pb:${h.code}`);
 if (!h.profileZh ||!h.novelRefs.length ||!h.relations.length) errors.push(`profile:${h.code}`);
 if (!(h.citeCount > 0)) errors.push(`cite:${h.code}`);
-if (!h.awakeningCard && !h.awakeningNarrative?.narrativeZh) errors.push(`awakening-narrative:${h.code}`);
+if (!h.awakeningCard) errors.push(`awakening-card:${h.code}`);
+if (h.awakeningCard && !/^(DC0[1-5]|EG01|NS01|TK01|OM01)-\d{3} /.test(h.awakeningCard)) errors.push(`awakening-format:${h.code}`);
+if (h.awakeningNarrative && !h.awakeningNarrative.mechanic?.effectZh) errors.push(`awakening-mechanic:${h.code}`);
 }
 return { ok: errors.length === 0, errors};
 }
