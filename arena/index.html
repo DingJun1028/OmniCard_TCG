@@ -559,12 +559,17 @@ body.enemyacting #hand .card,body.enemyacting #punits .card{pointer-events:none}
 <button type="button" onclick="builderLoad()">載入</button>
 <button type="button" onclick="builderDelete()">刪除</button>
 <button type="button" onclick="builderClear()">清空</button></div>
+<div class="brow"><label>官方入門／預組 <select id="bstarter" aria-label="官方入門與預組"></select></label>
+<button type="button" onclick="builderCopySource()">複製到構築器</button></div>
 <div class="brow"><button type="button" onclick="builderExport()">複製牌組碼</button>
 <input type="text" id="bcode" placeholder="貼上 OMNI-DECK-1. 牌組碼" aria-label="牌組碼" style="flex:1;min-width:160px">
-<button type="button" onclick="builderImport()">匯入牌組碼</button></div>
+<button type="button" onclick="builderImport()">預覽匯入</button>
+<button type="button" id="bconfirm" onclick="builderConfirmImport()" hidden>確認匯入</button></div>
+<div id="bpreview" role="status" aria-live="polite" style="font-size:12px"></div>
 <h3>目前牌組</h3><div id="bdeck"></div>
 <div class="brow"><input type="search" id="bq" placeholder="搜尋卡名／編號／類型／關鍵字" aria-label="搜尋卡牌" oninput="renderBuilder()" style="flex:1;min-width:160px">
 <select id="bpool" aria-label="卡池" onchange="renderBuilder()"><option value="">Standard 全部</option><option value="courier124">維度信使 124</option><option value="omnicard68">OmniCard 68</option></select>
+<select id="bkw" aria-label="關鍵字" onchange="renderBuilder()"><option value="">關鍵字不限</option><option>速攻</option><option>先攻</option><option>嘲諷</option><option>貫穿</option><option>帷幕</option><option>飛行</option><option>隱匿</option><option>陷阱</option><option>全域環境</option></select>
 <select id="bcost" aria-label="費用上限" onchange="renderBuilder()"><option value="">費用不限</option><option value="1">≤1 費</option><option value="2">≤2 費</option><option value="3">≤3 費</option><option value="5">≤5 費</option></select></div>
 <div id="blist" aria-label="可構築卡牌"></div></div></section>
 <div id="carddetail" role="dialog" aria-modal="true" aria-label="卡牌詳情" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
@@ -1915,33 +1920,70 @@ window.builderDelete=function(){var sel=document.getElementById('bslots');if(!se
  delete slots[sel.value];persist();renderBuilder();toast('已刪除牌組槽')};
 function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+var STARTERS=[{"id": "starter-courier-express", "name": "入門・光輝特快", "plan": "維度信使光輝/秩序/日光低費曲線：特快站場、封緘控費、神盾收尾。", "main": {"courier:DC01-014": 2, "courier:DC01-023": 2, "courier:DC01-008": 2, "courier:DC01-006": 2, "courier:DC01-007": 2, "courier:DC01-009": 2, "courier:DC01-013": 2, "courier:DC01-016": 1, "courier:DC01-001": 2, "courier:DC01-015": 2, "courier:DC01-032": 2, "courier:DC02-008": 2, "courier:DC01-004": 2, "courier:DC01-017": 2, "courier:DC01-002": 2, "courier:DC01-011": 1}}, {"id": "starter-valhalla-forge", "name": "入門・瓦爾哈拉鍛爐", "plan": "瓦爾哈拉/戰火/高天原中速壓場：陷阱守線、首領隨從後期壓制。", "main": {"courier:DC02-006": 2, "courier:TK01-011": 2, "courier:DC01-028": 2, "courier:DC02-004": 2, "courier:TK01-013": 2, "courier:DC01-030": 2, "courier:DC01-031": 1, "courier:NS01-005": 2, "courier:DC01-027": 2, "courier:DC01-029": 2, "courier:DC02-009": 2, "courier:NS01-004": 2, "courier:NS01-009": 2, "courier:DC01-026": 2, "courier:DC02-001": 1, "courier:DC01-024": 2}}, {"id": "starter-omni-core", "name": "入門・萬能元鑰", "plan": "OmniCard 68 單位/神器/法術骨幹＋萬能元鑰核心 1：奉獻換取神器。", "main": {"omni:OMNI-CORE-01": 1, "omni:DC01-008": 2, "omni:DC01-016": 2, "omni:DC01-022": 2, "omni:DC01-012": 2, "omni:DC01-014": 2, "omni:DC01-021": 2, "omni:DC01-031": 2, "omni:DC01-061": 1, "omni:DC01-001": 2, "omni:DC01-009": 2, "omni:DC01-013": 2, "omni:DC01-062": 2, "omni:DC01-003": 2, "omni:DC01-007": 2, "omni:DC01-002": 2}}];
+
+var pendingImport=null;
+function copyCounts(name,main){counts=Object.assign({},main);
+ document.getElementById('bname').value=String(name).slice(0,40);
+ pendingImport=null;var pv=document.getElementById('bpreview');if(pv)pv.innerHTML='';
+ var cf=document.getElementById('bconfirm');if(cf)cf.hidden=true;
+ persist();renderBuilder();toast('已複製「'+name+'」到構築器（'+total()+'/30）')}
+window.builderCopySource=function(){var sel=document.getElementById('bstarter');if(!sel)return;
+ var v=sel.value;
+ var st=STARTERS.find(function(d){return d.id===v});
+ if(st)return copyCounts(st.name,st.main);
+ var pre=(typeof COURIER124_DECKS!=='undefined'?COURIER124_DECKS:[]).find(function(d){return d.id===v});
+ if(pre){var main={};Object.keys(pre.main).forEach(function(id){main['courier:'+id]=pre.main[id]});
+  return copyCounts(pre.name,main)}
+ toast('請先選擇入門牌組或預組')};
+function fillStarterSelect(){var sel=document.getElementById('bstarter');if(!sel||sel.options.length)return;
+ sel.innerHTML=STARTERS.map(function(d){return '<option value="'+d.id+'">'+escB(d.name)+'（官方入門）</option>'}).join('')
+  +(typeof COURIER124_DECKS!=='undefined'?COURIER124_DECKS.map(function(d){
+   return '<option value="'+d.id+'">'+escB(d.name)+'（124 預組）</option>'}).join(''):'')}
 window.builderExport=function(){var name=((document.getElementById('bname')||{}).value||'自訂牌組').slice(0,40);
  var main={};Object.keys(counts).sort().forEach(function(g){if(counts[g]>0)main[g]=counts[g]});
  var code='OMNI-DECK-1.'+b64e(JSON.stringify({v:1,name:name,main:main}));
  var inp=document.getElementById('bcode');if(inp)inp.value=code;
  if(navigator.clipboard)navigator.clipboard.writeText(code).then(function(){toast('牌組碼已複製')},function(){toast('牌組碼已填入輸入框')});
  else toast('牌組碼已填入輸入框')};
-window.builderImport=function(){var inp=document.getElementById('bcode');var s=(inp?inp.value:'').trim();
- try{if(s.indexOf('OMNI-DECK-1.')!==0)throw new Error('須以 OMNI-DECK-1. 開頭');
-  var d=JSON.parse(b64d(s.slice(12)));
-  if(!d||d.v!==1||typeof d.main!=='object'||!d.main)throw new Error('格式不合法');
-  var next={},sum=0;
-  Object.keys(d.main).forEach(function(gid){var n=d.main[gid];
-   if(!/^(courier|omni):[A-Za-z0-9-]+$/.test(gid))throw new Error('不合法卡號 '+gid);
-   if(!CAT.has(gid))throw new Error('未知卡牌 '+gid);
-   if(!Number.isInteger(n)||n<1||n>cap(CAT.get(gid)))throw new Error(gid+' 張數不合法');
-   next[gid]=n;sum+=n});
-  if(sum>30)throw new Error('主牌組超過 30 張');
-  counts=next;document.getElementById('bname').value=String(d.name||'匯入牌組').slice(0,40);
-  persist();renderBuilder();toast('已匯入牌組（'+sum+'/30）');
- }catch(e){toast('匯入失敗：'+e.message)}};
+window.builderImport=function(){var inp=document.getElementById('bcode');var code=(inp?inp.value:'').trim();
+ var pv=document.getElementById('bpreview'),cf=document.getElementById('bconfirm');
+ pendingImport=null;if(cf)cf.hidden=true;
+ function fail(msg){if(pv)pv.innerHTML='<span class="billegal">✗ '+escB(msg)+'</span>';toast('匯入預覽失敗：'+msg)}
+ if(code.indexOf('OMNI-DECK-1.')!==0)return fail('須以 OMNI-DECK-1. 開頭');
+ var d;try{d=JSON.parse(b64d(code.slice(12)))}catch(e){return fail('牌組碼損毀，無法解析')}
+ if(!d||d.v!==1||typeof d.main!=='object'||!d.main||Array.isArray(d.main))return fail('牌組碼格式不合法');
+ var missing=[],illegal=[],known={},sum=0;
+ Object.keys(d.main).forEach(function(gid){var n=d.main[gid];sum+=(Number.isInteger(n)?n:0);
+  if(!/^(courier|omni):[A-Za-z0-9-]+$/.test(gid)){illegal.push('不合法卡號 '+gid);return}
+  var c=CAT.get(gid);if(!c){missing.push(gid);return}
+  if(!Number.isInteger(n)||n<1||n>cap(c)){illegal.push(c.name+' 張數不合法（上限 '+cap(c)+'）');return}
+  known[gid]=n});
+ if(sum!==30)illegal.push('主牌組須 30 張（現 '+sum+'）');
+ var name=String(d.name||'匯入牌組').slice(0,40);
+ var knownTotal=Object.values(known).reduce(function(a,n){return a+n},0);
+ var lines=['預覽「'+name+'」：'+sum+'/30，可匯入 '+knownTotal+' 張'];
+ if(missing.length)lines.push('缺卡（未知／非 Standard）：'+missing.join('、'));
+ if(illegal.length)lines.push('非法：'+illegal.join('；'));
+ if(pv)pv.innerHTML='<span class="'+(!missing.length&&!illegal.length?'blegal':'billegal')+'">'
+  +escB(lines.join('｜'))+'</span>';
+ if(!missing.length&&!illegal.length){pendingImport={name:name,counts:known};if(cf)cf.hidden=false;
+  toast('預覽合法，按「確認匯入」套用')}
+ else toast('預覽未通過，未覆寫目前牌組')};
+window.builderConfirmImport=function(){if(!pendingImport)return toast('尚無合法預覽可匯入');
+ var p=pendingImport;pendingImport=null;
+ var cf=document.getElementById('bconfirm');if(cf)cf.hidden=true;
+ copyCounts(p.name,p.counts)};
 window.renderBuilder=function(){
  var list=document.getElementById('blist');if(!list)return;
+ fillStarterSelect();
  var q=((document.getElementById('bq')||{}).value||'').trim().toLowerCase();
  var pool=(document.getElementById('bpool')||{}).value||'';
  var mc=(document.getElementById('bcost')||{}).value;
+ var kw=(document.getElementById('bkw')||{}).value||'';
  var cards=[...CAT.values()].filter(function(c){return!pool||c.pool===pool})
   .filter(function(c){return mc===''||mc==null||(c.cost||0)<=+mc})
+  .filter(function(c){return!kw||String(c.kw||'').includes(kw)})
   .filter(function(c){return!q||c.name.toLowerCase().includes(q)||c.gid.toLowerCase().includes(q)||String(c.type).includes(q)||String(c.kw||'').includes(q)})
   .sort(function(a,b){return(a.cost-b.cost)||a.gid.localeCompare(b.gid)});
  list.innerHTML=cards.map(function(c){var n=counts[c.gid]||0;

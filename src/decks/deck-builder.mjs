@@ -63,11 +63,15 @@ export function deckStats(counts, catalog) {
   return { total, avgCost: total ? +(costSum / total).toFixed(2) : 0, curve, types };
 }
 
-export function filterCards(catalog, { q = '', pool = '', maxCost = null } = {}) {
+// 關鍵字篩選（專家建議#4）：kw 欄位含【】與頓號分隔，子字串比對即可涵蓋。
+export const KEYWORDS = ['速攻', '先攻', '嘲諷', '貫穿', '帷幕', '飛行', '隱匿', '陷阱', '全域環境'];
+
+export function filterCards(catalog, { q = '', pool = '', maxCost = null, keyword = '' } = {}) {
   const needle = String(q).trim().toLowerCase();
   return [...catalog.values()]
     .filter((c) => !pool || c.pool === pool)
     .filter((c) => maxCost == null || (c.cost || 0) <= maxCost)
+    .filter((c) => !keyword || String(c.kw || '').includes(keyword))
     .filter((c) => !needle || c.name.toLowerCase().includes(needle) || c.gid.toLowerCase().includes(needle)
       || String(c.type).includes(needle) || String(c.kw || '').includes(needle))
     .sort((a, b) => (a.cost - b.cost) || a.gid.localeCompare(b.gid));
@@ -95,4 +99,42 @@ export function decodeDeckCode(code) {
   }
   if (totalCount(counts) > DECK_RULES.main) throw new Error(`主牌組超過 ${DECK_RULES.main} 張`);
   return { name: String(d.name || '匯入牌組').slice(0, 40), counts };
+}
+
+// 預組複製：預組 main 為裸卡號（courier 池），轉全域 ID counts 供構築器修改。
+export function copyPrecon(deck, namespace = 'courier') {
+  const counts = {};
+  for (const [id, n] of Object.entries(deck?.main || {})) {
+    counts[id.includes(':') ? id : `${namespace}:${id}`] = n;
+  }
+  return { name: String(deck?.name || '預組複製').slice(0, 40), counts };
+}
+
+// 匯入預覽（不拋錯、不覆寫現有牌組）：逐項列缺卡（未知/非 Standard）與非法
+// （張數超上限、總數不合），known 為可匯入部分，ok 才可整筆套用。
+export function previewDeckCode(code, catalog) {
+  const fail = (msg) => ({ ok: false, name: '', total: 0, missing: [], illegal: [msg], known: {}, stats: null });
+  const s = String(code || '').trim();
+  if (!s.startsWith(DECK_CODE_PREFIX)) return fail('不是 OmniCard 牌組碼（須以 OMNI-DECK-1. 開頭）');
+  let d;
+  try { d = JSON.parse(b64urlDecode(s.slice(DECK_CODE_PREFIX.length))); } catch { return fail('牌組碼損毀，無法解析'); }
+  if (!d || d.v !== 1 || typeof d.main !== 'object' || !d.main || Array.isArray(d.main)) return fail('牌組碼格式不合法');
+  const missing = [], illegal = [], known = {};
+  let total = 0;
+  for (const [gid, n] of Object.entries(d.main)) {
+    if (Number.isInteger(n)) total += n;
+    if (!/^(courier|omni):[A-Za-z0-9-]+$/.test(gid)) { illegal.push(`不合法卡號 ${gid}`); continue; }
+    const card = catalog.get(gid);
+    if (!card) { missing.push(gid); continue; }
+    if (!Number.isInteger(n) || n < 1 || n > capFor(card)) {
+      illegal.push(`${card.name} 張數不合法（上限 ${capFor(card)}）`); continue;
+    }
+    known[gid] = n;
+  }
+  if (total !== DECK_RULES.main) illegal.push(`主牌組須 ${DECK_RULES.main} 張（現 ${total}）`);
+  return {
+    ok: missing.length === 0 && illegal.length === 0,
+    name: String(d.name || '匯入牌組').slice(0, 40), total, missing, illegal, known,
+    stats: deckStats(known, catalog),
+  };
 }
