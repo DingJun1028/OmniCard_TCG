@@ -22,7 +22,6 @@ h2{margin:4px 0;font-size:16px}.hp{color:#01eefd;font-weight:700}
 #carddetail .box{background:#16204a;border:1px solid #d4af37;border-radius:12px;max-width:420px;width:100%;max-height:92vh;overflow:auto;padding:14px;box-sizing:border-box}
 #carddetail img{width:100%;height:auto;aspect-ratio:5/7;object-fit:contain;border-radius:8px;display:block}
 
-/* === 直立版競技場 Vertical Arena (LoR/Hearthstone portrait, presentation layer only) === */
 html,body{height:100%}
 body{max-width:480px;margin:0 auto;padding:0 8px 64px;box-sizing:border-box;background:radial-gradient(120% 70% at 50% 0%,#1b2450 0%,#0a0d1f 55%,#05070f 100%);min-height:100dvh}
 h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
@@ -74,7 +73,6 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 #avgChoices button{display:block;width:100%;margin:6px 0;text-align:left}
 .building{display:flex;justify-content:space-between;gap:8px;border:1px solid #334;border-radius:10px;padding:8px;margin:6px 0}
 
-/* QA fixes 2026-12-15: opaque panels, nav nowrap, compact battlefield, aligned buttons */
 .panel{background:#05070f}
 .panel .zone{background:#0a0f24}
 #bottomnav button{white-space:nowrap;font-size:12px;padding:12px 1px}
@@ -126,7 +124,6 @@ button:disabled{opacity:.75}
 #toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-16px);z-index:60;max-width:min(92vw,440px);box-sizing:border-box;background:rgba(16,23,54,.96);color:#ffd76a;border:1px solid #d4af37;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
-/* Best-practice platform 2026-12-15: a11y/UX */
 :focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 button,select,input{min-height:44px}#bottomnav button{min-height:52px}
 .card[onclick],.acard[onclick],.cell[onclick]{cursor:pointer}
@@ -558,7 +555,7 @@ body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
 #endturn{z-index:12}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a><div id="a11yLive" class="a11y-sr-only" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
-<div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span></div><button id="endturn" onclick="endTurn()">結束回合</button>
+<div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span></div><button id="endturn" onclick="endTurn()" aria-keyshortcuts="e" title="結束回合 (E)">結束回合</button>
 <section id="homebar" aria-label="首頁 Home">
 <button type="button" id="homeStart" onclick="startBattle()">開始對戰 ▶</button>
 <p id="homeSub">一鍵開局・使用目前卡池／預組設定</p>
@@ -1330,7 +1327,7 @@ function showCardDetail(id){const c=CODEX.find(x=>x.id===id);if(!c||(!COLL.owned
  const nar=(window.Omni68Narrative||{})[c.id+'|'+c.name];const narEn=(window.OmniEnComplete&&OmniEnComplete.omni68[c.id])||null;const narHtml=nar?(LANG==='en'&&narEn?'<section class="omni68narrative"><h3>Epic Narrative · '+narEn.arcEn+'</h3><p>'+narEn.epicEn+'</p><p><b>Mechanic Fusion:</b> '+narEn.fusionEn+'</p><p>Token: '+narEn.tokenEn+' · '+narEn.sourceEn+'</p></section>':'<section class="omni68narrative"><h3>'+tr('史詩敘事','Epic Narrative')+' · '+nar.arc+'</h3><p>'+nar.epic+'</p><p><b>'+tr('機制融合','Mechanic Fusion')+'：</b>'+nar.fusion+'</p><p>'+tr('信物','Token')+'：'+nar.token+' · '+nar.source+'</p></section>'):'';$('carddetailbody').innerHTML=cardImg(c)+'<h2>'+d.name+'</h2><p>'+c.id+' · '+d.type+' · '+tr('費','Cost')+' '+c.cost+stat+' · '+c.rarity+' · '+st+'</p>'+(d.kw?'<p>'+d.kw+'</p>':'')+'<p>'+d.text+'</p>'+narHtml;
  $('carddetailclose').textContent=tr('關閉','Close');$('carddetail').style.display='flex'}
 function closeCardDetail(){$('carddetail').style.display='none'}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardDetail()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardDetail();if((e.key==='e'||e.key==='E')&&!e.target.closest('input,textarea,select')&&!document.body.classList.contains('panelopen')&&!$('endturn').disabled)endTurn()});
 function collExport(){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify({...COLL,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}));
  a.download='omnicard-collection.json';a.click()}

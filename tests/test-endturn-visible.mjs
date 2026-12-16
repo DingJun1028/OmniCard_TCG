@@ -11,7 +11,7 @@ const arena = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf
 ok(/#topbar\{[^}]*backdrop-filter/.test(arena), 'topbar backdrop-filter (containing block)');
 const topbar = arena.match(/<div id="topbar">[\s\S]*?<\/div>/)[0];
 ok(!topbar.includes('id="endturn"'), 'endturn outside topbar');
-ok(arena.includes('</div><button id="endturn" onclick="endTurn()">結束回合</button>'), 'endturn body-level, onclick kept');
+ok(arena.includes('</div><button id="endturn" onclick="endTurn()" aria-keyshortcuts="e" title="結束回合 (E)">結束回合</button>'), 'endturn body-level, onclick kept');
 
 // 固定定位：右側、底部選單＋手牌上方，手機 clamp 保留
 ok(arena.includes('#endturn{position:fixed;right:10px;bottom:calc(var(--nav-h) + var(--safe-b) + 196px)'), 'fixed above nav+hand');
