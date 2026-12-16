@@ -163,11 +163,12 @@ export function createTurnMachine({ players = 2 } = {}) {
 // 回應窗口與結算步把事件入列並 drain，陷阱/觸發依優先級介入；狀態檢查步後若已分勝負即停。
 export const RESOLUTION_PHASES = ['declare', 'target', 'response', 'resolve', 'state-check', 'cleanup'];
 
-export function resolveWithQueue(state, queue, { action, events = [], apply, checkWinner } = {}) {
+export function resolveWithQueue(state, queue, { action, events = [], apply, checkWinner, onPhase } = {}) {
   const steps = [];
   for (const phase of RESOLUTION_PHASES) {
     steps.push(phase);
-    if (state.log) state.log.push(`[FSM ${phase}] ${action}`);
+    if (onPhase) onPhase(phase);
+    else if (state.log) state.log.push(`[FSM ${phase}] ${action}`);
     if (phase === 'response') {
       for (const e of events.filter((x) => (x.priority ?? EVENT_PRIORITY[x.type] ?? 50) < EVENT_PRIORITY.effect))
         queue.enqueue(e);
@@ -182,6 +183,7 @@ export function resolveWithQueue(state, queue, { action, events = [], apply, che
     if (phase === 'state-check' && checkWinner) checkWinner(state);
     if (state.winner !== null && state.winner !== undefined && phase !== 'cleanup') {
       steps.push('cleanup');
+      if (onPhase) onPhase('cleanup');
       break;
     }
   }
