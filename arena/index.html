@@ -534,7 +534,27 @@ body.panelopen #homebar{display:none}
 .zonechip.none{border-color:rgba(255,255,255,.14);background:transparent;color:var(--faint,#8b93b8);font-weight:600}
 #env{font-size:13px}
 @media (prefers-reduced-motion:reduce){#eunits .card.threat{box-shadow:0 0 0 2px rgba(248,113,113,.8)}}
-</style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a>
+
+/* 無障礙 2026-12-16（docs/ACCESSIBILITY.md）：焦點/aria/色盲圖樣/減少動態 */
+.a11y-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.a11y-focus-strong :focus-visible{outline:4px double #ffd76a;outline-offset:3px}
+body.a11y-reduce-motion *,body.a11y-reduce-motion *::before,body.a11y-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+body.a11y-reduce-motion .fxpop,body.a11y-reduce-motion .fxhit,body.a11y-reduce-motion #turnbanner.show,body.a11y-reduce-motion #punits .card.ready,body.a11y-reduce-motion #attacktoken{animation:none!important}
+body.a11y-reduce-motion #turnbanner.show{opacity:0}
+/* 色盲友善：威脅/可攻擊/嘲諷/疲勞以邊框圖樣區分，不只靠紅綠色 */
+body.a11y-cvd .utag.threat{border:2px dashed #ffb3b3}
+body.a11y-cvd .utag.atkready{border:2px solid #ffd76a}
+body.a11y-cvd .utag.taunt{border:3px double #c4b5fd}
+body.a11y-cvd .utag.dim{border:2px dotted #e8ecff}
+body.a11y-cvd #eunits .card.threat{outline:3px dashed #fff;outline-offset:2px}
+body.a11y-cvd #punits .card.ready{outline:3px solid #ffd76a;outline-offset:2px}
+body.a11y-cvd .card.sel{outline:3px double #ffd76a;outline-offset:2px}
+body.a11y-cvd .card.mullsel{outline:3px dashed #fff;outline-offset:2px}
+body.a11y-cvd .dragtarget{outline:3px dashed #fff!important}
+body.a11y-cvd #homeDaily .dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#ffb3b3;color:transparent;vertical-align:middle}
+body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
+@media (forced-colors:active){body.a11y-cvd .utag,body.a11y-cvd #eunits .card.threat{border-color:CanvasText;outline-color:Highlight}}
+</style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a><div id="a11yLive" class="a11y-sr-only" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
 <section id="homebar" aria-label="首頁 Home">
@@ -564,7 +584,7 @@ body.panelopen #homebar{display:none}
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
 </section>
 <section class="panel" id="panel-collection" role="tabpanel" data-view="collection" aria-hidden="true"><div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div><div id="heroAwakening"></div>
-<div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
+<div class="collbar" role="progressbar" aria-label="收藏進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="collfill" id="collfill"></div></div>
 <div id="dropbox"></div><div id="rewards"></div>
 <label><span id="secretselectlabel">奧義自選</span> <select id="secretselect" disabled><option value="" id="secretselectrandom">隨機（未自選）</option><option value="ART-1">一式・真見（5 費）</option><option value="ART-2">二式・善緣（6 費）</option><option value="ART-3">三式・美詠（6 費）</option><option value="ART-4">四式・信約（7 費）</option><option value="ART-5">五式・通達（7 費）</option><option value="ART-6">六式・終始歸一（8 費）</option></select></label> <span id="secrethint" style="font-size:12px"></span>
 <label><span id="collfilterlabel">稀有度篩選</span> <select id="collfilter" disabled><option value="" id="collfilterall">全部</option><option>common</option><option>uncommon</option><option>rare</option><option>epic</option><option>legendary</option><option>mythic</option><option>cosmic</option></select></label>
@@ -576,7 +596,7 @@ body.panelopen #homebar{display:none}
 </section>
 
 <section class="panel" id="panel-rpg" role="tabpanel" data-view="courier" aria-hidden="true">
-<div class="zone"><h2>信使養成 RPG</h2><div id="rpginfo"></div><div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+<div class="zone"><h2>信使養成 RPG</h2><div id="rpginfo"></div><div class="xpbar" role="progressbar" aria-label="信使經驗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="xpfill" id="xpfill"></div></div>
 <div id="rpgquests"></div><div id="rpgmastery" style="font-size:12px"></div>
 <button onclick="openPackUI()">開卡包（3 張）</button> <span id="packresult"></span>
 <div id="gachaRates" style="font-size:12px">抽卡機率公開：common 40%・uncommon 25%・rare 16%・epic 9%・legendary 5%・mythic 3%・cosmic 2%；保底：每 10 包至少 1 張 epic 以上（pity）。<span id="pityinfo"></span></div>
@@ -605,9 +625,13 @@ body.panelopen #homebar{display:none}
 <div id="replayinfo">尚無回放（對局中自動記錄每步）</div><div id="replayview" style="white-space:pre-wrap;font-size:13px"></div>
 <button onclick="replayPlay()">▶ 播放</button> <button onclick="replayPause()">⏸ 暫停</button>
 <button onclick="replayFast()">⏩ 快轉</button> <button onclick="shareReplay()">分享回放</button>
-<input type="range" id="replayslider" min="0" max="0" value="0" oninput="replaySeek(this.value)" style="width:100%"></div>
+<input type="range" id="replayslider" aria-label="回放進度 Replay position" min="0" max="0" value="0" oninput="replaySeek(this.value)" style="width:100%"></div>
 <div class="log" id="log"></div></section>
 <section class="panel" id="panel-settings" role="tabpanel" data-view="settings" aria-hidden="true"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
+<label>減少動態 Motion <select id="a11yMotion" aria-label="減少動態 Motion"><option value="auto">跟隨系統 Auto</option><option value="reduce">一律減少 Reduce</option><option value="full">完整動畫 Full</option></select></label>
+<label><input type="checkbox" id="a11yCvd" checked> 色盲友善標籤（圖示＋文字＋邊框圖樣）Color-vision friendly tags</label>
+<label><input type="checkbox" id="a11yFocus"> 強化鍵盤焦點框 Strong focus outline</label>
+<p style="font-size:12px">無障礙偏好只存本機瀏覽器（omnicard.a11y.v1）；鍵盤：Tab 移動、Enter/Space 選卡、底欄方向鍵切換、Esc 關閉詳情。Accessibility prefs stay on this device.</p>
 <label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池</option><option value="cc01">CC01 低稀有度 24 張</option></select></label>
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
 <label>預組 <select id="deck"><option value="">隨機組牌</option><option value="english-starter">CC01 英文入門 English Starter（30）</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option><option value="olympus-124">124 預組・奧林匹斯全神協同</option><option value="valhalla-124">124 預組・瓦爾哈拉諸神黃昏</option><option value="heliopolis-124">124 預組・赫利奧波利斯審判</option><option value="takamagahara-124">124 預組・高天原霓虹幕府</option></select></label>
@@ -639,13 +663,13 @@ body.panelopen #homebar{display:none}
 <div id="carddetail" role="dialog" aria-modal="true" aria-label="卡牌詳情" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
 
 <nav id="bottomnav" aria-label="主要功能"><div class="inner" role="tablist" aria-label="主要功能">
-<button role="tab" data-view="battlefield" aria-controls="battlefield" class="on" aria-current="page" onclick="showPanel(null,this)">戰場</button>
-<button role="tab" data-view="campaign" aria-controls="panel-campaign" onclick="showPanel('panel-campaign',this)">關卡</button>
-<button role="tab" data-view="arts" aria-controls="panel-arts" onclick="showPanel('panel-arts',this)">奧義・覺醒</button>
-<button role="tab" data-view="collection" aria-controls="panel-collection" onclick="showPanel('panel-collection',this)">收藏</button>
-<button role="tab" data-view="courier" aria-controls="panel-rpg" onclick="showPanel('panel-rpg',this)">信使</button>
-<button role="tab" data-view="log" aria-controls="panel-log" onclick="showPanel('panel-log',this)">紀錄</button>
-<button role="tab" data-view="settings" aria-controls="panel-settings" onclick="showPanel('panel-settings',this)">設定</button>
+<button role="tab" data-view="battlefield" aria-controls="battlefield" class="on" aria-current="page" aria-selected="true" tabindex="0" onclick="showPanel(null,this)">戰場</button>
+<button role="tab" data-view="campaign" aria-selected="false" tabindex="-1" aria-controls="panel-campaign" onclick="showPanel('panel-campaign',this)">關卡</button>
+<button role="tab" data-view="arts" aria-selected="false" tabindex="-1" aria-controls="panel-arts" onclick="showPanel('panel-arts',this)">奧義・覺醒</button>
+<button role="tab" data-view="collection" aria-selected="false" tabindex="-1" aria-controls="panel-collection" onclick="showPanel('panel-collection',this)">收藏</button>
+<button role="tab" data-view="courier" aria-selected="false" tabindex="-1" aria-controls="panel-rpg" onclick="showPanel('panel-rpg',this)">信使</button>
+<button role="tab" data-view="log" aria-selected="false" tabindex="-1" aria-controls="panel-log" onclick="showPanel('panel-log',this)">紀錄</button>
+<button role="tab" data-view="settings" aria-selected="false" tabindex="-1" aria-controls="panel-settings" onclick="showPanel('panel-settings',this)">設定</button>
 </div></nav>
 <script>
 var VIEW_SCROLL={},VIEW_ID={battlefield:null,campaign:'panel-campaign',arts:'panel-arts',collection:'panel-collection',courier:'panel-rpg',log:'panel-log',settings:'panel-settings'};
@@ -1108,7 +1132,7 @@ function attackBastion(){doAttack(-1)}
    AI 決策與結算順序不變，只把出牌/覺醒/奧義/星輝/移動/攻擊逐項 render 後等待；
    可加速/跳過，reduced-motion 直接完成；演出期間鎖定我方輸入，開新局以 token 中止舊佇列。 */
 const ENEMY_FX={active:false,skip:false,speed:650,token:0,summary:[]};
-function enemyFxReduced(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function enemyFxReduced(){if(window.OmniA11y)return OmniA11y.reducedMotion();return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function enemyFxShow(zh,en,summary=false){const box=$('enemyfx');if(!box)return;$('enemyfxtext').textContent=LANG==='en'?(en??zh):zh;
  $('enemyfxspeed').style.display=summary?'none':'';$('enemyfxskip').style.display=summary?'none':'';
  $('enemyfxspeed').textContent=ENEMY_FX.speed>300?tr('⏩ 加速','⏩ Faster'):tr('▶ 正常速度','▶ Normal speed');
@@ -2488,4 +2512,5 @@ show();
 (function(){try{var done=function(){if(window.__omniPerf)return;performance.mark('omnicard:first-cta');window.__omniPerf={firstCtaMs:Math.round(performance.now())}};
 if(window.requestIdleCallback)requestIdleCallback(done,{timeout:500});else setTimeout(done,0)}catch(e){}})();
 </script>
+<script src="a11y.js"></script>
 </body></html>
