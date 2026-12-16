@@ -1,6 +1,4 @@
-/* 萬能精靈 Omni Spirit — 嚮導 AI（競技場內嵌版；核心邏輯同步 src/spirit/omni-spirit.mjs，規格 docs/OMNI-SPIRIT.md）
-   初次教學／出牌提示／關鍵詞提示／隨進度變聰明／RPG 養成／選陣營信物風格／裝備能力影響戰局。
-   存檔 omnicard.spirit.v1；五陣營形象圖 arena/spirit-art.js 懶載入（480×480，等比例 cover 不變形）；戰局效果僅我方（單人／本地），可在信使面板關閉（雙人對戰建議關閉）。 */
+/* 萬能精靈 Omni Spirit — 嚮導 AI（同步 src/spirit/omni-spirit.mjs；docs/OMNI-SPIRIT.md）存檔 omnicard.spirit.v1；形象圖懶載入等比例不變形。 */
 (function(){
 'use strict';
 var KEY='omnicard.spirit.v1';
@@ -187,6 +185,17 @@ var tut=document.createElement('div');tut.id='spiritTut';tut.setAttribute('role'
 tut.setAttribute('aria-modal','true');tut.setAttribute('aria-label','萬能精靈教學');
 document.body.appendChild(btn);document.body.appendChild(bubble);document.body.appendChild(tut);
 var tutStep=0,kwOpen=null;
+/* 單一彈窗佇列：精靈教學／首局引導依序顯示，不同時遮手牌 */
+var modalCur=null,modalQ=[];
+function modalShow(id,fn){if(modalCur===id)return;
+ if(modalCur){if(!modalQ.some(function(x){return x.id===id}))modalQ.push({id:id,fn:fn});return}
+ modalCur=id;fn()}
+function modalClose(id){modalQ=modalQ.filter(function(x){return x.id!==id});
+ if(modalCur!==id)return;modalCur=null;var n=modalQ.shift();
+ if(n){modalCur=n.id;n.fn()}}
+window.OmniModalQueue={show:modalShow,close:modalClose,
+ cancel:function(id){modalQ=modalQ.filter(function(x){return x.id!==id})},
+ current:function(){return modalCur},queued:function(){return modalQ.map(function(x){return x.id})}};
 var artLoading=false;
 function art(id){return (window.SPIRIT_ART&&window.SPIRIT_ART[id])||''}
 function artImg(id,cls){var a=art(id);return a?'<img class="'+cls+'" src="'+a+'" alt="" loading="lazy">':''}
@@ -225,7 +234,9 @@ function askHint(){S.hintsUsed=(S.hintsUsed||0)+1;
  save()}
 btn.onclick=function(){var open=bubble.classList.toggle('open');
  if(open){askHint();renderBubble()}};
-function startTutorial(){tutStep=0;renderTut();tut.classList.add('open')}
+function startTutorial(){modalShow('spiritTut',function(){
+ bubble.classList.remove('open');tutStep=0;renderTut();tut.classList.add('open');
+ var b=document.getElementById('tutNext');if(b)b.focus()})}
 function renderTut(){var f=faction();
  tut.innerHTML='<div class="card">'+(art(f.id)?artImg(f.id,'spArtTut'):'<div class="token">'+esc(f.token)+'</div>')+
   '<h3 style="text-align:center;margin:4px 0;color:'+f.color+'">'+
@@ -243,7 +254,8 @@ function renderTut(){var f=faction();
  document.getElementById('tutSkip').onclick=function(){finishTutorial(false)}}
 function finishTutorial(completed){tut.classList.remove('open');
  if(!S.tutorialDone){S.tutorialDone=true;S.bond=(S.bond||0)+2;save();gainXp(completed?30:10)}
- if(typeof toast==='function')toast(T('✨ 萬能精靈隨行中，點右下信物取得提示','✨ Omni Spirit is with you; tap the token for hints'))}
+ if(typeof toast==='function')toast(T('✨ 萬能精靈隨行中，點右下信物取得提示','✨ Omni Spirit is with you; tap the token for hints'));
+ modalClose('spiritTut')}
 
 /* ---------- 信使面板：養成區 ---------- */
 var zone=null;
@@ -324,7 +336,7 @@ if(typeof applyLang==='function'){var _lang=applyLang;
  applyLang=function(){_lang();applyStyle();renderPanel();
   if(bubble.classList.contains('open'))renderBubble()}}
 applyStyle();renderPanel();applyOpening();loadArt();
-if(!S.tutorialDone)setTimeout(function(){if(!S.tutorialDone)startTutorial()},700);
+if(!S.tutorialDone)setTimeout(function(){if(!S.tutorialDone)startTutorial()},300);
 window.OmniSpirit={state:function(){return S},hints:hints,faction:faction,tier:tier,gainXp:gainXp,slots:slots,level:function(){return level(S.xp).level},
  openingEffects:openingEffects,startTutorial:startTutorial};
 })();
