@@ -2428,9 +2428,7 @@ try{var q=new URLSearchParams(location.search),rawSeed=q.get('challenge'),rawDec
 })();
 </script>
 
-<script>/* 每日挑戰 P1（同步 src/daily/daily-challenge.mjs；docs/DAILY-CHALLENGE.md）：
-   台北日期固定種子＋固定預組（開局洗牌/起手/奧義同日全玩家一致），
-   每日首次結算計分發獎，同日重打練習不計分；連續完成天數與最佳勝場回合存本機。 */
+<script>/* 每日挑戰（同步 src/daily/；週目標懶載 daily-deep.js） */
 (function(){
 'use strict';
 var KEY='omnicard.daily.v1';
@@ -2479,7 +2477,8 @@ function renderDaily(){var box=document.getElementById('dailybox');if(!box)retur
   '・'+(en()?'fixed deck & seeded opening, same for everyone today':'固定預組＋固定種子開局，今日全玩家一致')+'<br>'+status+
   '<br>'+(en()?'Streak ':'連續 ')+streak+(en()?' day(s)':' 天')+
   (s.bestWinTurn?'・'+(en()?'Best win ':'最佳勝場 ')+s.bestWinTurn+(en()?' turns':' 回合'):'')+'</p>'+
-  '<button type="button" onclick="startDaily()">'+(done?(en()?'Practice rematch':'練習重打'):(en()?'Start daily challenge':'開始每日挑戰'))+'</button>'}
+  '<button type="button" onclick="startDaily()">'+(done?(en()?'Practice rematch':'練習重打'):(en()?'Start daily challenge':'開始每日挑戰'))+'</button><div id="dailydeep" aria-live="polite"></div>';loadDeep(s,cfg,streak)}
+function loadDeep(s,cfg,streak){var go=function(){var b=document.getElementById('dailydeep');if(b&&window.OmniDailyDeep)OmniDailyDeep.render(b,{state:s,today:dateKey(),configId:cfg.id,streak:streak,en:en()})};if(window.OmniDailyDeep)return go();var sc=document.createElement('script');sc.src='daily-deep.js';sc.onload=go;document.head.appendChild(sc)}
 window.startDaily=function(){var cfg=configOf(dateKey());
  if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
  var deckSel=document.getElementById('deck');if(deckSel)deckSel.value=cfg.deck;
