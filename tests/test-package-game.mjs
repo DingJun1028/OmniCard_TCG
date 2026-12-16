@@ -14,6 +14,7 @@ function fixture({ missingRef = false } = {}) {
   mkdirSync(join(root, 'gallery'), { recursive: true });
   writeFileSync(join(root, 'arena', 'index.html'),
     `<title>萬能卡牌</title><script src="app.js"></script><img src="thumbs/a.txt">` +
+    '<script>el.innerHTML = `<img src="${card.thumb}">`;</script>' +
     `<a href="https://example.com/x">ext</a>${missingRef ? '<script src="nope.js"></script>' : ''}`);
   writeFileSync(join(root, 'arena', 'app.js'), 'console.log(1)');
   writeFileSync(join(root, 'arena', 'thumbs', 'a.txt'), 'thumb');
@@ -23,6 +24,13 @@ function fixture({ missingRef = false } = {}) {
 
 ok('parseRefs 只留本地引用', () => {
   assert.deepEqual(parseRefs('<script src="./a.js?v=1"></script><a href="https://x.y/">e</a><img src="b.png#s">'), ['a.js', 'b.png']);
+});
+ok('parseRefs 不誤報模板字串與動態組字', () => {
+  const html = '<script src="app.js"></script>' +
+    '<script>el.innerHTML = `<img src="${card.thumb}">`;' +
+    "x.src = 'thumbs/' + id + '.png'; y.innerHTML = '<img src=\"dyn.png\">';</script>" +
+    '<img src="{{thumb}}"><!-- <img src="commented.png"> --><img src="real.png">';
+  assert.deepEqual(parseRefs(html), ['app.js', 'real.png']);
 });
 ok('preflight 通過完整 fixture', () => {
   const { arena, refs } = preflight(fixture());
