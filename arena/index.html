@@ -881,10 +881,15 @@ function return005ToHand(pl,idx){const u=pl.units[idx];if(!u||u.id!=='DC01-005'|
  pl.hand.push({id:u.id,name:u.name,type:u.type,cost:u.cost,atk:u.atk,hp:u.hp,rarity:u.rarity,kw:u.kw,text:u.text||'',costOverride:0});
  log('光速使徒擊殺回手：0 費回手，原地召喚 2/2 全息分身（送達完成、信使撤離，分身留守原格）','Lightspeed Apostle kill: returned to hand for 0, 2/2 Holographic Clone holds the slot');
  return{ok:true,clone}}
-function apolloCombo(pl){const a=pl.units.find(u=>u.id==='DC01-018'&&u.awakened&&u.curHp>0);
- if(!a||a.comboUsedThisTurn)return{ok:false};a.comboUsedThisTurn=true;a.attacksLeft=(a.attacksLeft||0)+1;a.atkd=false;a.sick=false;
- log('連攜・日珥信標：荷米斯封緘落印，阿波羅免費追擊 1 次（日輪審判不待回合）','Combo · Corona Beacon: Hermes Seal lands, Apollo strikes again for free');
- return{ok:true,unit:a}}
+function apolloCombo(pl){/* 連攜註冊 trigger 進事件佇列：seal-applied 事件結算（trigger 優先級） */
+ const reg=OmniTriggers.createTriggerRegistry(OmniQueue.createEventQueue());
+ OmniTriggers.registerApolloCombo(reg,{player:pl,applyCombo:()=>{const a=pl.units.find(u=>u.id==='DC01-018'&&u.awakened&&u.curHp>0);
+  if(!a||a.comboUsedThisTurn)return{ok:false};a.comboUsedThisTurn=true;a.attacksLeft=(a.attacksLeft||0)+1;a.atkd=false;a.sick=false;
+  log('連攜・日珥信標：荷米斯封緘落印，阿波羅免費追擊 1 次（日輪審判不待回合）','Combo · Corona Beacon: Hermes Seal lands, Apollo strikes again for free');
+  return{ok:true,unit:a}}});
+ const r=reg.dispatch(G,'seal-applied',{source:'DC01-001'},{source:'combo:DC01-018'});
+ if(G.queueLog)G.queueLog.push(...reg.queue.log);
+ return r.event.comboResult||{ok:false}}
 function hermesEntryEffect(pl,foe,unit){if(!unit)return;
  if(unit.id==='DC01-001'){const t=[...foe.hand].sort((a,b)=>(b.cost||0)-(a.cost||0))[0];
   if(t){t.sealed=true;log('標準特派進場：封緘對手手牌費用最高的「'+t.name+'」（下回合費用 +2）','Standard Dispatch entry: Sealed highest-cost enemy hand card '+enName(t)+' (+2 cost next turn)');apolloCombo(pl)}}
@@ -1000,10 +1005,17 @@ function trapEffect(trap){switch(trap.id){
   default:return{}}}
 // def=陷阱持有方，atkSide=觸發方；回傳效果或 null。DC01-002 在觸發方場上時陷阱不可觸發。
 function checkTraps(def,atkSide,ev){
- if(atkSide.units.some(u=>u.id==='DC01-002')){if(def.traps.length)log('零度潛行・白銀荷米斯在場：敵方陷阱不可觸發','Silver Hermes in play: enemy Traps cannot trigger');return null}
- const i=def.traps.findIndex(t=>trapTriggers(t,ev));if(i<0)return null;
- const t=def.traps.splice(i,1)[0];markSeen(t.id);def.grave.push(t);
- const eff=trapEffect(t);
+ /* 陷阱完整註冊 trigger 進事件佇列：game-event 入列（trap 優先級），
+    蓋放序第一張符合者觸發、once 移墓地；DC01-002 在場 blocked 全數保留 */
+ const reg=OmniTriggers.createTriggerRegistry(OmniQueue.createEventQueue());
+ OmniTriggers.registerTrapTriggers(reg,{owner:def,trapTriggers,trapEffect,
+  blocked:()=>atkSide.units.some(u=>u.id==='DC01-002'),
+  applyTrap:(t,eff)=>{markSeen(t.id);return applyTrapEffect(def,atkSide,ev,t,eff)}});
+ const r=reg.dispatch(G,'game-event',ev,{source:'trap-check'});
+ if(G.queueLog)G.queueLog.push(...reg.queue.log);
+ if(!r.fired.length){if(atkSide.units.some(u=>u.id==='DC01-002')&&def.traps.length)log('零度潛行・白銀荷米斯在場：敵方陷阱不可觸發','Silver Hermes in play: enemy Traps cannot trigger');return null}
+ return r.event.trapEffect}
+function applyTrapEffect(def,atkSide,ev,t,eff){
  log('陷阱觸發：'+t.name+'（'+t.text+'）','Trap triggered: '+enName(t)+' ('+enText(t)+')');
  if(eff.summon&&def.units.length<6){def.units.push({...eff.summon,curHp:eff.summon.hp,sick:true});log('召喚 '+eff.summon.name+' '+eff.summon.atk+'/'+eff.summon.hp,'Summoned '+eff.summon.name+' '+eff.summon.atk+'/'+eff.summon.hp)}
  if(eff.destroyAttacker&&ev.attacker)ev.attacker.curHp=0;

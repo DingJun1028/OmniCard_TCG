@@ -37,7 +37,7 @@
 arena 接線（2026-12-16）：`arena/event-queue.js` 為瀏覽器版（同步本模組），
 arena `fsm()` 結算改走 `resolveWithQueue`（`onPhase` 寫雙語 FSM log、
 `checkWinner` 於狀態檢查步結算勝負、effect 事件 drain 後記入 `G.queueLog`）；
-陷阱仍於 apply 內即時觸發，完整 trigger 註冊（回應窗口介入）為後續。
+陷阱/連攜已完整註冊 trigger 進佇列（見下）。
 每局種子 `G.replaySeed` 以 mulberry32 驅動洗牌/隨機牌組/奧義抽選/日蝕轉移，
 存 `omnicard.replaySeed.v1`（已入存檔匯出入白名單）並寫入每步回放紀錄；
 每日挑戰以其固定種子開局（`newGame(cfg.seed)`），調度以種子衍生重洗。
@@ -46,5 +46,17 @@ arena `fsm()` 結算改走 `resolveWithQueue`（`onPhase` 寫雙語 FSM log、
 
 - `tests/test-event-queue.mjs` 9/9：優先級/FIFO、連鎖、連鎖上限截斷、條件觸發、
   勝負即停、狀態機路徑與非法轉移、FSM 整合、回放確定性。
-- 後續接線：陷阱/覺醒連擊/漩渦啟動/橫移改註冊 trigger 於回應窗口介入、
-  對手行動動畫佇列以 `onEvent` 呈現。不改規則/數值。
+- 後續接線：對手行動動畫佇列以 `onEvent` 呈現。不改規則/數值。
+
+## 完整觸發註冊（陷阱／連攜，2026-12-16）
+
+`src/engine/trigger-registry.mjs`（arena 鏡像 `OmniTriggers`）：
+`createTriggerRegistry(queue)` 的 `register({id,on,when,run,once,story})`／
+`dispatch(state,type,payload)` 入列+drain 回 `fired`（含劇情句，與卡面敘述融合）；
+重複 id 拒絕、unregister 生效。`registerTrapTriggers`：持有方每張蓋放陷阱註冊
+once trigger 於 `game-event`（trap 優先級 20），單一事件只觸發蓋放序第一張
+符合條件者、觸發後進墓地，`blocked`（DC01-002 零度潛行）全數保留；
+arena `checkTraps` 改走此路徑，效果套用抽為 `applyTrapEffect`，數值不變。
+`registerApolloCombo`：DC01-018 連攜註冊於 `seal-applied`（trigger 優先級 40），
+荷米斯封緘落印即日輪審判，每回合限 1 次守門不變；arena `apolloCombo` 改走
+dispatch。驗證：`tests/test-trigger-registry.mjs` 5/5。
