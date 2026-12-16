@@ -24,7 +24,7 @@ ok(css.includes('#handzone h2{line-height:1.4;margin:4px 0 2px}'), 'hand hint sp
 ok(css.includes('#battlefield{height:auto;min-height:0;overflow:visible}'), 'battlefield natural height');
 ok(css.includes('#battlefield>.zone.foe,#battlefield>.zone.me{display:block}'), 'foe/me block rows');
 ok(css.includes('#etraps,#ptraps{display:block;clear:both;margin:5px 0 3px;line-height:1.55}'), 'trap labels own row');
-ok(css.includes('#handzone h2{white-space:normal;overflow:visible'), 'hand hint wraps own row');
+ok(css.includes('#handzone h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis'), 'hand hint one line');
 // 正典用字與圖片不變形維持
 ok(!arena.includes('犧牲'), 'canon 奉獻 not 犧牲');
 ok(arena.includes('object-fit:contain'), 'art contain, no distortion');

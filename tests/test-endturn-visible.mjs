@@ -22,5 +22,7 @@ ok(zs.length && Math.max(...zs) > 10, 'endturn z-index above bottomnav');
 // 面板開啟時仍隱藏（不擋分頁內容）、調度/敵方行動 disabled 邏輯保留
 ok(arena.includes('body.panelopen #endturn,body.panelopen #attacktoken{display:none}'), 'hidden when panel open');
 ok(arena.includes("_et.disabled=_mull||ENEMY_FX.active"), 'disabled logic kept');
+ok(arena.includes('<h2>手牌（點選打出・選單位點敵方攻擊）</h2>'), 'hand hint refined');
+ok(arena.includes('#handzone h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis'), 'hand hint one line');
 ok(!arena.includes('犧牲'), 'canon 奉獻 not 犧牲');
 console.log(`test-endturn-visible ok: ${n} assertions`);
