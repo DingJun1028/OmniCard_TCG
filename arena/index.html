@@ -554,9 +554,11 @@ body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
 #etraps,#ptraps{display:block;clear:both;margin:5px 0 3px;line-height:1.55}
 #handzone h2{white-space:normal;overflow:visible;text-overflow:clip}
 .zoneempty{padding:6px 8px}
+/*結束回合固定可見:endturn移出topbar(backdrop-filter包含塊)並高於選單/手牌*/
+#endturn{z-index:12}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a><div id="a11yLive" class="a11y-sr-only" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
-<div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
+<div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span></div><button id="endturn" onclick="endTurn()">結束回合</button>
 <section id="homebar" aria-label="首頁 Home">
 <button type="button" id="homeStart" onclick="startBattle()">開始對戰 ▶</button>
 <p id="homeSub">一鍵開局・使用目前卡池／預組設定</p>
