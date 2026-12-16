@@ -481,9 +481,35 @@ body.enemyacting #hand .card,body.enemyacting #punits .card{pointer-events:none}
  #attacktoken{bottom:calc(var(--nav-h) + var(--safe-b) + clamp(206px,29dvh,248px))}
  #spiritBtn{bottom:calc(var(--nav-h) + var(--safe-b) + 8px)!important}
 }
+
+/* === 首頁單一主 CTA＋模式分層 2026-12-16（專家#7，呈現層 only）===
+   戰場即首頁：一個金色主 CTA「開始對戰」，次層入口（每日/關卡/信使/收藏）
+   分層在主 CTA 下方；開局後收起、結算後再現，不佔對局一屏高度。 */
+#homebar{display:none;margin:6px 0 8px;padding:10px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,rgba(212,175,55,.14),rgba(11,15,38,.92));box-shadow:var(--glow-gold)}
+body.home-on #homebar{display:block}
+body.panelopen #homebar{display:none}
+#homeStart{width:100%;min-height:56px;font-size:18px;font-weight:900;letter-spacing:.04em;border-radius:14px;background:linear-gradient(180deg,var(--gold-hi,#ffd76a),var(--gold,#d4af37));color:#1a1405;border:0}
+#homeSub{margin:6px 2px 0;font-size:12px;color:var(--muted,#9fb4ff);text-align:center}
+#homeModes{display:flex;gap:6px;margin-top:8px}
+#homeModes button{flex:1;min-width:0;min-height:48px;padding:6px 2px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.35}
+#homeModes button small{display:block;font-size:10px;font-weight:400;color:var(--muted,#9fb4ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeDaily{border-color:var(--gold)}
+#homeDaily .dot{color:#ffb3b3}
+#homeDaily.done .dot{color:#7CFC9A}
+@media (max-width:767px){body.home-on #battlefield{height:calc(100dvh - 56px - 158px - var(--nav-h) - var(--safe-b) - 6px)}}
+@media (prefers-reduced-motion:reduce){#homebar{box-shadow:none}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
+<section id="homebar" aria-label="首頁 Home">
+<button type="button" id="homeStart" onclick="startBattle()">開始對戰 ▶</button>
+<p id="homeSub">一鍵開局・使用目前卡池／預組設定</p>
+<div id="homeModes" role="group" aria-label="其他模式 Other modes">
+<button type="button" id="homeDaily" onclick="homeDaily()">📅 每日挑戰 <span class="dot" aria-hidden="true">●</span><small id="homeDailySub">今日未完成</small></button>
+<button type="button" id="homeCampaign" onclick="homeGo('panel-campaign','campaign')">🗺 關卡<small>正傳 34 關</small></button>
+<button type="button" id="homeCourier" onclick="homeGo('panel-rpg','courier')">✉ 信使<small>養成・技能樹</small></button>
+<button type="button" id="homeCollection" onclick="homeGo('panel-collection','collection')">📖 收藏<small>圖鑑・獎勵</small></button>
+</div></section>
 <main id="battlefield" role="tabpanel" data-view="battlefield">
 <div class="zone foe"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span id="eshield" aria-label="對手主堡護盾"></span> 星輝 <span id="estarlight">0</span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span> <span id="ehandbacks" aria-hidden="true"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
 <div class="zone" id="envzone"><h2>環境（全場共用）</h2><div id="env">無</div></div>
@@ -2181,4 +2207,60 @@ window.OmniDaily={configOf:configOf,dateKey:dateKey,state:load,render:renderDail
 })();
 </script>
 <script>/* 英文入門深連結：?lang=en&deck=english-starter 預選預組（不自動開局） */(function(){try{var q=new URLSearchParams(location.search);if(q.get('deck')==='english-starter'){var d=document.getElementById('deck');if(d)d.value='english-starter';var p=document.getElementById('pool');if(p)p.value='cc01'}}catch(e){}})();</script>
+<script>/* 首頁單一主 CTA＋模式分層＋每日回訪入口（專家#7；docs/HOME-CTA.md）：
+   主 CTA 一鍵開局，次層模式分層入口，每日挑戰顯示今日完成/連續天數；
+   開局收起、結算再現。呈現/導覽層 only，不改規則數值。 */
+(function(){
+'use strict';
+function en(){return typeof LANG!=='undefined'&&LANG==='en'}
+function T(zh,e){return en()?e:zh}
+function firstRunDone(){try{var d=JSON.parse(localStorage.getItem('omnicard.firstRun.v1'));
+  if(d&&d.done)return true;if(d)return false;
+  var sp=JSON.parse(localStorage.getItem('omnicard.spirit.v1'));
+  return !!(sp&&(sp.tutorialDone||(sp.games|0)>0))}catch(e){return true}}
+function show(){if(!firstRunDone()){hide();return}
+ document.body.classList.add('home-on');renderHome()}
+function hide(){document.body.classList.remove('home-on')}
+function streakOf(st,today){var cur=st.results[today]?today:null,n=0;
+ if(!cur){var d=new Date(today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);cur=d.toISOString().slice(0,10)}
+ while(st.results[cur]){n++;var d2=new Date(cur+'T12:00:00Z');d2.setUTCDate(d2.getUTCDate()-1);cur=d2.toISOString().slice(0,10)}
+ return n}
+function renderHome(){
+ var start=document.getElementById('homeStart'),sub=document.getElementById('homeSub');
+ if(start)start.textContent=T('開始對戰 ▶','Start Battle ▶');
+ if(sub)sub.textContent=T('一鍵開局・使用目前卡池／預組設定','One tap to play · uses your current pool/deck settings');
+ var labels={homeCampaign:['🗺 關卡','🗺 Campaign','正傳 34 關','34 story stages'],
+  homeCourier:['✉ 信使','✉ Courier','養成・技能樹','Raising · skill tree'],
+  homeCollection:['📖 收藏','📖 Collection','圖鑑・獎勵','Album · rewards']};
+ Object.keys(labels).forEach(function(id){var b=document.getElementById(id);if(!b)return;
+  b.childNodes[0].textContent=T(labels[id][0],labels[id][1]);
+  var sm=b.querySelector('small');if(sm)sm.textContent=T(labels[id][2],labels[id][3])});
+ var daily=document.getElementById('homeDaily'),dsub=document.getElementById('homeDailySub');
+ if(daily&&window.OmniDaily){var today=OmniDaily.dateKey(),st=OmniDaily.state(),
+  done=st.results[today],streak=streakOf(st,today);
+  daily.classList.toggle('done',!!done);
+  daily.childNodes[0].textContent=T('📅 每日挑戰 ','📅 Daily ');
+  if(dsub)dsub.textContent=done?T('今日已完成・連續 '+streak+' 天','Done today · streak '+streak)
+   :T('今日未完成・連續 '+streak+' 天','Not done today · streak '+streak);
+  daily.setAttribute('aria-label',T('每日挑戰，','Daily Challenge, ')+dsub.textContent)}}
+window.startBattle=function(){hide();
+ if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
+ if(typeof newGame==='function')newGame();
+ if(typeof goBattlefield==='function')goBattlefield();
+ if(window.OmniAnalytics)OmniAnalytics.track('play_start',{home:true})};
+window.homeDaily=function(){hide();
+ if(typeof startDaily==='function')startDaily();
+ else if(typeof showPanel==='function')showPanel('panel-campaign',document.querySelector('#bottomnav button[data-view="campaign"]'))};
+window.homeGo=function(panel,view){
+ if(typeof showPanel==='function')showPanel(panel,document.querySelector('#bottomnav button[data-view="'+view+'"]'));
+ if(window.OmniAnalytics)OmniAnalytics.track('mode_enter',{panel:view,home:true})};
+if(typeof settle==='function'){var _settleHome=settle;
+ settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;
+  _settleHome(win);if(fresh)show()}}
+var lang=document.getElementById('lang');
+if(lang)lang.addEventListener('change',function(){setTimeout(renderHome,0)});
+window.OmniHome={show:show,hide:hide,render:renderHome};
+show();
+})();
+</script>
 </body></html>
