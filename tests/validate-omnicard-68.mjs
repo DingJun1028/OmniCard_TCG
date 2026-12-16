@@ -16,8 +16,9 @@ const master=d.cards.find(c=>c.cardId==='OMNI-CORE-01');
 assert.ok(master&&master.type==='JunAiKey'&&master.loyalty===3&&master.cost===4&&master.rules.includes('奉獻換取神器'),'OMNI-CORE-01 正典');
 // 競技場雙池：68 + 維度信使 26，且無主將
 const arena=readFileSync(new URL('../arena/index.html',import.meta.url),'utf8');
-const pool68=JSON.parse(arena.match(/const OMNI68_POOL=(\[.*?\]);\nconst POOLS=/s)[1]);
-const courier=JSON.parse(arena.match(/const COURIER_POOL=(\[.*?\]);\nconst OMNI68_POOL=/s)[1]);
+// 內嵌池為單行 JSON；只抓該行，避免跨行抓到後續卡池造成 JSON 解析失敗
+const pool68=JSON.parse(arena.match(/const OMNI68_POOL=(\[.*\]);/)[1]);
+const courier=JSON.parse(arena.match(/const COURIER_POOL=(\[.*\]);/)[1]);
 assert.equal(pool68.length,68,'arena 68 pool');
 assert.equal(new Set(pool68.map(c=>c.id)).size,68,'arena 68 ids unique');
 assert.deepEqual(pool68.map(c=>c.id),d.cards.map(c=>c.cardId),'arena pool 與 cards.json 同序同 ID');

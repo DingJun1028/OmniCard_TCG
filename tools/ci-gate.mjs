@@ -8,8 +8,9 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 2026-12-15 main 既有失敗（與本 PR 無關，待另修）；隔離不等於通過，CI log 明示。 */
-export const QUARANTINE = new Set(['test-arena-thumbs.mjs', 'test-courier124-pool.mjs', 'validate-omnicard-68.mjs']);
+/* 隔離清單目前為空：2026-12-15 既有 3 支失敗已於 2026-12-16 修復並移除隔離，
+   全測試皆為阻擋性。新增隔離須註明日期與根因，隔離不等於通過。 */
+export const QUARANTINE = new Set([]);
 
 function run(args, label) {
   const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
