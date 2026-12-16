@@ -31,12 +31,18 @@ export function collectFiles(root, sub) {
   }));
 }
 
-/* index.html 本地引用（src/href）必須存在於 arena/，缺檔即阻擋打包，避免上線破圖。 */
+/* index.html 靜態本地引用（src/href）必須存在於 arena/，缺檔即阻擋打包，避免上線破圖。
+   只檢查 HTML 標記本身：註解與 <script>/<style> 內文先剔除（保留開頭標籤的 src），
+   模板字串／動態組字（如 src="${...}"、src="{{...}}"）不是靜態檔案引用，不誤報缺檔。 */
 export function parseRefs(html) {
+  const markup = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/(<(?:script|style)\b[^>]*>)[\s\S]*?(<\/(?:script|style)\s*>)/gi, '$1$2');
   const refs = new Set();
-  for (const m of html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+  for (const m of markup.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
     const ref = m[1].split(/[?#]/)[0];
     if (!ref || /^(https?:|data:|mailto:|#|\/\/)/i.test(ref)) continue;
+    if (/[\s<>{}$`'"+]/.test(ref)) continue; /* 動態模板／組字，執行期才決定路徑 */
     refs.add(ref.replace(/^\.\//, ''));
   }
   return [...refs].sort();

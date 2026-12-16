@@ -24,10 +24,10 @@ node tools/package-game.mjs --verify dist   # 依 release-manifest 回讀驗證�
 ## 打包前檢查（preflight）
 
 - `arena/index.html` 必須存在。
-- `index.html` 的本地 `src`／`href` 引用必須全數存在於 `arena/`，缺檔即阻擋打包並列出缺檔，避免上線破圖／缺腳本。
+- `index.html` 的靜態本地 `src`／`href` 引用必須全數存在於 `arena/`，缺檔即阻擋打包並列出缺檔，避免上線破圖／缺腳本。註解、`<script>`／`<style>` 內文與模板字串／動態組字（如 `src="${...}"`）不視為靜態引用，不誤報缺檔。
 
 ## 邊界
 
 - 本工具只打包與驗證，**不發布**：itch.io 上傳取代、重勾 browser-play、Save、公開頁驗證仍逐項核准（見 itchio_publish 技能）。
 - 不改遊戲規則、存檔格式與 arena 內容；`tools/package-itchio.mjs` 保留為 itch.io 單包入口，整合器重用其 zip 格式與驗證。
-- 測試：`node tests/test-package-game.mjs`（合成 fixture，12 項：引用解析、preflight 阻擋、三目標、dry-run、可重現 sha256、竄改偵測）。
+- 測試：`node tests/test-package-game.mjs`（合成 fixture，13 項：引用解析、模板字串不誤報、preflight 阻擋、三目標、dry-run、可重現 sha256、竄改偵測）。
