@@ -563,7 +563,7 @@ body.panelopen #homebar{display:none}
 <section class="panel" id="panel-arts" role="tabpanel" data-view="arts" aria-hidden="true"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button> <label><span id="coresearchlabel">萬能元鑰核心 [+1] 檢索</span> <select id="coresearch"><option value="ART-1">一式・真見</option><option value="ART-2">二式・善緣</option><option value="ART-3">三式・美詠</option><option value="ART-4">四式・信約</option><option value="ART-5">五式・通達</option><option value="ART-6">六式・終始歸一</option></select></label> <button id="coreplusbtn" onclick="omniCorePlusOneUi()">[+1] 檢索奧義</button></div>
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
 </section>
-<section class="panel" id="panel-collection" role="tabpanel" data-view="collection" aria-hidden="true"><div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div>
+<section class="panel" id="panel-collection" role="tabpanel" data-view="collection" aria-hidden="true"><div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div><div id="heroAwakening"></div>
 <div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
 <div id="dropbox"></div><div id="rewards"></div>
 <label><span id="secretselectlabel">奧義自選</span> <select id="secretselect" disabled><option value="" id="secretselectrandom">隨機（未自選）</option><option value="ART-1">一式・真見（5 費）</option><option value="ART-2">二式・善緣（6 費）</option><option value="ART-3">三式・美詠（6 費）</option><option value="ART-4">四式・信約（7 費）</option><option value="ART-5">五式・通達（7 費）</option><option value="ART-6">六式・終始歸一（8 費）</option></select></label> <span id="secrethint" style="font-size:12px"></span>
@@ -669,7 +669,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 
 <script src="save-store.js"></script>
 <script src="event-queue.js"></script>
-<script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script>
+<script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script><script src="hero-awakening.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
