@@ -12,5 +12,10 @@
 - 純邏輯 `src/share/share-card.mjs`：`buildSharePayload/shareUrl/shareFileName`，arena 內嵌同步繪製（同既有模式）。
 - 測試 `tests/test-share-card.mjs`。
 
+## 挑戰連結（專家建議 #9，2026-12-16）
+- 分享連結進化為 `?ref=share&challenge=<replaySeed>&deck=<OMNI-DECK-1.…>`（無自訂牌組時省略 `deck`）；分享文字與卡圖同步顯示挑戰種子與牌組碼。
+- 落地頁顯示「收到挑戰」：接受挑戰以同種子 `newGame(seed)` 開局（同洗牌種子；卡池／預組仍為接收者目前設定）；附牌組碼時可一鍵預覽匯入（走構築器既有合法性預覽，未確認不覆寫）。
+- 自願 analytics 匯出漏斗：設定頁摘要顯示 page_view → play_start → match_start → match_complete → share_click 各段計數與轉換率；匯出 JSON 含 `voluntary:true`、summary、funnel、events，仍只存本機、玩家自願匯出、絕不自動上傳。
+
 ## 未做（後續）
 卡圖嵌卡面美術／QR code、回放連結入卡、每日挑戰分享卡。
