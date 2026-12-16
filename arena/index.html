@@ -2484,5 +2484,8 @@ if(lang)lang.addEventListener('change',function(){setTimeout(renderHome,0)});
 window.OmniHome={show:show,hide:hide,render:renderHome};
 show();
 })();
+/* 首屏量測（docs/PERF-BUDGET.md）：主 CTA 可見打 mark，本機可讀、不上傳 */
+(function(){try{var done=function(){if(window.__omniPerf)return;performance.mark('omnicard:first-cta');window.__omniPerf={firstCtaMs:Math.round(performance.now())}};
+if(window.requestIdleCallback)requestIdleCallback(done,{timeout:500});else setTimeout(done,0)}catch(e){}})();
 </script>
 </body></html>

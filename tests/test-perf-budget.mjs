@@ -1,0 +1,16 @@
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { measure, check, BUDGET } from '../tools/perf-budget.mjs';
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+const m = measure();
+for (const r of check(m)) ok(r.ok, `${r.label} ${r.value} <= ${r.limit}`);
+ok(m.lazyBytes > m.eagerBytes * 4, '懶載量遠大於首屏（縮圖不進首屏）');
+ok(m.lazyShards >= 15, '縮圖分片 >=15');
+const index = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf8');
+ok(!/<script src="thumbs\//.test(index), 'thumbs 不在首屏同步載入');
+ok(!/<script src="spirit-art\.js"/.test(index), 'spirit-art 懶載入');
+ok(index.includes('loading="lazy"') && index.includes('decoding="async"') && index.includes('fetchpriority="low"'), '卡圖 lazy/async/low');
+ok(index.includes('object-fit:contain') && index.includes('aspect-ratio:5/7'), '圖片等比例不變形');
+ok(index.includes('omnicard:first-cta') && index.includes('__omniPerf'), '首屏量測 mark');
+ok(BUDGET.eagerBytes <= 800_000, '預算不放寬');
+console.log(`test-perf-budget ${n} assertions PASS eager=${m.eagerBytes} gzip=${m.eagerGzipBytes} lazy=${m.lazyBytes}`);
