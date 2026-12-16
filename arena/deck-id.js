@@ -276,4 +276,5 @@ window.OmniDeckId={deckId:deckId,slots:slots,records:records,leaderboard:functio
  shareDeck:shareDeck,render:render,exportBackup:exportBackup,parseBackup:parseBackup,
  importPlan:importPlan,decodeDeckCode:decodeDeckCode,landingPreview:landingPreview};
 render();
+var _curveSc=document.createElement('script');_curveSc.src='deck-curve.js';document.head.appendChild(_curveSc);
 })();
