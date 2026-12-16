@@ -635,7 +635,7 @@ body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
 <label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池</option><option value="cc01">CC01 低稀有度 24 張</option></select></label>
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
 <label>預組 <select id="deck"><option value="">隨機組牌</option><option value="english-starter">CC01 英文入門 English Starter（30）</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option><option value="olympus-124">124 預組・奧林匹斯全神協同</option><option value="valhalla-124">124 預組・瓦爾哈拉諸神黃昏</option><option value="heliopolis-124">124 預組・赫利奧波利斯審判</option><option value="takamagahara-124">124 預組・高天原霓虹幕府</option></select></label>
-<button onclick="CAMP_STAGE=null;newGame();goBattlefield()">新對局</button> <button onclick="saveExport()">匯出全部存檔 JSON</button> <button onclick="saveDrill()">備份還原演練</button> <label>匯入存檔 <input type="file" id="saveimport" accept="application/json" onchange="saveImport(this)"></label></div>
+<button onclick="CAMP_STAGE=null;newGame();goBattlefield()">新對局</button> <button onclick="saveExport()">匯出全部存檔 JSON</button> <button onclick="saveDrill()">備份還原演練</button> <button onclick="OmniFirstRun.replay()">重看教學 Replay Tutorial</button> <label>匯入存檔 <input type="file" id="saveimport" accept="application/json" onchange="saveImport(this)"></label></div>
 <div class="zone" id="legacybox"></div>
 <div class="zone" id="panel-builder"><h2>牌組構建 Deck Builder（Standard 192／Legacy DC01 31）</h2><label>賽制 <select id="bformat" aria-label="賽制" onchange="renderBuilder()"><option value="standard">Standard 競技 192</option><option value="legacy">Legacy 經典 DC01 31</option></select></label>
 <p style="font-size:12px">主牌組 30・同名上限 3・傳說上限 1・覺醒卡走獨立覺醒區。組滿合法後勾選「使用自訂牌組」，按上方「新對局」即以自訂牌組出戰（預組優先）。</p>
@@ -1971,7 +1971,7 @@ window.OmniAnalytics={track:track,summary:summary,feedbackUrl:feedbackUrl,clear:
 (function(){
 var KEY='omnicard.firstRun.v1';
 var S={version:1,stage:0,done:false,skipped:false};
-var SCRIPT={active:false,step:0};
+var SCRIPT={active:false,step:0,replay:false};
 try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1)S=Object.assign(S,d)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function en(){return typeof LANG!=='undefined'&&LANG==='en'}
@@ -1993,7 +1993,7 @@ style.textContent='#firstRun{position:fixed;inset:0;z-index:60;display:none;alig
 +'@media (prefers-reduced-motion:reduce){.frHighlight{animation:none}}'
 +'#frScript{position:fixed;left:12px;right:12px;bottom:76px;z-index:55;display:none;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#1a2150,#0b0f26);border:1px solid var(--gold,#d4af37);border-radius:14px;padding:12px 14px;color:#eef1ff;box-shadow:0 10px 32px rgba(0,0,0,.55)}'
 +'#frScript.open{display:block}#frScript .fsHead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold-hi,#ffd76a);font-weight:900;font-size:13px}'
-+'#frScript p{margin:6px 0 0;line-height:1.55;font-size:14px}#frScript .fsBar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}'
++'#frScript p{margin:6px 0 0;line-height:1.55;font-size:14px}#frScript .fsLesson{font-size:12.5px;color:#cdd6ff;border-top:1px dashed rgba(255,255,255,.25);padding-top:6px}#frScript .fsBar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}'
 +'#frScript .fsBar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold,#d4af37),var(--gold-hi,#ffd76a));transition:width .3s}'
 +'#frScript .fsSkip{background:transparent;border:1px solid rgba(255,255,255,.35);color:#cdd6ff;border-radius:8px;min-height:36px;padding:0 10px;font-size:12px}'
 +'body.frScriptOn #moveleftbtn,body.frScriptOn #moverightbtn,body.frScriptOn #starlightbtn,body.frScriptOn #sharebox{display:none!important}';
@@ -2022,11 +2022,11 @@ function showWelcome(){
  +'<button class="frMain" id="frStart">'+T('開始教學局 ▶','Start tutorial match ▶')+'</button>'
  +'<button class="frSkip" id="frSkip">'+T('我是老玩家，跳過引導','I am a returning player — skip')+'</button></div>';
  box.classList.add('open');
- document.getElementById('frStart').onclick=startPractice;
+ document.getElementById('frStart').onclick=function(){startPractice(false)};
  document.getElementById('frSkip').onclick=function(){finish(true)};
  document.getElementById('frStart').focus()}
-function startPractice(){
- S.stage=1;save();box.classList.remove('open');applyLocks();
+function startPractice(replay){
+ if(!replay){S.stage=1;save()}box.classList.remove('open');applyLocks();
  var pool=document.getElementById('pool'),deck=document.getElementById('deck'),mode=document.getElementById('mode');
  if(pool)pool.value='cc01';if(deck)deck.value='';if(mode)mode.value='omnicard';
  if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
@@ -2034,8 +2034,8 @@ function startPractice(){
  if(typeof G!=='undefined'&&G&&G.p){G.p.shield=(G.p.shield|0)+3;
   if(typeof log==='function')log('首局引導：低稀有度練習池，新手護盾 +3','First-run: low-rarity practice pool, +3 rookie Shield')}
  if(typeof goBattlefield==='function')goBattlefield();
- startScript();
- if(window.OmniAnalytics)OmniAnalytics.track('play_start',{firstRun:true})}
+ startScript(!!replay);
+ if(!replay&&window.OmniAnalytics)OmniAnalytics.track('play_start',{firstRun:true})}
 function showUnlock(win){
  box.innerHTML='<div class="frCard"><h2>'+(win?T('🎉 首勝！全模式解鎖','🎉 First win! All modes unlocked')
    :T('首局完成，全模式解鎖','First match done — all modes unlocked'))+'</h2>'
@@ -2057,14 +2057,14 @@ function finish(skipped){
 /* 首局腳本 First-game script（同步 src/engine/first-script.mjs；docs/FIRST-SCRIPT.md）：固定起手＋8 步高亮把關，保證第 3 回合擊破結算。教學局專屬設定明示：敵主堡 6、跳過調度、敵方固定手牌/牌組。 */
 var FS_HAND=['CC01-015','CC01-011','CC01-005','CC01-018','CC01-016'];
 var FS_STEPS=[
- {action:'play',cardId:'CC01-015',zh:'第 1 步：點選手牌「日珥學徒」（1 費 2/1）打出它。單位打出當回合不能攻擊（速攻除外）。',en:'Step 1: Play Sun Corona Acolyte (1-cost 2/1). Units cannot attack the turn they enter (unless Rush).'},
- {action:'endTurn',zh:'第 2 步：按右上「結束回合」。敵方回合會逐項演出，你的 CPU 每回合 +1 並補滿。',en:'Step 2: Tap End Turn (top right). The enemy turn plays out step by step; your CPU grows +1 and refills each turn.'},
- {action:'play',cardId:'CC01-005',zh:'第 3 步：打出「快遞學徒」（2 費 2/1【速攻】），速攻單位進場即可攻擊。',en:'Step 3: Play Courier Apprentice (2-cost 2/1, Rush). Rush units can attack immediately.'},
- {action:'attack',target:'taunt',attackerId:'CC01-005',zh:'第 4 步：點選「快遞學徒」，再點敵方「巷口郵筒」攻擊——【嘲諷】必須先被擊破，才能攻擊主堡。',en:'Step 4: Select Courier Apprentice, then attack the enemy Mailbox. Taunt must be destroyed before you can hit the Bastion.'},
- {action:'attack',target:'bastion',attackerId:'CC01-015',zh:'第 5 步：點選「日珥學徒」，再按「攻擊主堡」。敵主堡只剩 6 點生命（教學局設定）。',en:'Step 5: Select Sun Corona Acolyte and tap Attack Bastion. The enemy Bastion has 6 HP in this tutorial.'},
- {action:'endTurn',zh:'第 6 步：結束回合。下回合你有 3 CPU，足以打出王牌。',en:'Step 6: End your turn. Next turn you will have 3 CPU — enough for your finisher.'},
- {action:'play',cardId:'CC01-018',zh:'第 7 步：打出「耀金傳令官」（3 費 3/2【速攻】）。',en:'Step 7: Play Gilded Herald (3-cost 3/2, Rush).'},
- {action:'lethal',zh:'第 8 步：依序用三名單位攻擊主堡（2+2+3），完成擊破與結算！',en:'Step 8: Attack the Bastion with all three units (2+2+3) to finish the game!'}];
+ {action:'play',cardId:'CC01-015',zh:'第 1 步：點選手牌「日珥學徒」（1 費 2/1）打出它。單位打出當回合不能攻擊（速攻除外）。',en:'Step 1: Play Sun Corona Acolyte (1-cost 2/1). Units cannot attack the turn they enter (unless Rush).',lessonZh:'機制：召喚失調——單位進場當回合不能攻擊。劇情：日珥學徒踏著晨光抵達維度郵局，先站穩陣線。',lessonEn:'Mechanic: summoning sickness — units cannot attack the turn they enter. Story: the Sun Corona Acolyte arrives at the dimension post office and holds the line.'},
+ {action:'endTurn',zh:'第 2 步：按右上「結束回合」。敵方回合會逐項演出，你的 CPU 每回合 +1 並補滿。',en:'Step 2: Tap End Turn (top right). The enemy turn plays out step by step; your CPU grows +1 and refills each turn.',lessonZh:'機制：CPU 每回合 +1 並補滿。劇情：郵路換班，維度信使的算力隨新班次重新充盈。',lessonEn:'Mechanic: CPU grows +1 and refills each turn. Story: the postal route changes shift and courier compute refills.'},
+ {action:'play',cardId:'CC01-005',zh:'第 3 步：打出「快遞學徒」（2 費 2/1【速攻】），速攻單位進場即可攻擊。',en:'Step 3: Play Courier Apprentice (2-cost 2/1, Rush). Rush units can attack immediately.',lessonZh:'機制：【速攻】進場即可攻擊。劇情：快遞學徒不等人，包裹一到手便衝出巷口。',lessonEn:'Mechanic: Rush units can attack immediately. Story: the Courier Apprentice never waits — parcel in hand, straight out the alley.'},
+ {action:'attack',target:'taunt',attackerId:'CC01-005',zh:'第 4 步：點選「快遞學徒」，再點敵方「巷口郵筒」攻擊——【嘲諷】必須先被擊破，才能攻擊主堡。',en:'Step 4: Select Courier Apprentice, then attack the enemy Mailbox. Taunt must be destroyed before you can hit the Bastion.',lessonZh:'機制：【嘲諷】必須先擊破才能攻擊主堡。劇情：巷口郵筒是郵局的守門人，信件要先過它這一關。',lessonEn:'Mechanic: Taunt must be destroyed before attacking the Bastion. Story: the alley Mailbox guards the post office gate.'},
+ {action:'attack',target:'bastion',attackerId:'CC01-015',zh:'第 5 步：點選「日珥學徒」，再按「攻擊主堡」。敵主堡只剩 6 點生命（教學局設定）。',en:'Step 5: Select Sun Corona Acolyte and tap Attack Bastion. The enemy Bastion has 6 HP in this tutorial.',lessonZh:'機制：單位可直接攻擊主堡造成生命傷害。劇情：學徒的日珥光束照向敵方 Core Bastion，敲響第一封戰書。',lessonEn:'Mechanic: units can attack the Core Bastion directly. Story: corona light strikes the enemy Core Bastion — the first letter of challenge.'},
+ {action:'endTurn',zh:'第 6 步：結束回合。下回合你有 3 CPU，足以打出王牌。',en:'Step 6: End your turn. Next turn you will have 3 CPU — enough for your finisher.',lessonZh:'機制：費用曲線規劃——留回合換更高費用單位。劇情：信使蓄勢待發，王令正在路上。',lessonEn:'Mechanic: curve planning — pass a turn to afford a bigger unit. Story: the couriers gather strength; the royal order is on its way.'},
+ {action:'play',cardId:'CC01-018',zh:'第 7 步：打出「耀金傳令官」（3 費 3/2【速攻】）。',en:'Step 7: Play Gilded Herald (3-cost 3/2, Rush).',lessonZh:'機制：高費用王牌＋【速攻】即時壓場。劇情：耀金傳令官攜王令入場，金光照亮整條郵路。',lessonEn:'Mechanic: a high-cost finisher with Rush pressures immediately. Story: the Gilded Herald enters bearing the royal order.'},
+ {action:'lethal',zh:'第 8 步：依序用三名單位攻擊主堡（2+2+3），完成擊破與結算！',en:'Step 8: Attack the Bastion with all three units (2+2+3) to finish the game!',lessonZh:'機制：斬殺計算——總攻擊 ≥ 主堡生命即結算。劇情：三封信同時送達，維度郵局完成今日最後一班投遞。',lessonEn:'Mechanic: lethal math — total attack at least Bastion HP ends the game. Story: three letters delivered at once; the last route of the day is complete.'}];
 var fsBar=document.createElement('div');fsBar.id='frScript';
 fsBar.setAttribute('role','status');fsBar.setAttribute('aria-live','polite');
 fsBar.setAttribute('aria-label','首局腳本引導 First-game script guide');
@@ -2074,9 +2074,10 @@ function fsStep(){return FS_STEPS[SCRIPT.step]}
 function fsRenderBar(){
  if(!SCRIPT.active){fsBar.classList.remove('open');return}
  var s=fsStep();if(!s){fsBar.classList.remove('open');return}
- fsBar.innerHTML='<div class="fsHead"><span>'+T('🔑 首局腳本','🔑 First-game script')+' '+(SCRIPT.step+1)+'/'+FS_STEPS.length+'</span>'
+ fsBar.innerHTML='<div class="fsHead"><span>'+T(SCRIPT.replay?'🔑 重看教學':'🔑 首局腳本',SCRIPT.replay?'🔑 Tutorial replay':'🔑 First-game script')+' '+(SCRIPT.step+1)+'/'+FS_STEPS.length+'</span>'
  +'<button class="fsSkip" id="fsSkip">'+T('跳過腳本','Skip script')+'</button></div>'
- +'<p>'+T(s.zh,s.en)+'</p><div class="fsBar"><i style="width:'+Math.round(SCRIPT.step/FS_STEPS.length*100)+'%"></i></div>';
+ +'<p>'+T(s.zh,s.en)+'</p><p class="fsLesson">'+T(s.lessonZh,s.lessonEn)+'</p>'
+ +'<div class="fsBar" role="progressbar" aria-label="'+T('教學進度','Tutorial progress')+'" aria-valuemin="1" aria-valuemax="'+FS_STEPS.length+'" aria-valuenow="'+(SCRIPT.step+1)+'"><i style="width:'+Math.round((SCRIPT.step+1)/FS_STEPS.length*100)+'%"></i></div>';
  fsBar.classList.add('open');
  document.getElementById('fsSkip').onclick=function(){fsEnd(true)}}
 function fsClearHi(){document.querySelectorAll('.frHighlight').forEach(function(el){el.classList.remove('frHighlight')})}
@@ -2096,10 +2097,10 @@ function fsHighlight(){
 function fsHint(){var s=fsStep();if(s&&typeof toast==='function')toast(T(s.zh,s.en));fsHighlight()}
 function fsAdvance(){SCRIPT.step++;fsRenderBar();fsHighlight()}
 function fsEnd(skipped){
- if(!SCRIPT.active)return;SCRIPT.active=false;
+ if(!SCRIPT.active)return;SCRIPT.active=false;var wasReplay=SCRIPT.replay;SCRIPT.replay=false;
  document.body.classList.remove('frScriptOn');fsClearHi();fsRenderBar();applyLocks();
- if(skipped&&typeof toast==='function')toast(T('已跳過腳本，自由對局（教學局設定保留）','Script skipped — free play (tutorial setup kept)'))}
-function startScript(){
+ if(skipped&&typeof toast==='function')toast(wasReplay?T('已離開重看教學，自由對局','Left tutorial replay — free play'):T('已跳過腳本，自由對局（教學局設定保留）','Script skipped — free play (tutorial setup kept)'))}
+function startScript(replay){
  if(typeof G==='undefined'||!G||typeof CC01_POOL==='undefined')return;
  G.p.hand=FS_HAND.map(fsCard);
  G.p.deck=[];for(var i=0;i<10;i++)['CC01-011','CC01-015','CC01-016'].forEach(function(id){G.p.deck.push(fsCard(id))});
@@ -2110,7 +2111,7 @@ function startScript(){
  G.e.units=[taunt];G.e.traps=[];G.e.hp=6;G.e.shield=0;
  G.mulligan={pending:false,sel:new Set()};
  if(typeof log==='function')log('首局腳本：固定起手、敵主堡 6（教學局）、跳過調度，照高亮步驟操作','First-game script: fixed hand, enemy Bastion 6 (tutorial), mulligan skipped — follow the highlights');
- SCRIPT.active=true;SCRIPT.step=0;
+ SCRIPT.active=true;SCRIPT.step=0;SCRIPT.replay=!!replay;
  document.body.classList.add('frScriptOn');applyLocks();
  if(typeof startTurn==='function')startTurn(G.p,true);
  if(typeof render==='function')render();
@@ -2139,18 +2140,23 @@ if(typeof render==='function'){var _fsRender=render;
  render=function(){_fsRender();if(SCRIPT.active)fsHighlight()}}
 if(typeof settle==='function'){var _frSettle=settle;
  settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;
-  var wasScript=SCRIPT.active;
+  var wasScript=SCRIPT.active,wasReplay=SCRIPT.replay;
   _frSettle(win);
   if(wasScript){fsEnd(false);
-   if(window.OmniAnalytics)OmniAnalytics.track('tutorial_complete',{script:true,win:!!win})}
-  if(fresh&&!S.done&&S.stage===1){S.done=true;S.stage=3;save();applyLocks();
+   if(wasReplay){if(typeof toast==='function')toast(T('🔑 重看教學完成（不重複計數）','🔑 Tutorial replay complete (not counted again)'))}
+   else if(window.OmniAnalytics)OmniAnalytics.track('tutorial_complete',{script:true,win:!!win})}
+  if(fresh&&!wasReplay&&!S.done&&S.stage===1){S.done=true;S.stage=3;save();applyLocks();
    setTimeout(function(){showUnlock(!!win)},600)}}}
 applyLocks();
 if(!S.done&&S.stage===0)setTimeout(showWelcome,500);
 else if(!S.done&&S.stage===1&&typeof toast==='function')
  setTimeout(function(){toast(T('🔑 首局進行中：完成這局解鎖全模式','🔑 First match in progress: finish to unlock all'))},600);
+function replayTutorial(){
+ if(SCRIPT.active){if(typeof toast==='function')toast(T('教學進行中，先完成或跳過腳本','Tutorial in progress — finish or skip the script first'));return false}
+ startPractice(true);return true}
 window.OmniFirstRun={state:function(){return Object.assign({},S)},
- script:function(){return{active:SCRIPT.active,step:SCRIPT.step,total:FS_STEPS.length}},
+ script:function(){return{active:SCRIPT.active,step:SCRIPT.step,total:FS_STEPS.length,replay:SCRIPT.replay}},
+ replay:replayTutorial,
  skipScript:function(){fsEnd(true)},
  skip:function(){finish(true)},
  reset:function(){S={version:1,stage:0,done:false,skipped:false};save();applyLocks();showWelcome()}};

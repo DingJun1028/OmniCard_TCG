@@ -30,3 +30,10 @@
 
 - `tests/test-first-script.mjs`：腳本保證數學（費用／速攻／擊破／斬殺／敵威脅）、arena 同步標記、inline JS syntax。
 - 目標指標（專家建議）：新玩家首局完成率 ≥70%，以本機埋點 `play_start{firstRun}` → `tutorial_complete{script}` 漏斗量測（自願匯出彙總）。
+
+## 重看教學 Tutorial Replay（互動化）
+
+- 設定頁「重看教學 Replay Tutorial」隨時重播 8 步腳本局（`OmniFirstRun.replay()`）；教學進行中不可重入，先完成或跳過。
+- 每步顯示進度 x/8＋進度條（`role=progressbar`，aria-valuenow 同步），並附「機制：…劇情：…」融合說明（中英，`lessonZh/lessonEn`，src 與 arena 同步）：召喚失調／CPU 補滿／速攻／嘲諷／攻擊主堡／費用曲線／王牌速攻／斬殺計算，各對應維度郵局劇情句。
+- 隨時可跳過腳本離開把關、自由對局。
+- 重看不改首局存檔狀態（`omnicard.firstRun.v1` 不寫入）、不重複計 `play_start{firstRun}`／`tutorial_complete{script}`、不觸發解鎖彈窗；完成僅 toast「重看教學完成（不重複計數）」。純邏輯 `tutorialProgress`／`replayPlan` 於 `src/engine/first-script.mjs`，驗收 `tests/test-tutorial-replay.mjs`。
