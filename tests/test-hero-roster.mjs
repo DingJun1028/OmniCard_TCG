@@ -32,10 +32,15 @@ check('canon wording: Seal / 奉獻, no forbidden terms', () => {
   assert.ok(!text.includes('犧牲') && !text.includes('鵬洛客') && !text.includes('Planeswalker'));
   assert.ok(!text.includes('萬用元鑰'));
 });
-check('awakening gaps are explicit nulls, not invented', () => {
+check('awakening narratives filled, card numbers not invented', () => {
   const gaps = HERO_ROSTER.filter((h) => h.awakeningCard === null).map((h) => h.code);
   assert.deepEqual(gaps, ['HERO-10', 'HERO-11', 'HERO-12', 'HERO-13', 'HERO-14', 'HERO-16']);
-  for (const h of HERO_ROSTER.filter((x) => !x.awakeningCard)) assert.match(h.profileZh, /待補敘事/);
+  for (const h of HERO_ROSTER.filter((x) => !x.awakeningCard)) {
+    assert.ok(h.awakeningNarrative?.nameZh && h.awakeningNarrative?.narrativeZh && h.awakeningNarrative?.flavorZh);
+    assert.ok(!h.profileZh.includes('待補敘事'));
+  }
+  assert.equal(getHero('HERO-10').awakeningNarrative.nameZh, '蒼穹之眼·完全體荷魯斯');
+  assert.match(getHero('HERO-03').profileZh, /組成日珥信標連攜/);
 });
 check('every hero has novel refs, relations, unique token', () => {
   assert.equal(new Set(HERO_ROSTER.map((h) => h.token)).size, 16);
