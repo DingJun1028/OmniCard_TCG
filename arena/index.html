@@ -694,7 +694,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 
 <script src="save-store.js"></script>
 <script src="event-queue.js"></script>
-<script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script><script src="hero-awakening.js"></script><script src="affiliate-local.js"></script><script src="legacy-dc01.js"></script>
+<script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script><script src="hero-awakening.js"></script><script src="affiliate-local.js"></script><script src="legacy-dc01.js"></script><script src="en-complete.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveDrill(){try{var r=OmniSave.drill(),bad=OmniSave.diagnoseAll().filter(function(d){return d.status==='corrupt'||d.status==='future'});toast('備份還原演練 '+r.pass+'/'+r.total+' 通過'+(bad.length?'；異常存檔 '+bad.length+' 組（'+bad.map(function(d){return d.key+' '+d.status}).join('、')+'）':'；本機存檔無異常')+' Save drill '+r.pass+'/'+r.total)}catch(e){toast('演練失敗：'+e.message)}}
@@ -1328,7 +1328,7 @@ function renderCollection(){if(!$('collinfo'))return;const d=collDerive();
   return `<span class="acard ${st}" ${st==='unseen'?'':`onclick="showCardDetail('${c.id}')" title="${tr('點擊看詳情','Click for details')}"`}>${st==='unseen'?'<span class="ph">？？？</span>':cardImg(c)}<b>${st==='unseen'?'？？？':dispName(c)}</b><br>${c.id} ${c.rarity}<br>${label}</span>`}).join('')}
 function showCardDetail(id){const c=CODEX.find(x=>x.id===id);if(!c||(!COLL.owned[id]&&!COLL.seen[id]))return;const d=disp(c),st=COLL.owned[id]?tr('擁有','Owned')+' ×'+COLL.owned[id].copies:tr('見過','Seen');
  const stat=c.atk!=null?(' '+c.atk+'/'+c.hp):c.hp!=null?(' '+tr('忠誠','Loyalty')+' '+c.hp):'';
- const nar=(window.Omni68Narrative||{})[c.id+'|'+c.name];const narHtml=nar?'<section class="omni68narrative"><h3>'+tr('史詩敘事','Epic Narrative')+' · '+nar.arc+'</h3><p>'+nar.epic+'</p><p><b>'+tr('機制融合','Mechanic Fusion')+'：</b>'+nar.fusion+'</p><p>'+tr('信物','Token')+'：'+nar.token+' · '+nar.source+'</p></section>':'';$('carddetailbody').innerHTML=cardImg(c)+'<h2>'+d.name+'</h2><p>'+c.id+' · '+d.type+' · '+tr('費','Cost')+' '+c.cost+stat+' · '+c.rarity+' · '+st+'</p>'+(d.kw?'<p>'+d.kw+'</p>':'')+'<p>'+d.text+'</p>'+narHtml;
+ const nar=(window.Omni68Narrative||{})[c.id+'|'+c.name];const narEn=(window.OmniEnComplete&&OmniEnComplete.omni68[c.id])||null;const narHtml=nar?(LANG==='en'&&narEn?'<section class="omni68narrative"><h3>Epic Narrative · '+narEn.arcEn+'</h3><p>'+narEn.epicEn+'</p><p><b>Mechanic Fusion:</b> '+narEn.fusionEn+'</p><p>Token: '+narEn.tokenEn+' · '+narEn.sourceEn+'</p></section>':'<section class="omni68narrative"><h3>'+tr('史詩敘事','Epic Narrative')+' · '+nar.arc+'</h3><p>'+nar.epic+'</p><p><b>'+tr('機制融合','Mechanic Fusion')+'：</b>'+nar.fusion+'</p><p>'+tr('信物','Token')+'：'+nar.token+' · '+nar.source+'</p></section>'):'';$('carddetailbody').innerHTML=cardImg(c)+'<h2>'+d.name+'</h2><p>'+c.id+' · '+d.type+' · '+tr('費','Cost')+' '+c.cost+stat+' · '+c.rarity+' · '+st+'</p>'+(d.kw?'<p>'+d.kw+'</p>':'')+'<p>'+d.text+'</p>'+narHtml;
  $('carddetailclose').textContent=tr('關閉','Close');$('carddetail').style.display='flex'}
 function closeCardDetail(){$('carddetail').style.display='none'}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardDetail()});
@@ -1419,6 +1419,13 @@ function frameFor(s,phase,win){return window.OmniStageFrame?OmniStageFrame.stage
 function applyFrameVars(el,f){if(!el||!f)return;el.style.setProperty('--frame-accent',f.accent);el.style.setProperty('--frame-deep',f.deep);el.style.setProperty('--frame-trim',f.trim)}
 function renderCampStory(s){const e=stageStory(s),el=$('campstory');if(!el)return;if(!e){el.textContent='';return}
  const f=frameFor(s,'pre',true);applyFrameVars(el,f);el.className='stageframe';
+ const en=(window.OmniEnComplete&&OmniEnComplete.story[s.id])||null;
+ if(LANG==='en'&&en){const motif=(f&&OmniEnComplete.frameMotif[f.key])||'';
+  el.innerHTML='<div class="framehead"><span class="framename">'+(f?f.nameEn+' · '+motif:'')+'</span><span class="tokenchip">Token: '+en.tokenEn+'</span><span class="mechchip">Mechanic: '+en.mechanicEn.keyword+'</span></div>'+
+  '<b>📖 '+e.titleEn+'</b><br><small>'+en.actEn+'</small><br>'+en.synopsisEn+
+  '<br><b>Mechanic Fusion: '+en.mechanicEn.keyword+'</b> — '+en.mechanicEn.card+': '+en.mechanicEn.fn+
+  (f?'<br><small>Pre-battle cutscene · '+motif+' lights up; the token “'+en.tokenEn+'” points to this chapter mechanic ['+en.mechanicEn.keyword+'].</small>':'')+
+  '<br><small>Card citations: '+e.cards.map(c=>c.split(' ')[0]).join(', ')+' | Novel source: '+en.sourceEn+'</small>';return}
  el.innerHTML='<div class="framehead"><span class="framename">'+(f?f.name+'・'+f.motif:'')+'</span><span class="tokenchip">信物：'+e.token+'</span><span class="mechchip">機制：'+e.mechanic.keyword+'</span></div>'+
  '<b>📖 '+s.title+'</b> <small>'+e.titleEn+'</small><br><small>'+e.act+'</small><br>'+e.synopsis+
  '<br><b>機制融合：'+e.mechanic.keyword+'</b> — '+e.mechanic.card+'：'+e.mechanic.fn+
@@ -1571,6 +1578,24 @@ function castForStage(stage){const t=stage.title+stage.mechanic;
  return t.includes('雅典娜')||t.includes('鐵壁')?'athena':t.includes('阿波羅')||t.includes('日珥')?'apollo':t.includes('黑帝斯')||t.includes('冥河')?'hades':'hermes'}
 function buildDialogue(stage,phase,win){const ally=castForStage(stage),A=CAST[ally],H=CAST.hermes;
  const story=stageStory(stage);
+ const storyEn=(window.OmniEnComplete&&OmniEnComplete.story[stage.id])||null;
+ if(story&&LANG==='en'&&storyEn){const castEn={hermes:'Hermes',athena:'Athena',apollo:'Apollo',hades:'Hades',key:'Omni Key Core'};
+  const lines=(phase==='pre'?storyEn.preEn:(win?storyEn.postWinEn:storyEn.postLoseEn)).map(l=>({speaker:l[0],cardId:l[1],text:l[2]}));
+  if(phase==='pre'){const n=lines.length;lines.push({speaker:castEn[ally],cardId:A.cardId,text:'Chapter mechanic: '+storyEn.mechanicEn.keyword+' — '+storyEn.mechanicEn.fn+'. Courier, how will you deliver?',choices:[
+   {label:'Break through head-on (Affinity +1)',next:n+1,effect:{affinity:ally,xp:10}},
+   {label:'Scout first, then act (Shards +15)',next:n+2,effect:{shards:15}},
+   {label:'Devotion for an Artifact (XP +20)',next:n+3,effect:{xp:20}}]},
+   {speaker:castEn[ally],cardId:A.cardId,text:'Bold. The Core Bastion stands behind you — do not let the Seal prevail.',end:true},
+   {speaker:castEn.hermes,cardId:H.cardId,text:'Scouting complete; enemy formation marked. Prepare for battle.',end:true},
+   {speaker:castEn.key,cardId:CAST.key.cardId,text:'Devotion accepted. The Artifact light walks with you.',end:true})}
+  else{const n=lines.length;lines.push({speaker:castEn.hermes,cardId:H.cardId,text:win?'The next letter is already on its way. Sort your collection first, or press on?':'Review the match, adjust your deck, and come back.',choices:win?[
+   {label:'Sort collection (Shards +20)',next:n+1,effect:{shards:20}},
+   {label:'Press on (XP +30)',next:n+2,effect:{xp:30}}]:[
+   {label:'Review and learn (XP +15)',next:n+1,effect:{xp:15}},
+   {label:'Retry now',next:n+2,effect:{}}]},
+   {speaker:castEn.hermes,cardId:H.cardId,text:win?'The codex grows another page thicker.':'Every return is a coordinate for the next delivery.',end:true},
+   {speaker:castEn[ally],cardId:A.cardId,text:win?'Between dimensions — see you at the next stop.':'Good. Deliver it again!',end:true})}
+  return lines}
  if(story){const lines=(phase==='pre'?story.pre:(win?story.postWin:story.postLose)).map(l=>({speaker:l[0],cardId:l[1],text:l[2]}));
   if(phase==='pre'){const n=lines.length;lines.push({speaker:A.name,cardId:A.cardId,text:'本章機制：'+story.mechanic.keyword+'——'+story.mechanic.fn+'。信使，你打算怎麼送達？',choices:[
    {label:'正面突破（好感＋1）',next:n+1,effect:{affinity:ally,xp:10}},
