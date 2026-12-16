@@ -175,10 +175,7 @@ input[type=checkbox]{min-height:20px;width:20px;height:20px;vertical-align:middl
 .building button{white-space:normal}
 #log{min-height:120px}
 
-/* === RWD UI/UX + art direction 2026-12-15 (presentation only) ===
-   One visual language everywhere: midnight indigo field, gold trim,
-   cyan/violet energy, rounded integrated frames — battlefield, panels,
-   cards, AVG dialogue, card-detail dialog and toast share tokens. */
+/* === RWD UI/UX + art direction（呈現層） === */
 :root{
  --ink:#eef2ff;--muted:#b9c8ff;--faint:#8fa3d9;
  --bg0:#05070f;--bg1:#0a0d1f;--bg2:#101736;--panel:#0a0f24;--panel2:#16204a;
@@ -312,8 +309,7 @@ select,input[type=file]{background:var(--panel2);color:var(--ink);border:1px sol
 }
 @media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
 
-/* === 真機 QA P0/P1 修復 2026-12-15（呈現層） ===
-   P0 單位區被 flex 壓縮裁切；P1 分頁對比/精靈遮擋/手牌對齊/不可打狀態/提示條遮頂欄/標題截斷 */
+/* === 真機 QA P0/P1 修復（呈現層） === */
 #battlefield{min-height:0}
 #battlefield>.zone{flex:0 0 auto}
 #battlefield>.zone:nth-child(1),#battlefield>.zone:nth-child(3){flex:0 0 auto;justify-content:flex-start}
@@ -805,8 +801,7 @@ function attackModifiers(unit,target,foeUnits=[],targetIndex=-1,equalUnits=false
  if(target&&hasEquip(unit,'DC01-027'))debuffTarget=-2;
  return{atk,ignoreArmor,skipTrap,splashDamage,splashIndices,debuffTarget,bastionOnKill,healAfter,
   triggers:passiveTriggerQueue(unit)}}
-/* 裝備被動觸發順序（同步 src/equipment/equipment.mjs passiveTriggerQueue）：
-   事件階段→槽位序（武器→聖物→寶具→防具→神器）→卡號，deterministic 不依裝上先後。 */
+/* 裝備被動觸發順序（同步 src/equipment/equipment.mjs passiveTriggerQueue） */
 const SLOT_ORDER=['weapon','relic','treasure','armor','artifact'];
 const PASSIVE_DEFS=[['DC01-013','equip','埃癸斯神盾展開全息壁壘'],['DC01-014','equip','證據金庫封緘主堡，護盾升起'],
 ['DC02-003','beforeAttack','破城動能長矛蓄滿動能，破甲倍擊'],['DC01-007','beforeAttack','純銀羽翼刺針手杖穿透護甲'],
@@ -823,9 +818,7 @@ function passiveTriggerQueue(unit,event){const held=equipList(unit);
 let pendingEquip=null;
 function pickSecret(unlocked,selection){const a=unlocked&&SECRET_ARTS.find(x=>x.id===selection);
  return a||SECRET_ARTS[Math.floor((typeof gameRandom==='function'?gameRandom():Math.random())*SECRET_ARTS.length)]}
-/* 萬能元鑰核心 [+1] 檢索奧義（同步 src/secret-arts/secret-arts.mjs omniCorePlusOne）：
-   每回合限 1 次，忠誠 +1，檢索六式之一為持有奧義；奧義已打出移出對局後檢索無目標。
-   劇情：母牌轉動，奧義自封緘庫被點名送達；[-X] 奉獻換取神器、[-10] 萬能終結不變。 */
+/* 萬能元鑰核心 [+1] 檢索奧義（同步 src/secret-arts/secret-arts.mjs） */
 function omniCoreOf(pl){return pl.units.find(u=>u.id==='OMNI-CORE-01')}
 function omniCorePlusOne(pl,chosenId){const core=omniCoreOf(pl);
  if(!core)return{ok:false,reason:'場上沒有萬能元鑰核心'};
@@ -1041,8 +1034,7 @@ function trapEffect(trap){switch(trap.id){
   default:return{}}}
 // def=陷阱持有方，atkSide=觸發方；回傳效果或 null。DC01-002 在觸發方場上時陷阱不可觸發。
 function checkTraps(def,atkSide,ev){
- /* 陷阱完整註冊 trigger 進事件佇列：game-event 入列（trap 優先級），
-    蓋放序第一張符合者觸發、once 移墓地；DC01-002 在場 blocked 全數保留 */
+ /* 陷阱完整註冊 trigger 進事件佇列 */
  const reg=OmniTriggers.createTriggerRegistry(OmniQueue.createEventQueue());
  OmniTriggers.registerTrapTriggers(reg,{owner:def,trapTriggers,trapEffect,
   blocked:()=>atkSide.units.some(u=>u.id==='DC01-002'),
@@ -1136,9 +1128,7 @@ function doAttack(ti){if(ENEMY_FX.active)return;if(G.mulligan&&G.mulligan.pendin
   if(prof.healAfter&&u.curHp>0){const allies=G.p.units.filter(x=>kind(x)==='unit'&&x.curHp>0);if(allies.length){const low=allies.sort((a,b)=>a.curHp-b.curHp)[0];low.curHp=Math.min(effMaxHp(low),low.curHp+prof.healAfter);log('神聖雙蛇杖：治療 '+low.name+' '+prof.healAfter+' 點','Caduceus Staff: healed '+enName(low)+' for '+prof.healAfter)}}
   collectDead(G.p);collectDead(G.e)});sel=-1;render()}
 function attackBastion(){doAttack(-1)}
-/* 敵方回合演出（同步 src/engine/enemy-presentation.mjs；docs/ENEMY-PRESENTATION.md）：
-   AI 決策與結算順序不變，只把出牌/覺醒/奧義/星輝/移動/攻擊逐項 render 後等待；
-   可加速/跳過，reduced-motion 直接完成；演出期間鎖定我方輸入，開新局以 token 中止舊佇列。 */
+/* 敵方回合演出（同步 src/engine/enemy-presentation.mjs） */
 const ENEMY_FX={active:false,skip:false,speed:650,token:0,summary:[]};
 function enemyFxReduced(){if(window.OmniA11y)return OmniA11y.reducedMotion();return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function enemyFxShow(zh,en,summary=false){const box=$('enemyfx');if(!box)return;$('enemyfxtext').textContent=LANG==='en'?(en??zh):zh;
@@ -1862,8 +1852,7 @@ new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[oncli
 #analyticsbox{font-size:12px;line-height:1.6}
 #analyticsbox button{margin:4px 4px 0 0}
 </style>
-<script>/* 埋點回饋閉環（docs/ANALYTICS-FEEDBACK.md）：匿名本機事件、不上傳任何資料；
-   渠道以 ?ref=line|threads|facebook|itch|github 標記；回饋導向 OmniCard_TCG Issues 預填。 */
+<script>/* 埋點回饋閉環（docs/ANALYTICS-FEEDBACK.md）：匿名本機事件、不上傳 */
 (function(){
 'use strict';
 var KEY='omnicard.analytics.v1',VERSION='2026-12-15',CAP=500;
@@ -2009,6 +1998,9 @@ try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1)S=Object.ass
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function en(){return typeof LANG!=='undefined'&&LANG==='en'}
 function T(zh,e){return en()?e:zh}
+/* 單一彈窗佇列（spirit.js OmniModalQueue）：與精靈教學依序顯示 */
+function mqShow(fn){if(window.OmniModalQueue)OmniModalQueue.show('firstRun',fn);else fn()}
+function mqClose(){if(window.OmniModalQueue)OmniModalQueue.close('firstRun')}
 /* 老玩家偵測：已有精靈進度（教學完成或對局紀錄）→ 靜默標記完成，不打擾 */
 if(!S.done&&!localStorage.getItem(KEY)){
  try{var sp=JSON.parse(localStorage.getItem('omnicard.spirit.v1'));
@@ -2047,7 +2039,7 @@ function stepsHtml(cur){
  var labels=[T('1 教學','1 Tutorial'),T('2 練習局','2 Practice'),T('3 解鎖','3 Unlock')];
  return '<div class="frSteps">'+labels.map(function(l,i){
   return '<span class="'+(i===cur?'on':'')+'">'+l+'</span>'}).join('')+'</div>'}
-function showWelcome(){
+function showWelcome(){mqShow(function(){
  box.innerHTML='<div class="frCard"><h2>'+T('🔑 歡迎來到萬能卡牌','🔑 Welcome to OmniCard')+'</h2>'
  +stepsHtml(0)
  +'<p>'+T('首局只走一條路：3 分鐘腳本教學局（固定起手、逐步高亮、保證完成擊破與結算，新手護盾 +3）。完成後關卡、收藏、信使等全部解鎖。',
@@ -2057,9 +2049,12 @@ function showWelcome(){
  box.classList.add('open');
  document.getElementById('frStart').onclick=function(){startPractice(false)};
  document.getElementById('frSkip').onclick=function(){finish(true)};
- document.getElementById('frStart').focus()}
+ document.getElementById('frStart').focus()})}
 function startPractice(replay){
- if(!replay){S.stage=1;save()}box.classList.remove('open');applyLocks();
+ if(!replay){S.stage=1;save()}box.classList.remove('open');
+ /* 教學局開始後不再彈精靈教學遮手牌：排隊中的精靈教學延後（下次載入／手動重播） */
+ if(window.OmniModalQueue)OmniModalQueue.cancel('spiritTut');
+ mqClose();applyLocks();
  var pool=document.getElementById('pool'),deck=document.getElementById('deck'),mode=document.getElementById('mode');
  if(pool)pool.value='cc01';if(deck)deck.value='';if(mode)mode.value='omnicard';
  if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
@@ -2069,7 +2064,7 @@ function startPractice(replay){
  if(typeof goBattlefield==='function')goBattlefield();
  startScript(!!replay);
  if(!replay&&window.OmniAnalytics)OmniAnalytics.track('play_start',{firstRun:true})}
-function showUnlock(win){
+function showUnlock(win){mqShow(function(){
  box.innerHTML='<div class="frCard"><h2>'+(win?T('🎉 首勝！全模式解鎖','🎉 First win! All modes unlocked')
    :T('首局完成，全模式解鎖','First match done — all modes unlocked'))+'</h2>'
  +stepsHtml(2)
@@ -2079,15 +2074,16 @@ function showUnlock(win){
  +'<button class="frSkip" id="frStay">'+T('留在戰場再來一局','Stay and play again')+'</button></div>';
  box.classList.add('open');
  document.getElementById('frCampaign').onclick=function(){box.classList.remove('open');
-  if(typeof showPanel==='function')showPanel('panel-campaign',navBtns()[1])};
+  if(typeof showPanel==='function')showPanel('panel-campaign',navBtns()[1]);mqClose()};
  document.getElementById('frStay').onclick=function(){box.classList.remove('open');
-  if(typeof goBattlefield==='function')goBattlefield()};
- document.getElementById('frCampaign').focus()}
+  if(typeof goBattlefield==='function')goBattlefield();mqClose()};
+ document.getElementById('frCampaign').focus()})}
 function finish(skipped){
  S.done=true;S.skipped=!!skipped;S.stage=3;save();
  box.classList.remove('open');applyLocks();
- if(typeof toast==='function')toast(T('🔓 全模式已解鎖','🔓 All modes unlocked'))}
-/* 首局腳本 First-game script（同步 src/engine/first-script.mjs；docs/FIRST-SCRIPT.md）：固定起手＋8 步高亮把關，保證第 3 回合擊破結算。教學局專屬設定明示：敵主堡 6、跳過調度、敵方固定手牌/牌組。 */
+ if(typeof toast==='function')toast(T('🔓 全模式已解鎖','🔓 All modes unlocked'));
+ mqClose()}
+/* 首局腳本 First-game script（同步 src/engine/first-script.mjs；docs/FIRST-SCRIPT.md） */
 var FS_HAND=['CC01-015','CC01-011','CC01-005','CC01-018','CC01-016'];
 var FS_STEPS=[
  {action:'play',cardId:'CC01-015',zh:'第 1 步：點選手牌「日珥學徒」（1 費 2/1）打出它。單位打出當回合不能攻擊（速攻除外）。',en:'Step 1: Play Sun Corona Acolyte (1-cost 2/1). Units cannot attack the turn they enter (unless Rush).',lessonZh:'機制：召喚失調——單位進場當回合不能攻擊。劇情：日珥學徒踏著晨光抵達維度郵局，先站穩陣線。',lessonEn:'Mechanic: summoning sickness — units cannot attack the turn they enter. Story: the Sun Corona Acolyte arrives at the dimension post office and holds the line.'},
@@ -2519,9 +2515,7 @@ window.OmniDaily={configOf:configOf,dateKey:dateKey,state:load,render:renderDail
 })();
 </script>
 <script>/* 英文入門深連結：?lang=en&deck=english-starter 預選預組（不自動開局） */(function(){try{var q=new URLSearchParams(location.search);if(q.get('deck')==='english-starter'){var d=document.getElementById('deck');if(d)d.value='english-starter';var p=document.getElementById('pool');if(p)p.value='cc01'}}catch(e){}})();</script>
-<script>/* 首頁單一主 CTA＋模式分層＋每日回訪入口（專家#7；docs/HOME-CTA.md）：
-   主 CTA 一鍵開局，次層模式分層入口，每日挑戰顯示今日完成/連續天數；
-   開局收起、結算再現。呈現/導覽層 only，不改規則數值。 */
+<script>/* 首頁單一主 CTA＋模式分層＋每日回訪入口（docs/HOME-CTA.md） */
 (function(){
 'use strict';
 function en(){return typeof LANG!=='undefined'&&LANG==='en'}
