@@ -655,7 +655,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 
 <script src="save-store.js"></script>
 <script src="event-queue.js"></script>
-<script src="story.js"></script>
+<script src="story.js"></script><script src="omni68-narrative.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
@@ -1273,7 +1273,7 @@ function renderCollection(){if(!$('collinfo'))return;const d=collDerive();
   return `<span class="acard ${st}" ${st==='unseen'?'':`onclick="showCardDetail('${c.id}')" title="${tr('點擊看詳情','Click for details')}"`}>${st==='unseen'?'<span class="ph">？？？</span>':cardImg(c)}<b>${st==='unseen'?'？？？':dispName(c)}</b><br>${c.id} ${c.rarity}<br>${label}</span>`}).join('')}
 function showCardDetail(id){const c=CODEX.find(x=>x.id===id);if(!c||(!COLL.owned[id]&&!COLL.seen[id]))return;const d=disp(c),st=COLL.owned[id]?tr('擁有','Owned')+' ×'+COLL.owned[id].copies:tr('見過','Seen');
  const stat=c.atk!=null?(' '+c.atk+'/'+c.hp):c.hp!=null?(' '+tr('忠誠','Loyalty')+' '+c.hp):'';
- $('carddetailbody').innerHTML=cardImg(c)+'<h2>'+d.name+'</h2><p>'+c.id+' · '+d.type+' · '+tr('費','Cost')+' '+c.cost+stat+' · '+c.rarity+' · '+st+'</p>'+(d.kw?'<p>'+d.kw+'</p>':'')+'<p>'+d.text+'</p>';
+ const nar=(window.Omni68Narrative||{})[c.id+'|'+c.name];const narHtml=nar?'<section class="omni68narrative"><h3>'+tr('史詩敘事','Epic Narrative')+' · '+nar.arc+'</h3><p>'+nar.epic+'</p><p><b>'+tr('機制融合','Mechanic Fusion')+'：</b>'+nar.fusion+'</p><p>'+tr('信物','Token')+'：'+nar.token+' · '+nar.source+'</p></section>':'';$('carddetailbody').innerHTML=cardImg(c)+'<h2>'+d.name+'</h2><p>'+c.id+' · '+d.type+' · '+tr('費','Cost')+' '+c.cost+stat+' · '+c.rarity+' · '+st+'</p>'+(d.kw?'<p>'+d.kw+'</p>':'')+'<p>'+d.text+'</p>'+narHtml;
  $('carddetailclose').textContent=tr('關閉','Close');$('carddetail').style.display='flex'}
 function closeCardDetail(){$('carddetail').style.display='none'}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCardDetail()});
