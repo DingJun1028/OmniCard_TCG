@@ -462,7 +462,7 @@ body.panelopen #battlefield{display:none}
 <div id="sharebox" aria-live="polite"></div>
 <div id="attacktoken" aria-hidden="true" title="攻擊指示物">⚔</div><div id="turnbanner" aria-hidden="true"></div>
 </main>
-<section class="panel" id="panel-campaign" role="tabpanel" data-view="campaign" aria-hidden="true"><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
+<section class="panel" id="panel-campaign" role="tabpanel" data-view="campaign" aria-hidden="true"><div class="zone"><div id="dailybox" aria-live="polite"></div></div><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
 </section>
 <section class="panel" id="panel-arts" role="tabpanel" data-view="arts" aria-hidden="true"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
@@ -1884,6 +1884,94 @@ if(typeof settle==='function'){var _settleShare=settle;
    if(b)b.innerHTML='<button type="button" onclick="shareResultCard()">📸 分享結算卡</button>'}}}
 if(typeof newGame==='function'){var _newGameShare=newGame;
  newGame=function(){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare()}}
+})();
+</script>
+
+<script>/* 每日挑戰 P1（同步 src/daily/daily-challenge.mjs；docs/DAILY-CHALLENGE.md）：
+   台北日期固定種子＋固定預組（開局洗牌/起手/奧義同日全玩家一致），
+   每日首次結算計分發獎，同日重打練習不計分；連續完成天數與最佳勝場回合存本機。 */
+(function(){
+'use strict';
+var KEY='omnicard.daily.v1';
+var CONFIGS=[
+ {id:'olympus-triad',deck:'olympus-triad',enemyHp:28,title:'奧林匹斯三神協同',titleEn:'Olympus Triad'},
+ {id:'aegis-express',deck:'aegis-express',enemyHp:26,title:'鐵壁特快',titleEn:'Aegis Express'},
+ {id:'solar-beacon',deck:'solar-beacon',enemyHp:27,title:'日珥信標',titleEn:'Solar Beacon'},
+ {id:'styx-ferry',deck:'styx-ferry',enemyHp:29,title:'冥河引渡',titleEn:'Styx Ferry'},
+ {id:'olympus-124',deck:'olympus-124',enemyHp:30,title:'奧林匹斯全神協同',titleEn:'Olympus 124'},
+ {id:'valhalla-124',deck:'valhalla-124',enemyHp:31,title:'瓦爾哈拉諸神黃昏',titleEn:'Valhalla 124'},
+ {id:'heliopolis-124',deck:'heliopolis-124',enemyHp:30,title:'赫利奧波利斯審判',titleEn:'Heliopolis 124'},
+ {id:'takamagahara-124',deck:'takamagahara-124',enemyHp:32,title:'高天原霓虹幕府',titleEn:'Takamagahara 124'}];
+function dateKey(d){var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d||new Date());
+ var g=function(t){return parts.find(function(p){return p.type===t}).value};
+ return g('year')+'-'+g('month')+'-'+g('day')}
+function seedOf(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+function mulberry32(seed){var a=seed>>>0;return function(){a=(a+0x6d2b79f5)>>>0;var t=a;
+ t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function configOf(key){var c=CONFIGS[seedOf('omnicard-daily:'+key+':')%CONFIGS.length];
+ return{id:c.id,deck:c.deck,enemyHp:c.enemyHp,title:c.title,titleEn:c.titleEn,date:key,
+  seed:seedOf('omnicard-daily:'+key+':'+c.id)}}
+function sanitize(d){var s={version:1,results:{},attempts:{},bestWinTurn:null};
+ if(!d||typeof d!=='object'||d.version!==1)return s;
+ if(d.results)Object.keys(d.results).slice(-400).forEach(function(k){var v=d.results[k];
+  if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v)s.results[k]={win:!!v.win,turn:Math.max(1,Math.min(999,v.turn|0||1)),config:String(v.config||'').slice(0,40)}});
+ if(d.attempts)Object.keys(d.attempts).slice(-400).forEach(function(k){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(k))s.attempts[k]=Math.max(0,Math.min(9999,d.attempts[k]|0))});
+ if(d.bestWinTurn>0)s.bestWinTurn=Math.min(999,d.bestWinTurn|0);
+ return s}
+function load(){try{return sanitize(window.OmniSave?OmniSave.load(KEY):JSON.parse(localStorage.getItem(KEY)))}catch(e){return sanitize(null)}}
+function save(s){s.updatedAt=new Date().toISOString();
+ try{window.OmniSave?OmniSave.save(KEY,s):localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function shift(key,days){var d=new Date(key+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function streakOf(s,today){var cur=s.results[today]?today:shift(today,-1),n=0;
+ while(s.results[cur]){n++;cur=shift(cur,-1)}return n}
+function en(){return typeof LANG!=='undefined'&&LANG==='en'}
+function renderDaily(){var box=document.getElementById('dailybox');if(!box)return;
+ var today=dateKey(),cfg=configOf(today),s=load(),done=s.results[today],streak=streakOf(s,today);
+ var title=en()?cfg.titleEn:cfg.title;
+ var status=done?(en()?('Done today: '+(done.win?'🏆 Win':'Defeat')+' in '+done.turn+' turns · practice rematch is unscored')
+   :('今日已完成：'+(done.win?'🏆 勝利':'敗北')+'・'+done.turn+' 回合・重打為練習不計分'))
+  :(en()?'First finish today scores: win +30 shards / defeat +10; every 7-day streak +1 pack'
+    :'今日首次結算計分：勝 +30 碎片／敗 +10；連續 7 天卡包 +1');
+ box.innerHTML='<h2>📅 '+(en()?'Daily Challenge':'每日挑戰')+' '+today+'</h2>'+
+  '<p style="font-size:13px;line-height:1.6">'+title+'・'+(en()?'Enemy Core Bastion ':'敵主堡 ')+cfg.enemyHp+
+  '・'+(en()?'fixed deck & seeded opening, same for everyone today':'固定預組＋固定種子開局，今日全玩家一致')+'<br>'+status+
+  '<br>'+(en()?'Streak ':'連續 ')+streak+(en()?' day(s)':' 天')+
+  (s.bestWinTurn?'・'+(en()?'Best win ':'最佳勝場 ')+s.bestWinTurn+(en()?' turns':' 回合'):'')+'</p>'+
+  '<button type="button" onclick="startDaily()">'+(done?(en()?'Practice rematch':'練習重打'):(en()?'Start daily challenge':'開始每日挑戰'))+'</button>'}
+window.startDaily=function(){var cfg=configOf(dateKey());
+ if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
+ var deckSel=document.getElementById('deck');if(deckSel)deckSel.value=cfg.deck;
+ var orig=Math.random;Math.random=mulberry32(cfg.seed);
+ try{newGame()}finally{Math.random=orig}
+ G.daily=cfg;G.e.hp=cfg.enemyHp;
+ log('📅 每日挑戰 '+cfg.date+'：'+cfg.title+'（敵主堡 '+cfg.enemyHp+'，固定種子開局）',
+     '📅 Daily Challenge '+cfg.date+': '+cfg.titleEn+' (Enemy Core Bastion '+cfg.enemyHp+', seeded opening)');
+ if(window.OmniAnalytics)OmniAnalytics.track('mode_enter',{panel:'daily'});
+ goBattlefield();render()};
+if(typeof confirmMulligan==='function'){var _confirmMulligan=confirmMulligan;
+ confirmMulligan=function(){if(typeof G!=='undefined'&&G&&G.daily&&G.mulligan&&G.mulligan.pending){
+   var orig=Math.random;
+   Math.random=mulberry32((G.daily.seed^seedOf([...G.mulligan.sel].sort().join(',')))>>>0);
+   try{_confirmMulligan()}finally{Math.random=orig}
+  }else _confirmMulligan()}}
+if(typeof settle==='function'){var _settleDaily=settle;
+ settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled,daily=fresh?G.daily:null;
+  _settleDaily(win);
+  if(!daily)return;
+  var s=load();s.attempts[daily.date]=(s.attempts[daily.date]||0)+1;
+  if(s.results[daily.date]){save(s);renderDaily();
+   log('📅 每日挑戰練習重打完成（不計分）','📅 Daily practice rematch finished (unscored)');return}
+  s.results[daily.date]={win:!!win,turn:Math.max(1,G.turn|0||1),config:daily.id};
+  if(win&&(s.bestWinTurn===null||G.turn<s.bestWinTurn))s.bestWinTurn=Math.max(1,G.turn|0||1);
+  var streak=streakOf(s,daily.date),shards=win?30:10,pack=streak>0&&streak%7===0?1:0;
+  if(typeof RPG!=='undefined'){RPG.shards=(RPG.shards||0)+shards;RPG.packs=(RPG.packs||0)+pack;
+   if(typeof rpgSave==='function')rpgSave()}
+  save(s);renderDaily();
+  log('📅 每日挑戰完成：'+(win?'🏆 勝利':'敗北')+'・連續 '+streak+' 天・碎片 +'+shards+(pack?'・卡包 +1':''),
+      '📅 Daily Challenge done: '+(win?'🏆 Win':'Defeat')+' · streak '+streak+' · +'+shards+' shards'+(pack?' · +1 pack':''))}}
+renderDaily();
+window.OmniDaily={configOf:configOf,dateKey:dateKey,state:load,render:renderDaily};
 })();
 </script>
 </body></html>

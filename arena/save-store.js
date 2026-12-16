@@ -7,7 +7,7 @@
   var SCHEMA = 2, MAX_IMPORT = 2000000;
   var DATA_KEYS = ['omnicard.collection.v1', 'omnicard.campaign.v1', 'omnicard.rpg.v1',
     'omnicard.replay.v1', 'omnicard.spirit.v1', 'omnicard.elements.v1',
-    'omnicard.modes.v1', 'omnicard.analytics.v1', 'omnicard.firstRun.v1', 'omnicard.decks.v1'];
+    'omnicard.modes.v1', 'omnicard.analytics.v1', 'omnicard.firstRun.v1', 'omnicard.decks.v1', 'omnicard.daily.v1'];
   var RAW_KEYS = ['omnicard.lang', 'omnicard.bgm'];
   function checksum(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
   function envelope(data) {
