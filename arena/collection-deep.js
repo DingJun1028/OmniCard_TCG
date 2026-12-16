@@ -142,5 +142,6 @@ if(typeof renderCollection==='function'&&!renderCollection.__collDeep){
  renderCollection=function(){var r=origRender();render();return r};
  renderCollection.__collDeep=true}
 window.OmniCollectionDeep={analyze:analyze,render:render};
+var _codexSearchSc=document.createElement('script');_codexSearchSc.src='codex-search.js';document.head.appendChild(_codexSearchSc);
 render();
 })();
