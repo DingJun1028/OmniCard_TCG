@@ -26,7 +26,7 @@ ok(checkItchLogin('verified').status === 'pass', 'itch 人工驗證 pass');
 /* 真機 QA：無證據 not-run，證據齊 pass */
 ok(checkDeviceQa({}).status === 'not-run', 'QA 無證據 not-run');
 const full = {}; for (const s of QA_PLAN) full[s.id] = { file: `qa-shots/${s.id}-450x920.png`, bytes: 999,
-  geometry: { slot: { x: 0, y: 100, width: 450, height: 300 }, pair: { x: 0, y: 850, width: 450, height: 70 }, objectFit: 'contain' } };
+  geometry: { slot: { x: 0, y: 100, width: 450, height: 300 }, pair: { x: 0, y: 850, width: 450, height: 70 }, objectFit: 'contain', touchTarget: { x: 0, y: 100, width: 120, height: 48 }, labels: [{ id: 'etraps', rect: { x: 0, y: 300, width: 450, height: 16 }, fontSize: 11 }, { id: 'envzone', rect: { x: 0, y: 320, width: 450, height: 20 }, fontSize: 12 }] } };
 ok(checkDeviceQa(full).status === 'pass', 'QA 證據齊 pass');
 
 /* 星輝定版 */
