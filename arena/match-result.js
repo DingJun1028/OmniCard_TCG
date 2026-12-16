@@ -130,4 +130,5 @@ if(typeof newGame==='function'&&!newGame.__matchResult){var origNew=newGame;
   if(el)el.innerHTML='';return origNew(seed)};
  newGame.__matchResult=true}
 window.OmniMatchResult={analyze:analyze,render:render};
+var _carSc=document.createElement('script');_carSc.src='career.js';document.head.appendChild(_carSc);
 })();
