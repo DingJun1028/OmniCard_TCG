@@ -1,4 +1,4 @@
-// 星輝兌換模擬驗證（候選率，未定版——等 DingJun 裁決）
+// 星輝兌換模擬驗證（正典定版——DingJun 2026-12-16 裁決）
 // 現行實作：src/traps/traps.mjs STARLIGHT_COST=3 → 抽1＋主堡護盾+2（建議值）。
 // 本模組只量測候選率的取得頻率與價值，不改任何規則/數值。
 // 來源（卡面敘述）：EG01-010 流沙金字塔陷阱觸發星輝+1、EG01-016 日蝕逆轉觸發星輝+1、
@@ -20,7 +20,7 @@ export const STARLIGHT_SOURCES = [
   { id: 'EG01-016', name: '日蝕逆轉', gain: 1, copiesInHeliopolis: 1, story: '日蝕逆轉攻勢指向，蝕影邊緣凝成星輝。' },
   { id: 'OM01-003', name: '創世特派・全維度使徒荷米斯（覺醒）', gain: 2, copiesInHeliopolis: 0, story: '全維度使徒解除封鎖，星輝 +2 如航道重開。' },
 ];
-export const STARLIGHT_STORY = '星輝兌換：把截留的日光結晶送回主堡航道——抽 1 張新情報、航道護盾 +2；囤積則等太陽神之舟（EG01-013）以每點 2 點真實傷害全場審判。兌換率未定版，等 DingJun 裁決。';
+export const STARLIGHT_STORY = '星輝兌換：把截留的日光結晶送回主堡航道——抽 1 張新情報、航道護盾 +2；囤積則等太陽神之舟（EG01-013）以每點 2 點真實傷害全場審判。兌換率已定版（DingJun 2026-12-16 裁決）。';
 // 價值假設（明示，待真人數據校準）：抽1≈1.0、護盾1≈0.35、真傷1≈0.5（單位：卡差當量）
 export const STARLIGHT_VALUE = { draw: 1.0, shield: 0.35, trueDamage: 0.5 };
 export const candidateValue = (c) => c.draw * STARLIGHT_VALUE.draw + c.shield * STARLIGHT_VALUE.shield;
@@ -52,7 +52,7 @@ export function simulateStarlight({ seed = 20261216, games = 20000, ...opts } = 
     seed, games, avgStars: +avg.toFixed(3),
     zeroRate: +(gains.filter((g) => g === 0).length / games * 100).toFixed(2),
     candidates, boatValuePerStar: boatValuePerStar(),
-    verdict: '未定版：候選率僅供裁決，現行 3=抽1+盾+2 維持建議值',
+    verdict: '定版：3=抽1+盾+2（DingJun 2026-12-16 裁決）',
     story: STARLIGHT_STORY,
   };
 }
