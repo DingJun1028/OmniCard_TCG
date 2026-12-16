@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 測試＋syntax＋smoke 門檻
+        run: node tools/ci-gate.mjs
+  package:
+    name: package-itchio
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 打包 itch.io zip（manifest＋sha256）
+        run: node tools/package-itchio.mjs --out dist/omnicard-itchio-html.zip
+      - name: 驗證 zip
+        run: node tools/package-itchio.mjs --verify dist/omnicard-itchio-html.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omnicard-itchio-html
+          path: dist/omnicard-itchio-html.zip
+          if-no-files-found: error
