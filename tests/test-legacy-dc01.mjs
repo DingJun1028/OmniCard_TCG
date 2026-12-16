@@ -1,0 +1,24 @@
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { LEGACY_FORMAT, LEGACY_IDS, LEGACY_AWAKENING, LEGACY_STORY, validateLegacyDeck, isLegacyLegal, legacyEntry } from '../src/formats/legacy.mjs';
+import { DC01_DECKS } from '../src/decks/dc01-decks.mjs';
+let n=0; const ok=(c,m)=>{assert.ok(c,m);n++};
+ok(LEGACY_FORMAT.size===31&&LEGACY_IDS.length===31,'31 pool');
+ok(LEGACY_FORMAT.standardLegal===false&&LEGACY_FORMAT.bastionHp===25&&LEGACY_FORMAT.trapLimit===3&&LEGACY_FORMAT.secretArts===0,'rules');
+ok(LEGACY_AWAKENING.length===4,'awakening 4');
+for(const d of DC01_DECKS){const counts={};for(const[id,c]of Object.entries(d.main))counts['dc01:'+id]=c;
+ const v=validateLegacyDeck(counts);ok(v.ok,d.id+' legal: '+v.errors.join(';'));
+ ok(JSON.stringify(d.awakening)===JSON.stringify(LEGACY_AWAKENING),d.id+' awakening');
+ ok(d.side.length===6,d.id+' side 6');
+ const s=legacyEntry(d.id);ok(s&&s.story.includes('封緘')||s.story.includes('奉獻'),d.id+' story fused');}
+ok(LEGACY_STORY.length===4,'4 arcs');
+ok(!validateLegacyDeck({'dc01:DC01-001':3}).ok,'short deck rejected');
+ok(!validateLegacyDeck({'courier:DC01-001':3}).ok,'courier ns rejected');
+ok(!validateLegacyDeck({'dc01:DC01-005':1}).ok,'awakening in main rejected');
+ok(!validateLegacyDeck({'dc01:DC01-001':4}).ok,'cap rejected');
+ok(isLegacyLegal('dc01:DC01-031')&&!isLegacyLegal('DC01-032'),'legal bounds');
+const idx=readFileSync(new URL('../arena/index.html',import.meta.url),'utf8');
+const js=readFileSync(new URL('../arena/legacy-dc01.js',import.meta.url),'utf8');
+for(const s of ['legacy-dc01.js','legacybox','bformat','Legacy 經典','dc01:'])ok(idx.includes(s),'arena '+s);
+for(const s of ['OmniLegacy','startLegacy','奉獻','封緘'])ok(js.includes(s),'mirror '+s);
+console.log('test-legacy-dc01',n,'assertions PASS');

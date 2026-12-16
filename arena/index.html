@@ -612,7 +612,8 @@ body.panelopen #homebar{display:none}
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
 <label>預組 <select id="deck"><option value="">隨機組牌</option><option value="english-starter">CC01 英文入門 English Starter（30）</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option><option value="olympus-124">124 預組・奧林匹斯全神協同</option><option value="valhalla-124">124 預組・瓦爾哈拉諸神黃昏</option><option value="heliopolis-124">124 預組・赫利奧波利斯審判</option><option value="takamagahara-124">124 預組・高天原霓虹幕府</option></select></label>
 <button onclick="CAMP_STAGE=null;newGame();goBattlefield()">新對局</button> <button onclick="saveExport()">匯出全部存檔 JSON</button> <label>匯入存檔 <input type="file" id="saveimport" accept="application/json" onchange="saveImport(this)"></label></div>
-<div class="zone" id="panel-builder"><h2>牌組構建 Deck Builder（Standard 192）</h2>
+<div class="zone" id="legacybox"></div>
+<div class="zone" id="panel-builder"><h2>牌組構建 Deck Builder（Standard 192／Legacy DC01 31）</h2><label>賽制 <select id="bformat" aria-label="賽制" onchange="renderBuilder()"><option value="standard">Standard 競技 192</option><option value="legacy">Legacy 經典 DC01 31</option></select></label>
 <p style="font-size:12px">主牌組 30・同名上限 3・傳說上限 1・覺醒卡走獨立覺醒區。組滿合法後勾選「使用自訂牌組」，按上方「新對局」即以自訂牌組出戰（預組優先）。</p>
 <div class="brow"><label>牌組名 <input type="text" id="bname" maxlength="40" value="自訂牌組"></label>
 <label><input type="checkbox" id="buse"> 使用自訂牌組</label><span id="bstatus" role="status" aria-live="polite"></span></div>
@@ -631,7 +632,7 @@ body.panelopen #homebar{display:none}
 <div id="bpreview" role="status" aria-live="polite" style="font-size:12px"></div>
 <h3>目前牌組</h3><div id="bdeck"></div>
 <div class="brow"><input type="search" id="bq" placeholder="搜尋卡名／編號／類型／關鍵字" aria-label="搜尋卡牌" oninput="renderBuilder()" style="flex:1;min-width:160px">
-<select id="bpool" aria-label="卡池" onchange="renderBuilder()"><option value="">Standard 全部</option><option value="courier124">維度信使 124</option><option value="omnicard68">OmniCard 68</option></select>
+<select id="bpool" aria-label="卡池" onchange="renderBuilder()"><option value="">Standard 全部</option><option value="courier124">維度信使 124</option><option value="omnicard68">OmniCard 68</option><option value="dc01">Legacy DC01 31</option></select>
 <select id="bkw" aria-label="關鍵字" onchange="renderBuilder()"><option value="">關鍵字不限</option><option>速攻</option><option>先攻</option><option>嘲諷</option><option>貫穿</option><option>帷幕</option><option>飛行</option><option>隱匿</option><option>陷阱</option><option>全域環境</option></select>
 <select id="bcost" aria-label="費用上限" onchange="renderBuilder()"><option value="">費用不限</option><option value="1">≤1 費</option><option value="2">≤2 費</option><option value="3">≤3 費</option><option value="5">≤5 費</option></select></div>
 <div id="blist" aria-label="可構築卡牌"></div></div></section>
@@ -669,7 +670,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 
 <script src="save-store.js"></script>
 <script src="event-queue.js"></script>
-<script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script><script src="hero-awakening.js"></script><script src="affiliate-local.js"></script>
+<script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script><script src="hero-awakening.js"></script><script src="affiliate-local.js"></script><script src="legacy-dc01.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
@@ -919,11 +920,14 @@ function kind(c){return isEquipment(c)?'equipment':c.type.includes('陷阱')?'tr
 function newGame(seedOverride){GAME_SEED=(seedOverride===undefined||seedOverride===null?((Date.now()^Math.floor(Math.random()*4294967296))>>>0):(seedOverride>>>0));GAME_RNG=mulberry32(GAME_SEED);try{window.OmniSave?OmniSave.save('omnicard.replaySeed.v1',{version:1,seed:GAME_SEED,startedAt:new Date().toISOString()}):localStorage.setItem('omnicard.replaySeed.v1',JSON.stringify({version:1,seed:GAME_SEED}))}catch(e){}
 ENEMY_FX.token++;ENEMY_FX.active=false;ENEMY_FX.summary=[];document.body.classList.remove('enemyacting');enemyFxClose();pendingEquip=null;sel=-1;const preset=ALL_DECKS.find(x=>x.id===$('deck').value);
  if(preset){$('pool').value=preset.pool||'dc01';$('mode').value=preset.pool==='cc01'?'omnicard':'courier'}
- POOL=POOLS[$('pool').value];const r=RULES[$('mode').value];
+ POOL=POOLS[$('pool').value];let r=RULES[$('mode').value];
  const customDeck=!preset&&typeof customDeckCards==='function'?customDeckCards():null;
+ const legacyCustom=!!(customDeck&&document.getElementById('bformat')&&document.getElementById('bformat').value==='legacy');
+ if(legacyCustom){$('pool').value='dc01';$('mode').value='courier';POOL=POOLS.dc01;r=RULES.courier}
  const foeDeck=preset?(preset.pool==='cc01'?preset:preset.pool==='courier124'?COURIER124_DECKS[(COURIER124_DECKS.findIndex(x=>x.id===preset.id)+1)%COURIER124_DECKS.length]:(preset.id==='olympus-triad'?DC01_DECKS[1]:DC01_DECKS[0])):null;
  G={r,turn:1,winner:null,log:[],p:{hp:r.hp,shield:0,deck:customDeck||mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...(preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,shield:0,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...(foeDeck.pool==='courier124'?COURIER124_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null,envOwner:null,replaySeed:GAME_SEED,queueLog:[]};
- if(customDeck)log('自訂牌組出戰（Standard 合法 30 張）','Custom deck in play (Standard legal, 30 cards)');
+ if(legacyCustom){const aw=['DC01-005','DC01-012','DC01-018','DC01-025'];G.p.awakening=aw.map(id=>({...DC01_POOL.find(c=>c.id===id)}));G.e.awakening=aw.map(id=>({...DC01_POOL.find(c=>c.id===id)}));log('Legacy 經典賽制：DC01 31 獨立池・主堡 25／陷阱 3・覺醒區 4・無奧義——送達 vs 封緘','Legacy format: DC01 31 only, Bastion 25 / traps 3, awakening 4, no Secret Arts')}
+ if(customDeck)log(legacyCustom?'自訂牌組出戰（Legacy 合法 30 張）':'自訂牌組出戰（Standard 合法 30 張）',legacyCustom?'Custom deck in play (Legacy legal, 30 cards)':'Custom deck in play (Standard legal, 30 cards)');
  if(preset)log('預組：'+preset.name+'（主牌組 30）／對手預組：'+foeDeck.name+'；覺醒區 4：'+preset.awakening.join('、')+'；備牌 6：'+preset.side.join('、')+'（覺醒區可打出：本體在場＋付費姿態切換；備牌換入 BO3 待裁決）','Deck: '+(DECK_EN[preset.name]||preset.name)+' (main deck 30) / Opponent deck: '+(DECK_EN[foeDeck.name]||foeDeck.name)+'; Awakening zone 4: '+preset.awakening.join(', ')+'; Sideboard 6: '+preset.side.join(', ')+' (Awakening playable: base in play + pay for stance shift; sideboard swap BO3 pending ruling)');
  for(const pl of[G.p,G.e])for(let i=0;i<5;i++)pl.hand.push(pl.deck.pop());G.p.hand.forEach(c=>markSeen(c.id));$('dropbox').innerHTML='';
  if(r.secret){G.p.secret=pickSecret(COLL.unlockedRewards.includes('secret-art-select'),COLL.secretArtSelection);
@@ -2109,6 +2113,7 @@ var KEY='omnicard.decks.v1';
 var CAT=new Map();
 COURIER124_POOL.forEach(function(c){if(!String(c.type).includes('覺醒'))CAT.set('courier:'+c.id,Object.assign({},c,{pool:'courier124',gid:'courier:'+c.id}))});
 OMNI68_POOL.forEach(function(c){if(!String(c.type).includes('覺醒'))CAT.set('omni:'+c.id,Object.assign({},c,{pool:'omnicard68',gid:'omni:'+c.id}))});
+DC01_POOL.forEach(function(c){if(!String(c.type).includes('覺醒'))CAT.set('dc01:'+c.id,Object.assign({},c,{pool:'dc01',gid:'dc01:'+c.id}))});
 var counts={},slots={};
 try{var d=window.OmniSave?OmniSave.load(KEY):JSON.parse(localStorage.getItem(KEY));
  if(d&&d.version===1){counts=d.current||{};slots=d.slots||{};
@@ -2121,9 +2126,12 @@ function persist(){var data={version:1,current:counts,slots:slots,
 function cap(c){return(c.rarity==='L'||c.rarity==='legendary')?1:3}
 function total(){return Object.values(counts).reduce(function(s,n){return s+n},0)}
 function escB(s){return String(s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function bformat(){var s=document.getElementById('bformat');return s?s.value:'standard'}
 function validate(){var errs=[];if(total()!==30)errs.push('主牌組須 30 張（現 '+total()+'）');
  Object.keys(counts).forEach(function(gid){var c=CAT.get(gid);
-  if(!c)errs.push('未知卡牌 '+gid);else if(counts[gid]>cap(c))errs.push(c.name+' 超過上限 '+cap(c))});
+  if(!c)errs.push('未知卡牌 '+gid);else if(counts[gid]>cap(c))errs.push(c.name+' 超過上限 '+cap(c));
+  else if(bformat()==='legacy'&&c.pool!=='dc01')errs.push(c.name+' 非 Legacy DC01 31 合法池');
+  else if(bformat()!=='legacy'&&c.pool==='dc01')errs.push(c.name+' 為 Legacy 卡，非 Standard 合法池')});
  return{ok:!errs.length,errors:errs}}
 window.customDeckCards=function(){
  var use=document.getElementById('buse');if(!use||!use.checked)return null;
@@ -2181,7 +2189,7 @@ window.builderImport=function(){var inp=document.getElementById('bcode');var cod
  if(!d||d.v!==1||typeof d.main!=='object'||!d.main||Array.isArray(d.main))return fail('牌組碼格式不合法');
  var missing=[],illegal=[],known={},sum=0;
  Object.keys(d.main).forEach(function(gid){var n=d.main[gid];sum+=(Number.isInteger(n)?n:0);
-  if(!/^(courier|omni):[A-Za-z0-9-]+$/.test(gid)){illegal.push('不合法卡號 '+gid);return}
+  if(!/^(courier|omni|dc01):[A-Za-z0-9-]+$/.test(gid)){illegal.push('不合法卡號 '+gid);return}
   var c=CAT.get(gid);if(!c){missing.push(gid);return}
   if(!Number.isInteger(n)||n<1||n>cap(c)){illegal.push(c.name+' 張數不合法（上限 '+cap(c)+'）');return}
   known[gid]=n});
@@ -2207,7 +2215,7 @@ window.renderBuilder=function(){
  var pool=(document.getElementById('bpool')||{}).value||'';
  var mc=(document.getElementById('bcost')||{}).value;
  var kw=(document.getElementById('bkw')||{}).value||'';
- var cards=[...CAT.values()].filter(function(c){return!pool||c.pool===pool})
+ var cards=[...CAT.values()].filter(function(c){return bformat()==='legacy'?c.pool==='dc01':(c.pool!=='dc01'&&(!pool||c.pool===pool))})
   .filter(function(c){return mc===''||mc==null||(c.cost||0)<=+mc})
   .filter(function(c){return!kw||String(c.kw||'').includes(kw)})
   .filter(function(c){return!q||c.name.toLowerCase().includes(q)||c.gid.toLowerCase().includes(q)||String(c.type).includes(q)||String(c.kw||'').includes(q)})
@@ -2234,7 +2242,7 @@ window.renderBuilder=function(){
  document.getElementById('bstats').textContent='平均費用 '+(total()?(sum/total()).toFixed(2):'0')
   +'・類型 '+Object.keys(types).map(function(k){return k+' '+types[k]}).join('／');
  var v=validate(),st=document.getElementById('bstatus');
- st.innerHTML='<span class="'+(v.ok?'blegal':'billegal')+'">'+total()+'/30 '+(v.ok?'✓ Standard 合法':'✗ '+escB(v.errors[0]||''))+'</span>';
+ st.innerHTML='<span class="'+(v.ok?'blegal':'billegal')+'">'+total()+'/30 '+(v.ok?'✓ '+(bformat()==='legacy'?'Legacy 合法':'Standard 合法'):'✗ '+escB(v.errors[0]||''))+'</span>';
  var sel=document.getElementById('bslots'),cur=sel.value;
  sel.innerHTML=Object.keys(slots).map(function(name){
   return '<option value="'+escB(name)+'">'+escB(name)+'（'+Object.values(slots[name]).reduce(function(s,n){return s+n},0)+'/30）</option>'}).join('');
