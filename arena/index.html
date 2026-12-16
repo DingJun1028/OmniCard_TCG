@@ -544,7 +544,7 @@ body.panelopen #homebar{display:none}
 <div id="enemyfx" role="status" aria-live="polite"><span id="enemyfxtext"></span><button type="button" id="enemyfxspeed" onclick="enemyFxToggleSpeed()">⏩ 加速</button><button type="button" id="enemyfxskip" onclick="enemyFxSkip()">⏭ 跳過演出</button><button type="button" id="enemyfxclose" onclick="enemyFxClose()" aria-label="關閉敵方摘要">✕</button></div>
 <div id="attacktoken" aria-hidden="true" title="攻擊指示物">⚔</div><div id="turnbanner" aria-hidden="true"></div>
 </main>
-<section class="panel" id="panel-campaign" role="tabpanel" data-view="campaign" aria-hidden="true"><div class="zone"><div id="dailybox" aria-live="polite"></div></div><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
+<section class="panel" id="panel-campaign" role="tabpanel" data-view="campaign" aria-hidden="true"><div class="zone"><div id="dailybox" aria-live="polite"></div></div><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div><div id="campstory" style="font-size:13px;line-height:1.7;margin-top:8px"></div><button onclick="replayStory('pre')">📖 戰前劇情</button> <button onclick="replayStory('post')">🏁 戰後結語</button></div>
 </section>
 <section class="panel" id="panel-arts" role="tabpanel" data-view="arts" aria-hidden="true"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
@@ -655,6 +655,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 
 <script src="save-store.js"></script>
 <script src="event-queue.js"></script>
+<script src="story.js"></script>
 <script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){if(!confirm('匯入將覆寫本機存檔（舊存檔留備槽），確定？Import overwrites local saves.'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
@@ -1271,7 +1272,7 @@ function renderCampaign(){const sel=$('campaign');if(!sel)return;const cur=sel.v
  sel.innerHTML=CAMPAIGN_STAGES.map((s,i)=>`<option value="${s.id}" ${campUnlocked(i)?'':'disabled'}>${CAMP.cleared.includes(s.id)?'✓':campUnlocked(i)?'▶':'🔒'} ${starText(CAMP.stars[s.id]|0)} ${s.order}. [${stageArc(s)}] ${stageTitle(s)}${LANG==='en'?' (Enemy Core Bastion '+s.enemyHp+')':'（敵主堡 '+s.enemyHp+'）'}</option>`).join('');
  const nxt=CAMPAIGN_STAGES.find(s=>!CAMP.cleared.includes(s.id));sel.value=cur&&CAMPAIGN_STAGES.some(s=>s.id===cur)?cur:(nxt?nxt.id:CAMPAIGN_STAGES[33].id);
  $('campinfo').textContent=LANG==='en'?('Cleared '+CAMP.cleared.length+' / 34 · Stars '+campTotalStars()+' / 102 · Star reward cap: 2,040 shards + 34 packs (new stars only, no farming)'+(nxt?' · Next: '+stageTitle(nxt):' · All cleared!')):('已通關 '+CAMP.cleared.length+' / 34・星級 '+campTotalStars()+' / 102・星級獎勵上限：碎片 2,040＋卡包 34（只發新星、重打不刷）'+(nxt?'・下一關：'+nxt.title:'・全通關！'));campObj()}
-function campObj(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;const par=starPar(s);$('campobj').textContent=LANG==='en'?('Objective: '+stageObjText(s)+' | Stars: '+starText(CAMP.stars[s.id]|0)+' (1 clear, +1 Core Bastion ≥ half, +1 within '+par+' turns) | Reward: +20 shards per new star, first 3★ +1 pack (cap 2,040 shards + 34 packs total), plus unlock/drop | Source: '+(s.source.startsWith('docs/')?s.source:'Novel Complete Collection, Part 6 (25 installments, Google Docs, 2026-12-14)')):('目標：'+s.objective+'｜星級：'+starText(CAMP.stars[s.id]|0)+'（通關1★・主堡≥半血+1★・'+par+'回合內+1★）｜獎勵：每顆新星碎片+20、首次3★卡包+1（總上限碎片 2,040＋卡包 34），另解鎖下一關＋收藏掉落｜來源：'+s.source)}
+function campObj(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;const par=starPar(s);$('campobj').textContent=LANG==='en'?('Objective: '+stageObjText(s)+' | Stars: '+starText(CAMP.stars[s.id]|0)+' (1 clear, +1 Core Bastion ≥ half, +1 within '+par+' turns) | Reward: +20 shards per new star, first 3★ +1 pack (cap 2,040 shards + 34 packs total), plus unlock/drop | Source: '+(s.source.startsWith('docs/')?s.source:'Novel Complete Collection, Part 6 (25 installments, Google Docs, 2026-12-14)')):('目標：'+s.objective+'｜星級：'+starText(CAMP.stars[s.id]|0)+'（通關1★・主堡≥半血+1★・'+par+'回合內+1★）｜獎勵：每顆新星碎片+20、首次3★卡包+1（總上限碎片 2,040＋卡包 34），另解鎖下一關＋收藏掉落｜來源：'+s.source);renderCampStory(s)}
 function startCampaign(){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(!s)return;startDialogue(s,'pre',true,()=>beginCampaign(s))}
 function beginCampaign(s){
  $('pool').value=s.pool;$('mode').value=s.mode;$('deck').value=s.deck||'';CAMP_STAGE=s;newGame();goBattlefield();
@@ -1291,6 +1292,13 @@ function campaignOnEnd(win){if(!CAMP_STAGE)return;const s=CAMP_STAGE;CAMP_STAGE=
   log(msg,msgEn);rpgSave()}
  campSave();renderCampaign();startDialogue(s,'post',win,null)}
 
+/* 史詩劇情（同步 src/campaign/story.mjs；docs/EPIC-STORY.md）：關卡面板可讀，呈現層 only */
+function stageStory(s){return (window.OmniStory&&OmniStory.stages[s.id])||null}
+function renderCampStory(s){const e=stageStory(s),el=$('campstory');if(!el)return;if(!e){el.textContent='';return}
+ el.innerHTML='<b>📖 '+s.title+'</b> <small>'+e.titleEn+'</small><br><small>'+e.act+'・信物：'+e.token+'</small><br>'+e.synopsis+
+ '<br><b>機制融合：'+e.mechanic.keyword+'</b> — '+e.mechanic.card+'：'+e.mechanic.fn+
+ '<br><small>卡牌引用：'+e.cards.join('、')+'｜小說出處：'+e.source+'</small>'}
+function replayStory(phase){const s=CAMPAIGN_STAGES.find(x=>x.id===$('campaign').value);if(s)startDialogue(s,phase,true,null)}
 $('campaign').onchange=campObj;renderCampaign();
 /* RPG/ARPG/AVG/SLG/放置（同步 src/rpg/rpg.mjs；存 omnicard.rpg.v1，相容收藏，不改平衡） */
 const RPG_KEY='omnicard.rpg.v1';
@@ -1436,6 +1444,23 @@ const CAST={hermes:{name:'荷米斯',cardId:'DC01-001'},athena:{name:'雅典娜'
 function castForStage(stage){const t=stage.title+stage.mechanic;
  return t.includes('雅典娜')||t.includes('鐵壁')?'athena':t.includes('阿波羅')||t.includes('日珥')?'apollo':t.includes('黑帝斯')||t.includes('冥河')?'hades':'hermes'}
 function buildDialogue(stage,phase,win){const ally=castForStage(stage),A=CAST[ally],H=CAST.hermes;
+ const story=stageStory(stage);
+ if(story){const lines=(phase==='pre'?story.pre:(win?story.postWin:story.postLose)).map(l=>({speaker:l[0],cardId:l[1],text:l[2]}));
+  if(phase==='pre'){const n=lines.length;lines.push({speaker:A.name,cardId:A.cardId,text:'本章機制：'+story.mechanic.keyword+'——'+story.mechanic.fn+'。信使，你打算怎麼送達？',choices:[
+   {label:'正面突破（好感＋1）',next:n+1,effect:{affinity:ally,xp:10}},
+   {label:'先偵查再行動（碎片＋15）',next:n+2,effect:{shards:15}},
+   {label:'奉獻換取神器（XP＋20）',next:n+3,effect:{xp:20}}]},
+   {speaker:A.name,cardId:A.cardId,text:'好氣魄。主堡在你身後，別讓封緘得逞。',end:true},
+   {speaker:H.name,cardId:H.cardId,text:'偵查完畢，敵方佈陣已標記。準備開戰。',end:true},
+   {speaker:CAST.key.name,cardId:CAST.key.cardId,text:'奉獻已受理。神器之光與你同行。',end:true})}
+  else{const n=lines.length;lines.push({speaker:H.name,cardId:H.cardId,text:win?'下一封信已經在路上了。要先整理收藏，還是繼續前進？':'復盤剛才的對局，調整牌組再來。',choices:win?[
+   {label:'整理收藏（碎片＋20）',next:n+1,effect:{shards:20}},
+   {label:'繼續前進（XP＋30）',next:n+2,effect:{xp:30}}]:[
+   {label:'復盤學習（XP＋15）',next:n+1,effect:{xp:15}},
+   {label:'立刻重試',next:n+2,effect:{}}]},
+   {speaker:H.name,cardId:H.cardId,text:win?'收藏冊又厚了一頁。':'每一次退回，都是下一次送達的座標。',end:true},
+   {speaker:A.name,cardId:A.cardId,text:win?'維度之間，下一站見。':'好，再送一次！',end:true})}
+  return lines}
  if(phase==='pre')return[
   {speaker:H.name,cardId:H.cardId,text:'「'+stage.title+'」——信件已封緘，前方就是戰場。目標：'+stage.objective},
   {speaker:A.name,cardId:A.cardId,text:'本章機制：'+stage.mechanic+'。信使，你打算怎麼送達？',choices:[
