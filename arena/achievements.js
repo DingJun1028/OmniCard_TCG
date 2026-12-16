@@ -111,4 +111,5 @@ if(typeof settle==='function'&&!settle.__achieve){var origSettle=settle;
  settle.__achieve=true}
 window.OmniAchievements={analyze:analyze,render:render};
 render();
+var _collDeepSc=document.createElement('script');_collDeepSc.src='collection-deep.js';document.head.appendChild(_collDeepSc);
 })();
