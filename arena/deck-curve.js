@@ -95,4 +95,5 @@ if(typeof window.renderBuilder==='function'&&!window.renderBuilder.__deckCurve){
   if(window.OmniDeckId&&typeof OmniDeckId.render==='function')OmniDeckId.render();return r};
  window.renderBuilder.__deckCurve=true}
 render();
+var _mrSc=document.createElement('script');_mrSc.src='match-result.js';document.head.appendChild(_mrSc);
 })();
