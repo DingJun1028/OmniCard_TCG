@@ -1692,9 +1692,13 @@ function ctx(){var pool=document.getElementById('pool'),mode=document.getElement
 function track(event,extra){if(EVENTS.indexOf(event)<0)return;
  var e=Object.assign({t:now(),e:event},ctx(),extra||{});
  S.events.push(e);if(S.events.length>CAP)S.events=S.events.slice(-CAP);S.lastSeen=e.t;save();renderBox()}
+function funnel(counts){var stages=['page_view','play_start','match_start','match_complete','share_click'],prev=null;
+ return stages.map(function(stage){var count=counts[stage]||0;
+  var rate=prev===null?null:(prev?Math.round(count/prev*1000)/10:0);prev=count;
+  return{stage:stage,count:count,rateFromPrev:rate}})}
 function summary(){var counts={};EVENTS.forEach(function(e){counts[e]=0});
  S.events.forEach(function(e){if(counts[e.e]!=null)counts[e.e]++});
- return{version:VERSION,visits:S.visits,refFirst:S.refFirst,refLast:S.refLast,firstSeen:S.firstSeen,lastSeen:S.lastSeen,counts:counts,events:S.events.length}}
+ return{version:VERSION,visits:S.visits,refFirst:S.refFirst,refLast:S.refLast,firstSeen:S.firstSeen,lastSeen:S.lastSeen,counts:counts,funnel:funnel(counts),events:S.events.length}}
 function feedbackUrl(){var c=ctx();
  var body=['## 回饋 Feedback','- 分類 Category: bug / 平衡 balance / 介面 UI / 教學 tutorial / 其他 other（請圈選）',
  '- 嚴重度 Severity: P0 無法遊玩 / P1 明顯問題 / P2 建議（請圈選）','- 發生什麼 What happened:','- 預期 Expected:','- 重現步驟 Steps:',
@@ -1703,7 +1707,7 @@ function feedbackUrl(){var c=ctx();
  '回放步數 Replay steps: '+((typeof REPLAY!=='undefined'&&REPLAY)?REPLAY.length:0)].join('\n');
  return 'https://github.com/DingJun1028/OmniCard_TCG/issues/new?title='+encodeURIComponent('[回饋] ')+'&body='+encodeURIComponent(body)}
 function openFeedback(){track('feedback_click');window.open(feedbackUrl(),'_blank','noopener')}
-function exportData(){var blob=new Blob([JSON.stringify({summary:summary(),events:S.events},null,2)],{type:'application/json'});
+function exportData(){var blob=new Blob([JSON.stringify({voluntary:true,note:'玩家自願匯出；未自動上傳。Voluntary export; never auto-uploaded.',summary:summary(),funnel:summary().funnel,events:S.events},null,2)],{type:'application/json'});
  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='omnicard-analytics.json';a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
 function copySummary(){var text=JSON.stringify(summary(),null,2);
@@ -1715,7 +1719,9 @@ function renderBox(){var box=document.getElementById('analyticsbox');if(!box)ret
  box.querySelector('[data-analytics-summary]').textContent=
   '造訪 Visits '+s.visits+'・渠道 Ref '+s.refFirst+'→'+s.refLast+'・事件 Events '+s.events+
   '・開局 Matches '+s.counts.match_start+'・完成 Completed '+s.counts.match_complete+
-  '・教學 Tutorial '+s.counts.tutorial_complete+'・回饋 Feedback '+s.counts.feedback_click}
+  '・教學 Tutorial '+s.counts.tutorial_complete+'・回饋 Feedback '+s.counts.feedback_click+
+  '・分享 Share '+s.counts.share_click+'｜漏斗 Funnel '+s.funnel.map(function(f){
+   return f.stage+' '+f.count+(f.rateFromPrev===null?'':' ('+f.rateFromPrev+'%)')}).join(' → ')}
 var bar=document.getElementById('topbar');
 if(bar){var fb=document.createElement('button');fb.id='feedbackbtn';fb.type='button';
  fb.textContent='💬 回饋';fb.setAttribute('aria-label','回饋 Feedback');fb.onclick=openFeedback;bar.appendChild(fb)}
@@ -2105,12 +2111,17 @@ function deckCode(){try{var d=window.OmniSave?OmniSave.load('omnicard.decks.v1')
  if(sum!==30)return '';
  return 'OMNI-DECK-1.'+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,name:String(d.name||'自訂牌組').slice(0,40),main:main})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }catch(e){return ''}}
-function payload(win){var u=new URL(location.href);u.searchParams.set('ref','share');u.hash='';
+function payload(win){var code=deckCode(),seed=(typeof G!=='undefined'&&G&&Number.isInteger(G.replaySeed))?G.replaySeed>>>0:null;
+ var u=new URL(location.href);u.searchParams.set('ref','share');
+ if(seed===null)u.searchParams.delete('challenge');else u.searchParams.set('challenge',String(seed));
+ if(code)u.searchParams.set('deck',code);else u.searchParams.delete('deck');
+ u.hash='';
  return{win:!!win,turn:Math.max(1,G.turn||1),pHp:Math.max(0,G.p.hp),eHp:Math.max(0,G.e.hp),
-  pSh:Math.max(0,G.p.shield||0),eSh:Math.max(0,G.e.shield||0),code:deckCode(),url:u.toString()}}
+  pSh:Math.max(0,G.p.shield||0),eSh:Math.max(0,G.e.shield||0),code:code,seed:seed,url:u.toString()}}
 function lines(p){var L=['萬能卡牌 TCG・維度信使',p.win?'🏆 勝利 Victory':'敗北 Defeat','回合 Turn '+p.turn,
  '我方主堡 Core Bastion '+p.pHp+(p.pSh?'（護盾 Shield +'+p.pSh+'）':''),
  '敵方主堡 Enemy Bastion '+p.eHp+(p.eSh?'（護盾 Shield +'+p.eSh+'）':'')];
+ if(p.seed!==null&&p.seed!==undefined)L.push('挑戰種子 Challenge seed：'+p.seed+'（同種子開局）');
  if(p.code)L.push('牌組碼 Deck code：'+p.code);L.push(p.url);return L}
 function wrap(x,text,maxW){var out=[],cur='';String(text).split('').forEach(function(ch){
  if(x.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch});if(cur)out.push(cur);return out}
@@ -2130,7 +2141,9 @@ window.drawShareCard=function(p){var c=document.createElement('canvas');c.width=
  x.font='52px "Microsoft JhengHei",sans-serif';
  x.fillText('我方主堡 '+p.pHp+(p.pSh?'　護盾 +'+p.pSh:''),540,740);
  x.fillText('敵方主堡 '+p.eHp+(p.eSh?'　護盾 +'+p.eSh:''),540,830);
- var y=960;x.font='34px monospace';x.fillStyle='#67e8f9';
+ var y=920;x.font='40px "Microsoft JhengHei",sans-serif';x.fillStyle='#f5d67b';
+ if(p.seed!==null&&p.seed!==undefined){x.fillText('⚔ 挑戰種子 Challenge '+p.seed,540,y);y+=58}
+ x.font='34px monospace';x.fillStyle='#67e8f9';
  if(p.code){wrap(x,'牌組碼 '+p.code,920).slice(0,4).forEach(function(l){x.fillText(l,540,y);y+=46});y+=18}
  x.font='36px "Microsoft JhengHei",sans-serif';x.fillStyle='#f5d67b';
  wrap(x,p.url,920).slice(0,3).forEach(function(l){x.fillText(l,540,y);y+=48});
@@ -2157,6 +2170,23 @@ if(typeof settle==='function'){var _settleShare=settle;
    if(b)b.innerHTML='<button type="button" onclick="shareResultCard()">📸 分享結算卡</button>'}}}
 if(typeof newGame==='function'){var _newGameShare=newGame;
  newGame=function(seed){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare(seed)}}
+/* 挑戰連結落地：?ref=share&challenge=<seed>&deck=<OMNI-DECK-1.…> */
+try{var q=new URLSearchParams(location.search),rawSeed=q.get('challenge'),rawDeck=q.get('deck')||'';
+ var seedOk=rawSeed!==null&&/^\d+$/.test(rawSeed)&&Number(rawSeed)<=4294967295;
+ var deckOk=/^OMNI-DECK-1\.[A-Za-z0-9_-]+$/.test(rawDeck);
+ if(seedOk||deckOk){var box=document.getElementById('sharebox');
+  if(box){box.innerHTML='<span>⚔ 收到挑戰 Challenge'+(seedOk?'・種子 Seed '+Number(rawSeed):'')+
+   (deckOk?'・附牌組碼 Deck code':'')+'</span> '+
+   (seedOk?'<button type="button" id="acceptChallenge">接受挑戰 Accept</button> ':'')+
+   (deckOk?'<button type="button" id="previewChallengeDeck">預覽挑戰牌組 Preview deck</button>':'');
+   var ab=document.getElementById('acceptChallenge');
+   if(ab)ab.onclick=function(){if(window.OmniAnalytics)OmniAnalytics.track('share_click',{kind:'challenge_accept'});
+    if(typeof goBattlefield==='function')goBattlefield();newGame(Number(rawSeed)>>>0);
+    if(typeof toast==='function')toast('挑戰開始：同種子開局 Challenge started')};
+   var pb=document.getElementById('previewChallengeDeck');
+   if(pb)pb.onclick=function(){var inp=document.getElementById('bcode');if(inp)inp.value=rawDeck;
+    if(typeof showPanel==='function')showPanel('panel-settings',document.querySelector('#bottomnav button[data-view="settings"]'));
+    if(typeof builderImport==='function')builderImport()};}}}catch(e){}
 })();
 </script>
 
