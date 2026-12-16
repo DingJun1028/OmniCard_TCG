@@ -498,6 +498,28 @@ body.panelopen #homebar{display:none}
 #homeDaily.done .dot{color:#7CFC9A}
 @media (max-width:767px){body.home-on #battlefield{height:calc(100dvh - 56px - 158px - var(--nav-h) - var(--safe-b) - 6px)}}
 @media (prefers-reduced-motion:reduce){#homebar{box-shadow:none}}
+
+/* === 戰場資訊分層 2026-12-16（專家#2，呈現層 only）===
+   第一層固定可讀：主堡生命圓徽＋護盾/星輝/CPU 藥丸標籤；
+   第二層威脅標籤：可攻擊/疲勞/嘲諷/隱匿/飛行/先攻/護甲/凍結/淹沒 圖示+短字；
+   第三層陷阱/環境：圖示晶片（敵陷阱只露數量不露名）。圖片 contain 不變形。 */
+.bastionchip{display:inline-flex;align-items:center;gap:2px;min-height:26px;padding:2px 9px;border-radius:999px;border:1px solid rgba(212,175,55,.55);background:rgba(11,15,38,.85);font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.bastionchip.cpu{border-color:rgba(1,238,253,.6);color:var(--cyan,#01eefd)}
+#battlefield .zone h2 .lbl{font-size:11px;color:var(--muted,#9fb4ff);font-weight:700}
+.utags{display:none}
+#eunits .utags,#punits .utags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:3px;min-height:18px}
+.utag{display:inline-flex;align-items:center;gap:1px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.5;border:1px solid rgba(255,255,255,.25);background:rgba(5,7,15,.78);color:#e8ecff;white-space:nowrap}
+.utag.atkready{border-color:var(--gold);color:#ffd76a}
+.utag.threat{border-color:#f87171;color:#ffb3b3}
+.utag.taunt{border-color:#7c5cd6;color:#c4b5fd}
+.utag.dim{opacity:.65;font-weight:600}
+#eunits .card.threat{box-shadow:0 0 0 2px rgba(248,113,113,.8),0 0 14px rgba(248,113,113,.45)}
+.zonechips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+.zonechip{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(124,92,214,.65);background:rgba(42,20,64,.85);color:#e3d7ff;white-space:nowrap}
+.zonechip.env{border-color:rgba(212,175,55,.7);background:rgba(60,44,8,.85);color:#ffe9a3}
+.zonechip.none{border-color:rgba(255,255,255,.14);background:transparent;color:var(--faint,#8b93b8);font-weight:600}
+#env{font-size:13px}
+@media (prefers-reduced-motion:reduce){#eunits .card.threat{box-shadow:0 0 0 2px rgba(248,113,113,.8)}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
@@ -511,9 +533,9 @@ body.panelopen #homebar{display:none}
 <button type="button" id="homeCollection" onclick="homeGo('panel-collection','collection')">📖 收藏<small>圖鑑・獎勵</small></button>
 </div></section>
 <main id="battlefield" role="tabpanel" data-view="battlefield">
-<div class="zone foe"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span id="eshield" aria-label="對手主堡護盾"></span> 星輝 <span id="estarlight">0</span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span> <span id="ehandbacks" aria-hidden="true"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
+<div class="zone foe"><h2><span class="lbl">對手主堡</span> <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span class="bastionchip" id="eshield" aria-label="對手主堡護盾"></span> <span class="bastionchip" aria-label="對手星輝">✦<span id="estarlight">0</span></span> <span class="lbl">牌組 <span id="edeck"></span>・手牌 <span id="ehand"></span></span> <span id="ehandbacks" aria-hidden="true"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
 <div class="zone" id="envzone"><h2>環境（全場共用）</h2><div id="env">無</div></div>
-<div class="zone me"><h2>我方 主堡 <span class="hp" id="php" aria-label="我方主堡生命">30</span> <span id="pshield" aria-label="我方主堡護盾"></span> 星輝 <span id="pstarlight">0</span> 費用 CPU <span id="cpu"></span> <span id="cpupips" aria-hidden="true"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
+<div class="zone me"><h2><span class="lbl">我方主堡</span> <span class="hp" id="php" aria-label="我方主堡生命">30</span> <span class="bastionchip" id="pshield" aria-label="我方主堡護盾"></span> <span class="bastionchip" aria-label="我方星輝">✦<span id="pstarlight">0</span></span> <span class="bastionchip cpu" aria-label="費用 CPU">CPU <span id="cpu"></span></span> <span id="cpupips" aria-hidden="true"></span> <span class="lbl">牌組 <span id="pdeck"></span></span></h2><div id="punits"></div><div id="ptraps"></div></div>
 <div class="zone" id="handzone"><h2>手牌（點選打出；裝備點選後再點友方單位裝上；選單位後點敵單位/主堡攻擊）</h2><div id="mulliganbar" role="group" aria-label="起手調度 Mulligan"><span id="mulligantxt"></span><button type="button" onclick="confirmMulligan()" id="mulliganbtn">確認調度</button></div><div id="hand"></div></div>
 
 <div id="attackrow"><button id="attackbtn" disabled onclick="attackBastion()">攻擊主堡</button> <button id="moveleftbtn" onclick="moveSelected(-1)">◀ 移動</button> <button id="moverightbtn" onclick="moveSelected(1)">移動 ▶</button> <button id="starlightbtn" onclick="spendStarlightUi()">星輝兌換（3）</button> <span id="mytitle"></span>
@@ -1066,21 +1088,38 @@ function playSecretArt(who='p'){if(!G||G.winner||(who==='p'&&ENEMY_FX.active))re
   log(a.name+'：'+a.rules+'（奧義移出對局）',SECRET_ART_EN[a.id].name+': '+SECRET_ART_EN[a.id].rules+' (Secret Art removed from the game)')});
  if(who==='p'){if(!COLL.secretArtsUsed.includes(a.id))COLL.secretArtsUsed.push(a.id);collSave()}
  render()}
+function unitTags(c,extra=''){const en=LANG==='en',kw=String(c.kw||''),tags=[];
+ const T=(cls,zh,en2)=>tags.push('<span class="utag '+cls+'">'+(en?en2:zh)+'</span>');
+ if(extra.includes('ready'))T('atkready','⚔ 可攻擊','⚔ Ready');
+ if(extra.includes('threat'))T('threat','⚠ 威脅','⚠ Threat');
+ if(c.sick&&kind(c)==='unit')T('dim','💤 疲勞','💤 Exhausted');
+ else if(c.atkd&&kind(c)==='unit')T('dim','✓ 已攻擊','✓ Attacked');
+ if(kw.includes('嘲諷'))T('taunt','🛡 嘲諷','🛡 Taunt');
+ if(kw.includes('隱匿'))T('','👁 隱匿','👁 Stealth');
+ if(kw.includes('飛行'))T('','🪽 飛行','🪽 Flying');
+ if(kw.includes('先攻'))T('','⚡ 先攻','⚡ First Strike');
+ if(kw.includes('速攻'))T('','💨 速攻','💨 Haste');
+ if(kw.includes('貫穿'))T('','🏹 貫穿','🏹 Pierce');
+ if(c.armor)T('','⛨ 護甲'+c.armor,'⛨ Armor '+c.armor);
+ if(c.frozen)T('threat','❄ 凍結','❄ Frozen');
+ if(c.submerged)T('threat','🌊 淹沒','🌊 Submerged');
+ if(c.awakened)T('atkready','✦ 覺醒','✦ Awakened');
+ return tags.length?'<span class="utags">'+tags.join('')+'</span>':''}
 function cardHtml(c,onclick,extra='',style=''){const d=disp(c),en=LANG==='en';
  const stat=kind(c)==='equipment'?('+'+equipMods(c).atk+'/+' +equipMods(c).hp)
   :kind(c)==='junaikey'?(en?'Loyalty ':'忠誠 ')+(c.curHp??c.hp)
   :effAtk(c)+'/'+(c.curHp??c.hp)+(c.equipment&&equipList(c).length?tr('（上限 '+effMaxHp(c)+'）',' (max '+effMaxHp(c)+')'):'');
  const eq=c.equipment&&equipList(c).length?'<br>'+(en?'Equipped: ':'裝備：')+equipList(c).map(x=>dispName(x)).join(en?', ':'、'):'';
  const _ba=kind(c)==='equipment'?'+'+equipMods(c).atk:effAtk(c),_bh=kind(c)==='equipment'?'+'+equipMods(c).hp:(c.curHp??c.hp);
- return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}"${style?` style="${style}"`:''} onclick="${onclick}" title="${d.text.replace(/"/g,'&quot;')}"><span class="badge atk">${_ba}</span><span class="badge hp2">${_bh}</span>${cardImg(c)}<b>${d.name}</b><span class="cmeta">${d.type} <span class="cost">${en?'Cost':'費'}${effCost(c)}</span>${c.sealed?(en?' (Seal +2)':'（封緘+2）'):''} ${stat}${c.armor?(en?' Armor':' 護甲')+c.armor:''}${c.awakened?(en?' Awakened':' 覺醒'):''}${c.submerged?(en?' 🌊Submerged':' 🌊淹沒'):''} ${c.rarity}</span><span class="ckw">${d.kw}</span><span class="ctext">${d.text.slice(0,en?90:40)}</span>${eq}</span>`}
-function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('eshield').textContent='🛡'+(G.e.shield||0);$('pshield').textContent='🛡'+(G.p.shield||0);const _ab=$('attackbtn');if(_ab)_ab.disabled=!(sel>=0&&G.p.units[sel]&&!G.p.units[sel].sick&&!G.p.units[sel].atkd&&kind(G.p.units[sel])!=='junaikey'&&!G.winner);$('edeck').textContent=G.e.deck.length;
+ return `<span class="card ${kind(c)==='trap'?'trap':''} ${extra}"${style?` style="${style}"`:''} onclick="${onclick}" title="${d.text.replace(/"/g,'&quot;')}"><span class="badge atk">${_ba}</span><span class="badge hp2">${_bh}</span>${cardImg(c)}<b>${d.name}</b><span class="cmeta">${d.type} <span class="cost">${en?'Cost':'費'}${effCost(c)}</span>${c.sealed?(en?' (Seal +2)':'（封緘+2）'):''} ${stat}${c.armor?(en?' Armor':' 護甲')+c.armor:''}${c.awakened?(en?' Awakened':' 覺醒'):''}${c.submerged?(en?' 🌊Submerged':' 🌊淹沒'):''} ${c.rarity}</span><span class="ckw">${d.kw}</span>${unitTags(c,extra)}<span class="ctext">${d.text.slice(0,en?90:40)}</span>${eq}</span>`}
+function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('eshield').textContent='🛡'+(G.e.shield||0);$('pshield').textContent='🛡'+(G.p.shield||0);$('ehp').setAttribute('aria-label',tr('對手主堡生命 ','Enemy Core Bastion HP ')+G.e.hp);$('php').setAttribute('aria-label',tr('我方主堡生命 ','Your Core Bastion HP ')+G.p.hp);$('eshield').setAttribute('aria-label',tr('對手主堡護盾 ','Enemy Shield ')+(G.e.shield||0));$('pshield').setAttribute('aria-label',tr('我方主堡護盾 ','Your Shield ')+(G.p.shield||0));const _ab=$('attackbtn');if(_ab)_ab.disabled=!(sel>=0&&G.p.units[sel]&&!G.p.units[sel].sick&&!G.p.units[sel].atkd&&kind(G.p.units[sel])!=='junaikey'&&!G.winner);$('edeck').textContent=G.e.deck.length;
  $('estarlight').textContent=G.e.starlight||0;$('pstarlight').textContent=G.p.starlight||0;const _su=sel>=0?G.p.units[sel]:null;for(const _id of['moveleftbtn','moverightbtn']){const _b=$(_id);if(_b){_b.disabled=!(_su&&!_su.submerged&&!_su.movedThisTurn&&G.p.units.length>=2&&!G.winner);_b.textContent=(_id==='moveleftbtn'?'◀ ':'')+tr('移動','Move')+(_id==='moverightbtn'?' ▶':'')}}const _sb=$('starlightbtn');if(_sb){_sb.disabled=!((G.p.starlight||0)>=3&&!G.winner);_sb.textContent=tr('星輝兌換（3→抽1＋護盾2）','Starlight (3→draw+2 Shield)')}$('ehand').textContent=G.e.hand.length;$('pdeck').textContent=G.p.deck.length;$('cpu').textContent=G.p.cpu+'/'+G.p.cpuMax;
  $('status').textContent=G.winner?winnerText(G.winner):tr('第 '+G.turn+' 回合','Turn '+G.turn);
- $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`)).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
- $('etraps').textContent=tr('陷阱區 ','Trap zone ')+G.e.traps.length+'/'+G.r.trap;
+ $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`,(!c.sick&&kind(c)==='unit'&&!G.winner?'threat':''))).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
+ $('etraps').innerHTML='<span class="zonechips"><span class="zonechip'+(G.e.traps.length?'':' none')+'">🪤 '+tr('敵陷阱 ','Enemy traps ')+G.e.traps.length+'/'+G.r.trap+(G.e.traps.length?tr('（暗置）',' (set)'):'')+'</span></span>';
  $('punits').innerHTML=G.p.units.map((c,i)=>cardHtml(c,`equipTarget(${i})`,(sel===i||pendingEquip!=null?'sel ':'')+(!c.sick&&!c.atkd&&kind(c)==='unit'&&!G.winner?'ready':''))+(c.sick?tr(' 疲勞',' Exhausted'):'')).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
- $('ptraps').innerHTML=tr('陷阱區 ','Trap zone ')+G.p.traps.map(c=>dispName(c)).join(tr('、',', '))+' ('+G.p.traps.length+'/'+G.r.trap+')';
- $('env').textContent=G.env?dispName(G.env)+(LANG==='en'?(G.envOwner==='e'?' (Opponent)':' (You)'):(G.envOwner==='e'?'（對手）':'（我方）')):(LANG==='en'?'None':'無');
+ $('ptraps').innerHTML='<span class="zonechips"><span class="zonechip'+(G.p.traps.length?'':' none')+'">🪤 '+tr('我方陷阱 ','Your traps ')+G.p.traps.length+'/'+G.r.trap+'</span>'+G.p.traps.map(c=>'<span class="zonechip">'+dispName(c)+'</span>').join('')+'</span>';
+ $('env').innerHTML=G.env?'<span class="zonechips"><span class="zonechip env">🌍 '+tr('環境 ','Env ')+dispName(G.env)+(LANG==='en'?(G.envOwner==='e'?' · Opponent':' · You'):(G.envOwner==='e'?'・對手':'・我方'))+'</span></span>':'<span class="zonechips"><span class="zonechip none">🌍 '+tr('環境 無','No environment')+'</span></span>';
  const _mull=!!(G.mulligan&&G.mulligan.pending);
  $('hand').innerHTML=G.p.hand.map((c,i)=>_mull?cardHtml(c,`toggleMulligan(${i})`,G.mulligan.sel.has(i)?'mullsel ':'',`--i:${i};--n:${G.p.hand.length}`):cardHtml(c,`play(${i})`,(pendingEquip===i?'sel ':'')+((G.p.handLocked||effCost(c)>G.p.cpu)?'unaffordable':''),`--i:${i};--n:${G.p.hand.length}`)).join('');
  const _mb=$('mulliganbar');if(_mb){_mb.classList.toggle('on',_mull);if(_mull){$('mulligantxt').textContent=tr('起手調度：已標記換掉 '+G.mulligan.sel.size+' 張（點選手牌切換）','Mulligan: '+G.mulligan.sel.size+' marked to replace (tap cards to toggle)');$('mulliganbtn').textContent=G.mulligan.sel.size?tr('確認調度（換 '+G.mulligan.sel.size+' 張）','Confirm (replace '+G.mulligan.sel.size+')'):tr('保留起手牌，開始','Keep hand, start');$('status').textContent=tr('起手調度中','Mulligan')}}const _et=$('endturn');if(_et)_et.disabled=_mull||ENEMY_FX.active;if(ENEMY_FX.active)$('status').textContent=tr('敵方行動中…','Opponent acting…');
