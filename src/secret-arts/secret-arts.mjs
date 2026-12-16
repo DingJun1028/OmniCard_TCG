@@ -47,3 +47,18 @@ export function secretArtCondition(art,state){
   if(art.id==='ART-6' && state.loyalty<5) return {ok:false,reason:'六式須 JunAiKey 忠誠度 5 以上'};
   return {ok:true,reason:''};
 }
+
+// 萬能元鑰核心 OMNI-CORE-01 [+1] 檢索一張奧義卡（卡面敘述，劇情：母牌轉動，
+// 六式奧義自創世中樞的封緘庫中被點名送達；[-X] 奉獻換取神器、[-10] 萬能終結不變）。
+// 每回合限 1 次（忠誠能力通則）；忠誠 +1 後自六式檢索 1 式為持有奧義（取代未打出的
+// 隨機/自選奧義，獨立牌組仍每副 1 張）。奧義已打出移出對局後不可再檢索（檢索失敗，
+// 忠誠仍 +1）；無萬能元鑰核心在場或本回合已啟動則不可啟動。
+export const OMNI_CORE_ID = 'OMNI-CORE-01';
+export function omniCorePlusOne(state, chosenId) {
+  if (!state?.masterInPlay) return { ok: false, reason: '場上沒有萬能元鑰核心' };
+  if (state.activatedThisTurn) return { ok: false, reason: '萬能元鑰核心 [+1] 本回合已啟動' };
+  const loyalty = (state.loyalty ?? 0) + 1;
+  if (state.secretUsed) return { ok: true, loyalty, searched: null, reason: '奧義已打出移出對局，檢索無目標' };
+  const art = secretArtById(chosenId) || secretArtById(state.currentSecretId) || SECRET_ARTS[0];
+  return { ok: true, loyalty, searched: art, reason: '' };
+}
