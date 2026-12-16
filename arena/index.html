@@ -360,9 +360,7 @@ html[lang="en"] #bottomnav button{font-size:10.5px}
  #bottomnav button{font-size:11px}
 }
 
-/* === LoR 化戰場介面 2026-12-15（呈現層 only，不改規則/數值/存檔）===
-   全屏戰場場景、主堡英雄列、單位站場大圖＋攻/血徽章、手牌扇形、
-   CPU 法力水晶、右側圓形結束回合、攻擊指示物、回合橫幅、敵手牌背 */
+/* === LoR 化戰場介面 2026-12-15（呈現層 only）=== */
 body{background:
  radial-gradient(120% 55% at 50% -5%,rgba(146,24,251,.28),transparent 60%),
  radial-gradient(120% 60% at 50% 108%,rgba(1,238,253,.20),transparent 60%),
@@ -437,9 +435,7 @@ body.panelopen #endturn,body.panelopen #attacktoken{display:none}
  #hand .card{transition:none}
 }
 
-/* === 獨立分頁 View 2026-12-16（呈現層 only）===
-   7 分頁各自獨立畫面：非戰場時戰場完全隱藏（不再長頁捲動定位），
-   每個 View 獨立捲動並保留捲動位置，hash 路由可深連結/返回 */
+/* === 獨立分頁 View 2026-12-16（呈現層 only）=== */
 body.panelopen{overflow:hidden}
 body.panelopen #battlefield{display:none}
 .panel{overscroll-behavior:contain;scrollbar-gutter:stable}
@@ -469,10 +465,7 @@ body.panelopen #battlefield{display:none}
 body.enemyacting #hand .card,body.enemyacting #punits .card{pointer-events:none}
 @media (prefers-reduced-motion:reduce){#enemyfx{box-shadow:none}}
 
-/* === 底部選單／手牌重疊修復 2026-12-16（呈現層 only）===
-   真機截圖：戰場總高超過一屏，固定底部選單遮住手牌與攻擊列。
-   手機改一屏高度：戰場扣除頂欄＋選單＋safe-area，單位區可收縮，
-   手牌高度隨 dvh 收斂，攻擊列單列橫捲，右側保留精靈頭像通道。 */
+/* === 底部選單／手牌重疊修復 2026-12-16（呈現層 only）=== */
 @media (max-width:767px){
  body{padding-bottom:calc(var(--nav-h) + var(--safe-b) + 6px)}
  #topbar{min-height:56px}
@@ -496,9 +489,7 @@ body.enemyacting #hand .card,body.enemyacting #punits .card{pointer-events:none}
  #spiritBtn{bottom:calc(var(--nav-h) + var(--safe-b) + 8px)!important}
 }
 
-/* === 首頁單一主 CTA＋模式分層 2026-12-16（專家#7，呈現層 only）===
-   戰場即首頁：一個金色主 CTA「開始對戰」，次層入口（每日/關卡/信使/收藏）
-   分層在主 CTA 下方；開局後收起、結算後再現，不佔對局一屏高度。 */
+/* === 首頁單一主 CTA＋模式分層 2026-12-16（呈現層 only）=== */
 #homebar{display:none;margin:6px 0 8px;padding:10px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,rgba(212,175,55,.14),rgba(11,15,38,.92));box-shadow:var(--glow-gold)}
 body.home-on #homebar{display:block}
 body.panelopen #homebar{display:none}
@@ -513,10 +504,7 @@ body.panelopen #homebar{display:none}
 @media (max-width:767px){body.home-on #battlefield{height:calc(100dvh - 56px - 158px - var(--nav-h) - var(--safe-b) - 6px)}}
 @media (prefers-reduced-motion:reduce){#homebar{box-shadow:none}}
 
-/* === 戰場資訊分層 2026-12-16（專家#2，呈現層 only）===
-   第一層固定可讀：主堡生命圓徽＋護盾/星輝/CPU 藥丸標籤；
-   第二層威脅標籤：可攻擊/疲勞/嘲諷/隱匿/飛行/先攻/護甲/凍結/淹沒 圖示+短字；
-   第三層陷阱/環境：圖示晶片（敵陷阱只露數量不露名）。圖片 contain 不變形。 */
+/* === 戰場資訊分層 2026-12-16（呈現層 only）=== */
 .bastionchip{display:inline-flex;align-items:center;gap:2px;min-height:26px;padding:2px 9px;border-radius:999px;border:1px solid rgba(212,175,55,.55);background:rgba(11,15,38,.85);font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
 .bastionchip.cpu{border-color:rgba(1,238,253,.6);color:var(--cyan,#01eefd)}
 #battlefield .zone h2 .lbl{font-size:11px;color:var(--muted,#9fb4ff);font-weight:700}
@@ -554,6 +542,14 @@ body.a11y-cvd .dragtarget{outline:3px dashed #fff!important}
 body.a11y-cvd #homeDaily .dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#ffb3b3;color:transparent;vertical-align:middle}
 body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
 @media (forced-colors:active){body.a11y-cvd .utag,body.a11y-cvd #eunits .card.threat{border-color:CanvasText;outline-color:Highlight}}
+
+/*檔字修復:徽章通道+環境列置頂+空場獨立行*/
+#eunits,#punits{padding:8px 2px 16px;box-sizing:border-box}
+#envzone{position:relative;z-index:3;flex:none;margin:2px 4px 6px;padding:5px 8px;border-radius:10px;background:rgba(10,13,31,.94)}
+#envzone h2{margin:0 0 2px;line-height:1.35}#env{line-height:1.4}
+.zoneempty{display:block;text-align:center;line-height:1.45;padding:10px 8px;color:#9fb4ff;font-size:13px}
+#handzone{position:relative;z-index:2;flex:none;margin-top:8px}#handzone h2{line-height:1.4;margin:4px 0 2px}
+@media(max-width:767px){#eunits,#punits{padding:6px 2px 15px}#handzone{margin-top:6px}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a><div id="a11yLive" class="a11y-sr-only" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
@@ -1240,9 +1236,9 @@ function cardHtml(c,onclick,extra='',style=''){const d=disp(c),en=LANG==='en';
 function render(){$('ehp').textContent=G.e.hp;$('php').textContent=G.p.hp;$('eshield').textContent='🛡'+(G.e.shield||0);$('pshield').textContent='🛡'+(G.p.shield||0);$('ehp').setAttribute('aria-label',tr('對手主堡生命 ','Enemy Core Bastion HP ')+G.e.hp);$('php').setAttribute('aria-label',tr('我方主堡生命 ','Your Core Bastion HP ')+G.p.hp);$('eshield').setAttribute('aria-label',tr('對手主堡護盾 ','Enemy Shield ')+(G.e.shield||0));$('pshield').setAttribute('aria-label',tr('我方主堡護盾 ','Your Shield ')+(G.p.shield||0));const _ab=$('attackbtn');if(_ab)_ab.disabled=!(sel>=0&&G.p.units[sel]&&!G.p.units[sel].sick&&!G.p.units[sel].atkd&&kind(G.p.units[sel])!=='junaikey'&&!G.winner);$('edeck').textContent=G.e.deck.length;
  $('estarlight').textContent=G.e.starlight||0;$('pstarlight').textContent=G.p.starlight||0;const _su=sel>=0?G.p.units[sel]:null;for(const _id of['moveleftbtn','moverightbtn']){const _b=$(_id);if(_b){_b.disabled=!(_su&&!_su.submerged&&!_su.movedThisTurn&&G.p.units.length>=2&&!G.winner);_b.textContent=(_id==='moveleftbtn'?'◀ ':'')+tr('移動','Move')+(_id==='moverightbtn'?' ▶':'')}}const _sb=$('starlightbtn');if(_sb){_sb.disabled=!((G.p.starlight||0)>=3&&!G.winner);_sb.textContent=tr('星輝兌換（3→抽1＋護盾2）','Starlight (3→draw+2 Shield)')}$('ehand').textContent=G.e.hand.length;$('pdeck').textContent=G.p.deck.length;$('cpu').textContent=G.p.cpu+'/'+G.p.cpuMax;
  $('status').textContent=G.winner?winnerText(G.winner):tr('第 '+G.turn+' 回合','Turn '+G.turn);
- $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`,(!c.sick&&kind(c)==='unit'&&!G.winner?'threat':''))).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
+ $('eunits').innerHTML=G.e.units.map((c,i)=>cardHtml(c,`doAttack(${i})`,(!c.sick&&kind(c)==='unit'&&!G.winner?'threat':''))).join('')||('<span class="zoneempty">'+tr('單位區（2×3）空','Unit zone (2×3) empty')+'</span>');
  $('etraps').innerHTML='<span class="zonechips"><span class="zonechip'+(G.e.traps.length?'':' none')+'">🪤 '+tr('敵陷阱 ','Enemy traps ')+G.e.traps.length+'/'+G.r.trap+(G.e.traps.length?tr('（暗置）',' (set)'):'')+'</span></span>';
- $('punits').innerHTML=G.p.units.map((c,i)=>cardHtml(c,`equipTarget(${i})`,(sel===i||pendingEquip!=null?'sel ':'')+(!c.sick&&!c.atkd&&kind(c)==='unit'&&!G.winner?'ready':''))+(c.sick?tr(' 疲勞',' Exhausted'):'')).join('')||tr('單位區（2×3）空','Unit zone (2×3) empty');
+ $('punits').innerHTML=G.p.units.map((c,i)=>cardHtml(c,`equipTarget(${i})`,(sel===i||pendingEquip!=null?'sel ':'')+(!c.sick&&!c.atkd&&kind(c)==='unit'&&!G.winner?'ready':''))+(c.sick?tr(' 疲勞',' Exhausted'):'')).join('')||('<span class="zoneempty">'+tr('單位區（2×3）空','Unit zone (2×3) empty')+'</span>');
  $('ptraps').innerHTML='<span class="zonechips"><span class="zonechip'+(G.p.traps.length?'':' none')+'">🪤 '+tr('我方陷阱 ','Your traps ')+G.p.traps.length+'/'+G.r.trap+'</span>'+G.p.traps.map(c=>'<span class="zonechip">'+dispName(c)+'</span>').join('')+'</span>';
  $('env').innerHTML=G.env?'<span class="zonechips"><span class="zonechip env">🌍 '+tr('環境 ','Env ')+dispName(G.env)+(LANG==='en'?(G.envOwner==='e'?' · Opponent':' · You'):(G.envOwner==='e'?'・對手':'・我方'))+'</span></span>':'<span class="zonechips"><span class="zonechip none">🌍 '+tr('環境 無','No environment')+'</span></span>';
  const _mull=!!(G.mulligan&&G.mulligan.pending);
