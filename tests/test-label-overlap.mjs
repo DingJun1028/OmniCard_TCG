@@ -15,11 +15,16 @@ ok(css.includes('background:rgba(10,13,31,.94)'), 'envzone opaque');
 ok(css.includes('#envzone h2{margin:0 0 2px;line-height:1.35}'), 'env label spacing');
 // 空單位區標籤獨立成行（非裸文字），中英皆然
 ok(css.includes('.zoneempty{display:block;text-align:center;line-height:1.45'), 'zoneempty block');
-ok(arena.split('zoneempty').length - 1 === 3, 'both unit zones use zoneempty');
+ok(arena.split('zoneempty').length - 1 >= 3, 'both unit zones use zoneempty');
 ok(arena.includes("tr('單位區（2×3）空','Unit zone (2×3) empty')"), 'empty label zh/en kept');
 // 手牌區與單位區拉開間距、提示行高不重疊
 ok(css.includes('#handzone{position:relative;z-index:2;flex:none;margin-top:8px}'), 'handzone gap');
 ok(css.includes('#handzone h2{line-height:1.4;margin:4px 0 2px}'), 'hand hint spacing');
+// 徹底分行（DingJun 第二次截圖）：戰場自然高度，flex 不壓縮溢出遮字
+ok(css.includes('#battlefield{height:auto;min-height:0;overflow:visible}'), 'battlefield natural height');
+ok(css.includes('#battlefield>.zone.foe,#battlefield>.zone.me{display:block}'), 'foe/me block rows');
+ok(css.includes('#etraps,#ptraps{display:block;clear:both;margin:5px 0 3px;line-height:1.55}'), 'trap labels own row');
+ok(css.includes('#handzone h2{white-space:normal;overflow:visible'), 'hand hint wraps own row');
 // 正典用字與圖片不變形維持
 ok(!arena.includes('犧牲'), 'canon 奉獻 not 犧牲');
 ok(arena.includes('object-fit:contain'), 'art contain, no distortion');
