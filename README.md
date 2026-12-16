@@ -36,6 +36,7 @@
 - Standard 格式定版 v1：唯一競技合法池 192（124＋68），Trial/Legacy/Campaign 分級、ID 命名空間化，見 `docs/STANDARD-FORMAT.md`
 - CI 門檻＋存檔遷移＋打包自動化：`gate` 必選 check（全測試/syntax/smoke）、存檔信封雙槽遷移與匯出匯入、itch.io zip CI 產物附 manifest/sha256，見 `docs/CI-SAVE-PACK.md`
 - 起手調度 Mulligan：雙方各一次選擇性調度（任意張換回重抽、不減手牌），AI 自動調度，後手抽 1 補償經 20,000 局模擬驗證不疊加護盾／星輝，見 `docs/MULLIGAN-BALANCE.md`
+- 獨立分頁 View：7 分頁各自獨立畫面（戰場隱藏、獨立捲動保留位置、hash 深連結/返回、tab 無障礙語意），見 `docs/INDEPENDENT-VIEWS.md`
 - LoR 化戰場介面：全屏場景、單位站場大圖＋攻/血徽章、手牌扇形、CPU 水晶、右側圓形結束回合、攻擊指示物與回合橫幅（呈現層），見 `docs/LOR-UI.md`
 - 競技場 RWD/UIUX 與美術一致性：設計代幣（午夜靛藍／金邊／青紫能量）統一戰場、面板、卡牌、AVG 對話框、卡牌詳情與 toast；≤360／481／768px 與橫向矮屏斷點、safe-area、對話框焦點陷阱，見 `docs/RWD-UIUX.md`
 - `src/engine/pb-balance.mjs` PB 平衡對齊（PB = ATK + HP×0.9 + 關鍵字/技能權重，1 費 ≈ 2.2–2.5 PB；全池 292 張掃描與修正建議見 `docs/PB-BALANCE.md`）

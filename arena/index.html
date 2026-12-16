@@ -422,10 +422,24 @@ body.panelopen #endturn,body.panelopen #attacktoken{display:none}
  #turnbanner.show{animation:none;opacity:0}
  #hand .card{transition:none}
 }
+
+/* === 獨立分頁 View 2026-12-16（呈現層 only）===
+   7 分頁各自獨立畫面：非戰場時戰場完全隱藏（不再長頁捲動定位），
+   每個 View 獨立捲動並保留捲動位置，hash 路由可深連結/返回 */
+body.panelopen{overflow:hidden}
+body.panelopen #battlefield{display:none}
+.panel{overscroll-behavior:contain;scrollbar-gutter:stable}
+.panel.open{animation:viewIn .18s ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel .viewhead{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.panel .viewhead h2{margin:0;font-size:20px}
+.panel .viewhead .viewsub{color:var(--muted,#9fb4ff);font-size:12px}
+.panel .viewhead .backbtn{margin-left:auto;flex:0 0 auto;border-radius:999px;padding:8px 14px}
+@media (prefers-reduced-motion:reduce){.panel.open{animation:none}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span><button id="endturn" onclick="endTurn()">結束回合</button></div>
-<main id="battlefield">
+<main id="battlefield" role="tabpanel" data-view="battlefield">
 <div class="zone foe"><h2>對手 主堡 <span class="hp" id="ehp" aria-label="對手主堡生命">30</span> <span id="eshield" aria-label="對手主堡護盾"></span> 星輝 <span id="estarlight">0</span> 牌組 <span id="edeck"></span> 手牌 <span id="ehand"></span> <span id="ehandbacks" aria-hidden="true"></span></h2><div id="eunits"></div><div id="etraps"></div></div>
 <div class="zone" id="envzone"><h2>環境（全場共用）</h2><div id="env">無</div></div>
 <div class="zone me"><h2>我方 主堡 <span class="hp" id="php" aria-label="我方主堡生命">30</span> <span id="pshield" aria-label="我方主堡護盾"></span> 星輝 <span id="pstarlight">0</span> 費用 CPU <span id="cpu"></span> <span id="cpupips" aria-hidden="true"></span> 牌組 <span id="pdeck"></span></h2><div id="punits"></div><div id="ptraps"></div></div>
@@ -435,12 +449,12 @@ body.panelopen #endturn,body.panelopen #attacktoken{display:none}
 </div>
 <div id="attacktoken" aria-hidden="true" title="攻擊指示物">⚔</div><div id="turnbanner" aria-hidden="true"></div>
 </main>
-<section class="panel" id="panel-campaign"><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
+<section class="panel" id="panel-campaign" role="tabpanel" data-view="campaign" aria-hidden="true"><div class="zone"><h2>正傳關卡（序章＋八章＋繼續 25 篇＝34 關，依序解鎖）</h2><label>關卡 <select id="campaign"></select></label> <button onclick="startCampaign()">開始關卡</button> <span id="campinfo"></span><div id="campobj" style="font-size:12px"></div></div>
 </section>
-<section class="panel" id="panel-arts"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
+<section class="panel" id="panel-arts" role="tabpanel" data-view="arts" aria-hidden="true"><div class="zone"><h2>六式奧義（獨立牌組，每副 1 張，不佔 30 張主牌組）</h2><div id="secretinfo"></div><button id="secretbtn" onclick="playSecretArt()">打出奧義</button></div>
 <div class="zone"><h2>覺醒區（維度信使獨立區 4 張，不進主牌組；本體在場＋付費→姿態切換，保留已受傷害）</h2><div id="awakeninfo"></div><div id="awakenbtns"></div></div>
 </section>
-<section class="panel" id="panel-collection"><div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div>
+<section class="panel" id="panel-collection" role="tabpanel" data-view="collection" aria-hidden="true"><div class="zone"><h2 id="collheading">收藏冊</h2><div id="collinfo"></div>
 <div class="collbar" role="progressbar" aria-label="收藏進度"><div class="collfill" id="collfill"></div></div>
 <div id="dropbox"></div><div id="rewards"></div>
 <label><span id="secretselectlabel">奧義自選</span> <select id="secretselect" disabled><option value="" id="secretselectrandom">隨機（未自選）</option><option value="ART-1">一式・真見（5 費）</option><option value="ART-2">二式・善緣（6 費）</option><option value="ART-3">三式・美詠（6 費）</option><option value="ART-4">四式・信約（7 費）</option><option value="ART-5">五式・通達（7 費）</option><option value="ART-6">六式・終始歸一（8 費）</option></select></label> <span id="secrethint" style="font-size:12px"></span>
@@ -452,7 +466,7 @@ body.panelopen #endturn,body.panelopen #attacktoken{display:none}
 <div id="album"></div></div>
 </section>
 
-<section class="panel" id="panel-rpg">
+<section class="panel" id="panel-rpg" role="tabpanel" data-view="courier" aria-hidden="true">
 <div class="zone"><h2>信使養成 RPG</h2><div id="rpginfo"></div><div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
 <div id="rpgquests"></div><div id="rpgmastery" style="font-size:12px"></div>
 <button onclick="openPackUI()">開卡包（3 張）</button> <span id="packresult"></span>
@@ -477,31 +491,47 @@ body.panelopen #endturn,body.panelopen #attacktoken{display:none}
 <div id="avgPortrait"></div><div id="avgText"><b id="avgSpeaker"></b><p id="avgLine"></p>
 <div id="avgChoices"></div><button id="avgNext" onclick="avgAdvance()">繼續 ▶</button>
 <button onclick="avgSkip()">跳過劇情</button></div></div></div>
-<section class="panel" id="panel-log"><div class="zone"><h2>對戰回放</h2>
+<section class="panel" id="panel-log" role="tabpanel" data-view="log" aria-hidden="true"><div class="zone"><h2>對戰回放</h2>
 <div id="replayinfo">尚無回放（對局中自動記錄每步）</div><div id="replayview" style="white-space:pre-wrap;font-size:13px"></div>
 <button onclick="replayPlay()">▶ 播放</button> <button onclick="replayPause()">⏸ 暫停</button>
 <button onclick="replayFast()">⏩ 快轉</button> <button onclick="shareReplay()">分享回放</button>
 <input type="range" id="replayslider" min="0" max="0" value="0" oninput="replaySeek(this.value)" style="width:100%"></div>
 <div class="log" id="log"></div></section>
-<section class="panel" id="panel-settings"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
+<section class="panel" id="panel-settings" role="tabpanel" data-view="settings" aria-hidden="true"><div class="zone"><h2>設定 Settings</h2><label>語言/Language <select id="lang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
 <label>卡池 <select id="pool"><option value="omnicard68">OmniCard 68 卡池</option><option value="courier">維度信使 26 張試玩</option><option value="dc01">DC01 31 張 MVP</option><option value="dc02">DC02 奧林匹斯風暴（專屬 9＋DC01 基礎）</option><option value="dc03">DC03 深海霸主（專屬 7＋DC01 基礎）</option><option value="dc04">DC04 星穹裁決（專屬 6＋DC01 基礎）</option><option value="dc05">DC05 聖火守護（專屬 6＋DC01 基礎）</option><option value="ns01">NS01 瓦爾哈拉（專屬 16＋DC01 基礎）</option><option value="eg01">EG01 赫利奧波利斯（專屬 16＋DC01 基礎）</option><option value="tk01">TK01 高天原（專屬 16＋DC01 基礎）</option><option value="courier124">維度信使 124 全池</option><option value="cc01">CC01 低稀有度 24 張</option></select></label>
 <label>模式 <select id="mode"><option value="omnicard">OmniCard 正典（主堡30/陷阱2）</option><option value="courier">維度信使（主堡25/陷阱3）</option></select></label>
 <label>預組 <select id="deck"><option value="">隨機組牌</option><option value="olympus-triad">DC01 預組・奧林匹斯三神協同</option><option value="aegis-express">DC01 預組・鐵壁特快</option><option value="solar-beacon">DC01 預組・日珥信標</option><option value="styx-ferry">DC01 預組・冥河引渡</option><option value="olympus-124">124 預組・奧林匹斯全神協同</option><option value="valhalla-124">124 預組・瓦爾哈拉諸神黃昏</option><option value="heliopolis-124">124 預組・赫利奧波利斯審判</option><option value="takamagahara-124">124 預組・高天原霓虹幕府</option></select></label>
 <button onclick="CAMP_STAGE=null;newGame();goBattlefield()">新對局</button> <button onclick="saveExport()">匯出全部存檔 JSON</button> <label>匯入存檔 <input type="file" id="saveimport" accept="application/json" onchange="saveImport(this)"></label></div></section>
 <div id="carddetail" role="dialog" aria-modal="true" aria-label="卡牌詳情" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
 
-<nav id="bottomnav" aria-label="主要功能"><div class="inner">
-<button class="on" aria-current="page" onclick="showPanel(null,this)">戰場</button>
-<button onclick="showPanel('panel-campaign',this)">關卡</button>
-<button onclick="showPanel('panel-arts',this)">奧義・覺醒</button>
-<button onclick="showPanel('panel-collection',this)">收藏</button>
-<button onclick="showPanel('panel-rpg',this)">信使</button>
-<button onclick="showPanel('panel-log',this)">紀錄</button>
-<button onclick="showPanel('panel-settings',this)">設定</button>
+<nav id="bottomnav" aria-label="主要功能"><div class="inner" role="tablist" aria-label="主要功能">
+<button role="tab" data-view="battlefield" aria-controls="battlefield" class="on" aria-current="page" onclick="showPanel(null,this)">戰場</button>
+<button role="tab" data-view="campaign" aria-controls="panel-campaign" onclick="showPanel('panel-campaign',this)">關卡</button>
+<button role="tab" data-view="arts" aria-controls="panel-arts" onclick="showPanel('panel-arts',this)">奧義・覺醒</button>
+<button role="tab" data-view="collection" aria-controls="panel-collection" onclick="showPanel('panel-collection',this)">收藏</button>
+<button role="tab" data-view="courier" aria-controls="panel-rpg" onclick="showPanel('panel-rpg',this)">信使</button>
+<button role="tab" data-view="log" aria-controls="panel-log" onclick="showPanel('panel-log',this)">紀錄</button>
+<button role="tab" data-view="settings" aria-controls="panel-settings" onclick="showPanel('panel-settings',this)">設定</button>
 </div></nav>
 <script>
-function showPanel(id,btn){document.body.classList.toggle('panelopen',!!id);document.querySelectorAll('.panel').forEach(p=>{const open=p.id===id;p.classList.toggle('open',open);p.setAttribute('aria-hidden',String(!open))});document.querySelectorAll('#bottomnav button').forEach(b=>{b.classList.toggle('on',b===btn);if(b===btn)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg()}
-function goBattlefield(){showPanel(null,document.querySelector('#bottomnav button'));window.scrollTo(0,0)}
+var VIEW_SCROLL={},VIEW_ID={battlefield:null,campaign:'panel-campaign',arts:'panel-arts',collection:'panel-collection',courier:'panel-rpg',log:'panel-log',settings:'panel-settings'};
+var VIEW_NAME={};Object.keys(VIEW_ID).forEach(function(k){VIEW_NAME[VIEW_ID[k]||'battlefield']=k});
+var _curView='battlefield',_viewSync=false;
+function showPanel(id,btn){
+ var name=VIEW_NAME[id||'battlefield']||'battlefield';
+ var cur=document.querySelector('.panel.open');if(cur)VIEW_SCROLL[cur.id]=cur.scrollTop;
+ if(!id)VIEW_SCROLL.battlefield=window.scrollY;
+ _curView=name;document.body.dataset.view=name;
+ document.body.classList.toggle('panelopen',!!id);
+ document.querySelectorAll('.panel').forEach(p=>{const open=p.id===id;p.classList.toggle('open',open);p.setAttribute('aria-hidden',String(!open));if(open)p.scrollTop=VIEW_SCROLL[p.id]||0});
+ var bf=document.getElementById('battlefield');if(bf)bf.setAttribute('aria-hidden',String(!!id));
+ if(!btn)btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');
+ document.querySelectorAll('#bottomnav button').forEach(b=>{var on=b===btn;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(!_viewSync){var h='#/'+name;if(location.hash!==h){_viewSync=true;location.hash=h;setTimeout(function(){_viewSync=false},0)}}
+ if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg()}
+function goBattlefield(){showPanel(null,document.querySelector('#bottomnav button'));window.scrollTo(0,VIEW_SCROLL.battlefield||0)}
+window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(location.hash||'').replace('#/','');if(!(name in VIEW_ID))return;var btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');if(btn&&btn.disabled){showPanel(null,document.querySelector('#bottomnav button'));return}showPanel(VIEW_ID[name],btn)});
+(function(){var name=(location.hash||'').replace('#/','');if(name&&name!=='battlefield'&&(name in VIEW_ID)){var btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');if(btn&&!btn.disabled)setTimeout(function(){showPanel(VIEW_ID[name],btn)},0)}})();
 </script>
 
 <script src="save-store.js"></script>
