@@ -11,6 +11,13 @@ export function sanitizeEvent(e={}){
   const out={e:e.e,ref:cleanRef(e.ref)};
   const kind=String(e.kind||''); if(KINDS.has(kind)&&kind) out.kind=kind;
   if(typeof e.win==='boolean') out.win=e.win;
+  // 平衡真人數據（docs/BALANCE-IMPORT.md）：match_complete 保留先後手/打出卡 id/回合，白名單清洗。
+  if(e.e==='match_complete'){
+    if(typeof e.first==='boolean') out.first=e.first;
+    const cards=(Array.isArray(e.cards)?e.cards:[]).filter(c=>typeof c==='string'&&/^[A-Za-z0-9:_-]{1,40}$/.test(c)).slice(0,60);
+    if(cards.length) out.cards=cards;
+    const turn=Math.floor(Number(e.turn)||0); if(turn>0&&turn<=200) out.turn=turn;
+  }
   return out;
 }
 export function sanitizeEvents(events=[]){ return (Array.isArray(events)?events:[]).map(sanitizeEvent).filter(Boolean); }

@@ -950,7 +950,7 @@ ENEMY_FX.token++;ENEMY_FX.active=false;ENEMY_FX.summary=[];document.body.classLi
  const legacyCustom=!!(customDeck&&document.getElementById('bformat')&&document.getElementById('bformat').value==='legacy');
  if(legacyCustom){$('pool').value='dc01';$('mode').value='courier';POOL=POOLS.dc01;r=RULES.courier}
  const foeDeck=preset?(preset.pool==='cc01'?preset:preset.pool==='courier124'?COURIER124_DECKS[(COURIER124_DECKS.findIndex(x=>x.id===preset.id)+1)%COURIER124_DECKS.length]:(preset.id==='olympus-triad'?DC01_DECKS[1]:DC01_DECKS[0])):null;
- G={r,turn:1,winner:null,log:[],p:{hp:r.hp,shield:0,deck:customDeck||mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...(preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,shield:0,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...(foeDeck.pool==='courier124'?COURIER124_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null,envOwner:null,replaySeed:GAME_SEED,queueLog:[]};
+ G={r,turn:1,winner:null,log:[],p:{hp:r.hp,shield:0,deck:customDeck||mkDeck(preset),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:preset?preset.awakening.map(id=>({...(preset.pool==='courier124'?COURIER124_POOL:preset.pool==='cc01'?CC01_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:preset?[...preset.side]:[]},e:{hp:r.hp,shield:0,deck:mkDeck(foeDeck),hand:[],units:[],traps:[],grave:[],secret:null,secretUsed:false,cpu:0,cpuMax:0,awakening:foeDeck?foeDeck.awakening.map(id=>({...(foeDeck.pool==='courier124'?COURIER124_POOL:DC01_POOL).find(c=>c.id===id)})):[],side:foeDeck?[...foeDeck.side]:[]},env:null,envOwner:null,playedCards:[],replaySeed:GAME_SEED,queueLog:[]};
  if(legacyCustom){const aw=['DC01-005','DC01-012','DC01-018','DC01-025'];G.p.awakening=aw.map(id=>({...DC01_POOL.find(c=>c.id===id)}));G.e.awakening=aw.map(id=>({...DC01_POOL.find(c=>c.id===id)}));log('Legacy 經典賽制：DC01 31 獨立池・主堡 25／陷阱 3・覺醒區 4・無奧義——送達 vs 封緘','Legacy format: DC01 31 only, Bastion 25 / traps 3, awakening 4, no Secret Arts')}
  if(customDeck)log(legacyCustom?'自訂牌組出戰（Legacy 合法 30 張）':'自訂牌組出戰（Standard 合法 30 張）',legacyCustom?'Custom deck in play (Legacy legal, 30 cards)':'Custom deck in play (Standard legal, 30 cards)');
  if(preset)log('預組：'+preset.name+'（主牌組 30）／對手預組：'+foeDeck.name+'；覺醒區 4：'+preset.awakening.join('、')+'；備牌 6：'+preset.side.join('、')+'（覺醒區可打出：本體在場＋付費姿態切換；備牌換入 BO3 待裁決）','Deck: '+(DECK_EN[preset.name]||preset.name)+' (main deck 30) / Opponent deck: '+(DECK_EN[foeDeck.name]||foeDeck.name)+'; Awakening zone 4: '+preset.awakening.join(', ')+'; Sideboard 6: '+preset.side.join(', ')+' (Awakening playable: base in play + pay for stance shift; sideboard swap BO3 pending ruling)');
@@ -1102,7 +1102,7 @@ function play(i){const c=G.p.hand[i];if(G.winner||ENEMY_FX.active)return;if(G.mu
  if(kind(c)==='trap'&&G.p.traps.length>=G.r.trap)return alertB('陷阱區上限 '+G.r.trap,ALERT_EN.trapFull+G.r.trap+')');
  if((kind(c)==='unit'||kind(c)==='junaikey')&&G.p.units.length>=6)return alertB('單位區已滿 2×3',ALERT_EN.unitFull);
  if(c.id==='DC01-008')pendingProtocolForm=chooseProtocolForm(G.p);
- markSeen(c.id);fsm('打出 '+c.name,'Play '+enName(c),()=>{G.p.cpu-=effCost(c);G.p.hand.splice(i,1);delete c.sealed;G.p.playedThisTurn=(G.p.playedThisTurn||0)+1;const teff=checkTraps(G.e,G.p,{type:'play',card:c,playedCountThisTurn:G.p.playedThisTurn});if(teff&&teff.cancelCard){if(teff.shuffleCardToDeck)G.p.deck.push(c);else G.p.grave.push(c);log(c.name+' 被陷阱無效化',enName(c)+' was negated by a Trap');return}if(teff&&teff.sleepPlayed){c._trapSleep=true}
+ markSeen(c.id);fsm('打出 '+c.name,'Play '+enName(c),()=>{G.p.cpu-=effCost(c);G.p.hand.splice(i,1);delete c.sealed;(G.playedCards=G.playedCards||[]).push(c.id);G.p.playedThisTurn=(G.p.playedThisTurn||0)+1;const teff=checkTraps(G.e,G.p,{type:'play',card:c,playedCountThisTurn:G.p.playedThisTurn});if(teff&&teff.cancelCard){if(teff.shuffleCardToDeck)G.p.deck.push(c);else G.p.grave.push(c);log(c.name+' 被陷阱無效化',enName(c)+' was negated by a Trap');return}if(teff&&teff.sleepPlayed){c._trapSleep=true}
   if(kind(c)==='unit'||kind(c)==='junaikey'){const nu={...c,curHp:c.hp,sick:kind(c)==='junaikey'||!c.kw.includes('速攻')};if(c._trapSleep){nu.sick=true;nu.frozen=1;nu.atk=Math.max(0,nu.atk-1);delete c._trapSleep}G.p.units.push(nu);sel=G.p.units.length-1;entryEffects(G.p,G.e,nu)}
   else if(kind(c)==='trap')G.p.traps.push(c);
   else if(kind(c)==='environment'){if(G.env)(G.envOwner==='e'?G.e:G.p).grave.push(G.env);G.env=c;G.envOwner='p';log('環境（全場共用）：'+c.name,'Environment (shared): '+dispName(c))}
@@ -1917,7 +1917,7 @@ if(settings){var box=document.createElement('div');box.id='analyticsbox';
  '<button type="button" data-analytics-feedback>💬 回饋 Feedback</button>'+
  '<button type="button" data-analytics-export>匯出埋點 JSON</button>'+
  '<button type="button" data-analytics-copy>複製摘要 Copy summary</button>'+
- '<button type="button" data-analytics-clear>清除本機埋點 Clear</button>'+'<div data-affiliate-summary></div>'+'<label>匯入自願匯出彙總 Import voluntary exports <input type="file" data-affiliate-import accept="application/json" multiple></label>'+'<button type="button" data-affiliate-export>匯出彙總 JSON</button>'+'<div data-affiliate-aggregate></div>';
+ '<button type="button" data-analytics-clear>清除本機埋點 Clear</button>'+'<div data-affiliate-summary></div>'+'<label>匯入自願匯出彙總 Import voluntary exports <input type="file" data-affiliate-import accept="application/json" multiple></label>'+'<button type="button" data-affiliate-export>匯出彙總 JSON</button>'+'<div data-affiliate-aggregate></div>'+'<label>匯入真人平衡數據 Import human balance data <input type="file" data-balance-import accept="application/json" multiple></label>'+'<button type="button" data-balance-export>匯出平衡彙總 JSON</button>'+'<div data-balance-aggregate></div>';
  settings.appendChild(box);
  box.querySelector('[data-analytics-feedback]').onclick=openFeedback;
  box.querySelector('[data-analytics-export]').onclick=exportData;
@@ -1932,6 +1932,25 @@ if(settings){var box=document.createElement('div');box.id='analyticsbox';
    if(el)el.textContent='彙總 Aggregate（本機）接受 '+lastAgg.files.accepted+'／拒絕 '+lastAgg.files.rejected+
     '・事件 '+lastAgg.events+'・挑戰轉換 '+lastAgg.challenge.accept+'/'+lastAgg.challenge.view+
     ' ('+lastAgg.challenge.acceptRate+'%)｜'+lastAgg.duplicateWarning})};
+ var lastBal=null;
+ var bimp=box.querySelector('[data-balance-import]');
+ if(bimp)bimp.onchange=function(){var files=[].slice.call(bimp.files||[]);if(!files.length)return;
+  var load=window.OmniBalanceImport?Promise.resolve():new Promise(function(res,rej){var sc=document.createElement('script');sc.src='balance-import.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+  load.then(function(){return Promise.all(files.map(function(f){return f.text()}))}).then(function(texts){
+   lastBal=OmniBalanceImport.aggregateVoluntaryBalance(texts);
+   var el=box.querySelector('[data-balance-aggregate]');
+   if(el)el.textContent='真人平衡 Human balance（本機・不改數值）接受 '+lastBal.files.accepted+'／拒絕 '+lastBal.files.rejected+
+    '・對局 '+lastBal.matches+'・玩家勝率 '+lastBal.playerWinRate+'%'+
+    '・先手勝率 '+lastBal.firstPlayerWinRate+'%（已知 '+lastBal.firstKnown+' 局，目標 48–52%）'+
+    '・平均回合 '+lastBal.avgTurns+'｜'+lastBal.assessment+
+    (lastBal.cards.length?'｜常用卡 Top cards '+lastBal.cards.slice(0,8).map(function(c){return c.id+' '+c.matches+'局/'+c.winRate+'%'}).join('；'):'')+
+    '｜'+lastBal.duplicateWarning})};
+ var bexp=box.querySelector('[data-balance-export]');
+ if(bexp)bexp.onclick=function(){if(!lastBal){if(typeof toast==='function')toast('先匯入自願匯出檔 Import voluntary exports first');return}
+  var blob=new Blob([JSON.stringify(lastBal,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='omnicard-balance-aggregate.json';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000)};
  var exp=box.querySelector('[data-affiliate-export]');
  if(exp)exp.onclick=function(){if(!lastAgg){if(typeof toast==='function')toast('先匯入自願匯出檔 Import voluntary exports first');return}
   var blob=new Blob([JSON.stringify(lastAgg,null,2)],{type:'application/json'});
@@ -1950,7 +1969,7 @@ if(typeof newGame==='function'){var _newGame=newGame;
  newGame=function(seed){_newGame(seed);track('match_start')}}
 if(typeof settle==='function'){var _settle=settle;
  settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;_settle(win);
-  if(fresh)track('match_complete',{win:!!win})}}
+  if(fresh)track('match_complete',{win:!!win,first:true,cards:((typeof G!=='undefined'&&G&&G.playedCards)||[]).slice(),turn:(typeof G!=='undefined'&&G)?G.turn:null})}}
 if(typeof shareReplay==='function'){var _shareReplay=shareReplay;
  shareReplay=function(){track('share_click');_shareReplay()}}
 var tut=document.getElementById('spiritTut'),tutWasOpen=false,tutSkipped=false;
