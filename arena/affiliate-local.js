@@ -1,0 +1,52 @@
+/* 聯盟後端本機版（同步 src/affiliate/affiliate-local.mjs；docs/AFFILIATE-LOCAL.md）：
+   ?ref 歸因＋分享挑戰轉換＋自願匯出彙總；不自動上傳、不蒐個資。 */
+(function(){
+'use strict';
+var EVENTS=['page_view','play_start','tutorial_complete','match_start','match_complete','mode_enter','feedback_click','share_click','return_visit','challenge_view','challenge_accept'];
+var KINDS={'result_card':1,'challenge_accept':1,'challenge_view':1,'replay':1};
+function cleanRef(v){v=String(v||'').toLowerCase().trim();return /^[a-z0-9_-]{1,32}$/.test(v)?v:'direct'}
+function rate(a,b){return b?Math.round(a/b*1000)/10:0}
+function sanitizeEvent(e){
+ if(!e||typeof e!=='object'||EVENTS.indexOf(e.e)<0)return null;
+ var out={e:e.e,ref:cleanRef(e.ref)};
+ if(e.kind&&KINDS[e.kind])out.kind=e.kind;
+ if(typeof e.win==='boolean')out.win=e.win;
+ return out}
+function sanitizeEvents(events){return (Array.isArray(events)?events:[]).map(sanitizeEvent).filter(Boolean)}
+function blank(){return{page_view:0,play_start:0,match_start:0,match_complete:0,share_click:0,challenge_view:0,challenge_accept:0,result_card:0,return_visit:0}}
+function summary(events,meta){
+ meta=meta||{};var clean=sanitizeEvents(events),byRef={},totals=blank();
+ var refFirst=cleanRef(meta.refFirst||(clean[0]&&clean[0].ref)||'');
+ var refLast=cleanRef(meta.refLast||(clean[clean.length-1]&&clean[clean.length-1].ref)||'');
+ clean.forEach(function(e){
+  var r=byRef[e.ref]||(byRef[e.ref]=blank());
+  function bump(k){if(k in r){r[k]++;totals[k]++}}
+  bump(e.e);
+  if(e.e==='share_click'&&e.kind==='challenge_accept')bump('challenge_accept');
+  if(e.e==='share_click'&&e.kind==='result_card')bump('result_card')});
+ var refs=Object.keys(byRef).sort().map(function(ref){var c=byRef[ref];
+  return Object.assign({ref:ref},c,{playRate:rate(c.play_start,c.page_view),
+   completeRate:rate(c.match_complete,c.match_start),shareRate:rate(c.share_click,c.match_complete),
+   challengeAcceptRate:rate(c.challenge_accept,c.challenge_view||c.page_view)})});
+ return{localOnly:true,autoUpload:false,personalData:false,refFirst:refFirst,refLast:refLast,
+  events:clean.length,totals:totals,
+  challenge:{view:totals.challenge_view,accept:totals.challenge_accept,
+   acceptRate:rate(totals.challenge_accept,totals.challenge_view),resultCardShares:totals.result_card},
+  refs:refs}}
+function aggregate(list){
+ list=Array.isArray(list)?list:[list];
+ var accepted=0,rejected=0,all=[];
+ list.forEach(function(item){var obj=item;
+  if(typeof item==='string'){try{obj=JSON.parse(item)}catch(e){rejected++;return}}
+  if(!obj||typeof obj!=='object'||obj.voluntary!==true||!Array.isArray(obj.events)){rejected++;return}
+  accepted++;all=all.concat(sanitizeEvents(obj.events))});
+ return Object.assign({voluntary:true,localOnly:true,autoUpload:false,personalData:false,
+  note:'本機彙總自願匯出；未自動上傳、未蒐個資。Local aggregate of voluntary exports; never auto-uploaded, no personal data.',
+  files:{accepted:accepted,rejected:rejected,total:list.length},
+  duplicateWarning:'無匿名 ID 可去重；同一玩家重複匯出會重複計數。No anon ID retained, so duplicate exports double-count.'},
+  summary(all))}
+var api={cleanRef:cleanRef,sanitizeEvent:sanitizeEvent,sanitizeEvents:sanitizeEvents,
+ summary:summary,aggregateVoluntaryExports:aggregate};
+if(typeof window!=='undefined')window.OmniAffiliate=api;
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})();
