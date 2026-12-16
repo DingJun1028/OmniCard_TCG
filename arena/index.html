@@ -2261,7 +2261,7 @@ function fillStarterSelect(){var sel=document.getElementById('bstarter');if(!sel
    return '<option value="'+d.id+'">'+escB(d.name)+'（124 預組）</option>'}).join(''):'')}
 window.builderExport=function(){var name=((document.getElementById('bname')||{}).value||'自訂牌組').slice(0,40);
  var main={};Object.keys(counts).sort().forEach(function(g){if(counts[g]>0)main[g]=counts[g]});
- var code='OMNI-DECK-1.'+b64e(JSON.stringify({v:1,name:name,main:main}));
+var code='OMNI-DECK-1.'+b64e(JSON.stringify({v:2,name:name,format:bformat(),main:main}));
  var inp=document.getElementById('bcode');if(inp)inp.value=code;
  if(navigator.clipboard)navigator.clipboard.writeText(code).then(function(){toast('牌組碼已複製')},function(){toast('牌組碼已填入輸入框')});
  else toast('牌組碼已填入輸入框')};
@@ -2271,7 +2271,7 @@ window.builderImport=function(){var inp=document.getElementById('bcode');var cod
  function fail(msg){if(pv)pv.innerHTML='<span class="billegal">✗ '+escB(msg)+'</span>';toast('匯入預覽失敗：'+msg)}
  if(code.indexOf('OMNI-DECK-1.')!==0)return fail('須以 OMNI-DECK-1. 開頭');
  var d;try{d=JSON.parse(b64d(code.slice(12)))}catch(e){return fail('牌組碼損毀，無法解析')}
- if(!d||d.v!==1||typeof d.main!=='object'||!d.main||Array.isArray(d.main))return fail('牌組碼格式不合法');
+ if(!d||d.v>2||typeof d.main!=='object'||!d.main||Array.isArray(d.main))return fail('牌組碼格式不合法');
  var missing=[],illegal=[],known={},sum=0;
  Object.keys(d.main).forEach(function(gid){var n=d.main[gid];sum+=(Number.isInteger(n)?n:0);
   if(!/^(courier|omni|dc01):[A-Za-z0-9-]+$/.test(gid)){illegal.push('不合法卡號 '+gid);return}
@@ -2286,11 +2286,12 @@ window.builderImport=function(){var inp=document.getElementById('bcode');var cod
  if(illegal.length)lines.push('非法：'+illegal.join('；'));
  if(pv)pv.innerHTML='<span class="'+(!missing.length&&!illegal.length?'blegal':'billegal')+'">'
   +escB(lines.join('｜'))+'</span>';
- if(!missing.length&&!illegal.length){pendingImport={name:name,counts:known};if(cf)cf.hidden=false;
+ if(!missing.length&&!illegal.length){pendingImport={name:name,counts:known,format:d.format};if(cf)cf.hidden=false;
   toast('預覽合法，按「確認匯入」套用')}
  else toast('預覽未通過，未覆寫目前牌組')};
 window.builderConfirmImport=function(){if(!pendingImport)return toast('尚無合法預覽可匯入');
  var p=pendingImport;pendingImport=null;
+ document.getElementById('bformat').value=p.format||'standard';
  var cf=document.getElementById('bconfirm');if(cf)cf.hidden=true;
  copyCounts(p.name,p.counts)};
 window.renderBuilder=function(){

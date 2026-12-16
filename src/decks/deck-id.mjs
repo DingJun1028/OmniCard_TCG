@@ -162,3 +162,78 @@ export function shareText({ name, counts, format = 'standard', code = '', url = 
   if (url) lines.push(url);
   return lines.filter(Boolean).join('\n');
 }
+
+// ── 8 套備份匯入匯出＋分享落地預覽（2026-12-17）──
+// 備份包：kind/v/exportedAt/8 槽（含牌組 ID）/checksum；匯入先預覽計畫、不靜默覆寫。
+function fnv(s) { let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, '0'); }
+export function exportSlotsBackup(slots, at = null) {
+  const norm = normalizeSlots(slots);
+  const body = { kind: 'omnicard-deckslots', v: 1, exportedAt: at,
+    slots: norm.map(s => s && { name: s.name, format: s.format, id: s.id, counts: s.counts }) };
+  return { ...body, checksum: fnv(JSON.stringify(body.slots)) };
+}
+export function parseSlotsBackup(input) {
+  let d = input;
+  if (typeof input === 'string') { try { d = JSON.parse(input); } catch { return { ok: false, reason: '備份檔不是合法 JSON' }; } }
+  if (!d || d.kind !== 'omnicard-deckslots') return { ok: false, reason: '不是 8 套牌組備份檔' };
+  if (d.v !== 1) return { ok: false, reason: `不支援的備份版本 v${d.v}（未來版本不猜測匯入）` };
+  if (!Array.isArray(d.slots) || d.slots.length > MAX_SLOTS) return { ok: false, reason: '備份槽位須為至多 8 槽陣列' };
+  if (d.checksum && d.checksum !== fnv(JSON.stringify(d.slots))) return { ok: false, reason: '備份 checksum 不符，檔案可能損毀' };
+  for (const s of d.slots) {
+    if (!s) continue;
+    if (!s.counts || typeof s.counts !== 'object') return { ok: false, reason: '備份槽缺少牌組內容' };
+    if (s.id && s.id !== deckId(s.counts, s.format)) return { ok: false, reason: `牌組 ID 與內容不符：${s.id}` };
+  }
+  const slots = normalizeSlots(d.slots);
+  return { ok: true, slots, exportedAt: d.exportedAt || null,
+    filled: slots.filter(Boolean).length };
+}
+// 匯入計畫（預覽）：mode=fill 只填空槽不覆寫；replace 覆蓋全部（含以空槽清空）。
+export function importSlotsPlan(current, incoming, mode = 'fill') {
+  const cur = normalizeSlots(current), inc = normalizeSlots(incoming);
+  const rows = inc.map((s, i) => ({ slot: i + 1, incoming: s, current: cur[i],
+    action: !s ? (mode === 'replace' && cur[i] ? 'clear' : 'skip-empty')
+      : !cur[i] ? 'fill' : cur[i].id === s.id ? 'same'
+      : mode === 'replace' ? 'overwrite' : 'skip-conflict' }));
+  const next = cur.map((c, i) => rows[i].action === 'fill' || rows[i].action === 'overwrite' ? inc[i]
+    : rows[i].action === 'clear' ? null : c);
+  const count = (a) => rows.filter(r => r.action === a).length;
+  return { mode, rows, next, summary: { fill: count('fill'), overwrite: count('overwrite'),
+    clear: count('clear'), same: count('same'), skipped: count('skip-conflict') + count('skip-empty') } };
+}
+// 分享牌組碼 v2：含 format＋牌組 ID（v1 舊碼仍可解析，format 預設 standard 並標示）。
+const b64e = (s) => Buffer.from(s, 'utf8').toString('base64url');
+const b64d = (s) => Buffer.from(s, 'base64url').toString('utf8');
+export function encodeDeckCode({ name, counts, format = 'standard' }) {
+  const main = {}; Object.keys(counts || {}).sort().forEach(g => { if (counts[g] > 0) main[g] = counts[g]; });
+  return 'OMNI-DECK-1.' + b64e(JSON.stringify({ v: 2, name: String(name || '自訂牌組').slice(0, 40),
+    format: format === 'legacy' ? 'legacy' : 'standard', id: deckId(main, format), main }));
+}
+export function decodeDeckCode(code) {
+  const raw = String(code || '').trim();
+  if (!raw.startsWith('OMNI-DECK-1.')) return { ok: false, reason: '須以 OMNI-DECK-1. 開頭' };
+  let d; try { d = JSON.parse(b64d(raw.slice(12))); } catch { return { ok: false, reason: '牌組碼損毀，無法解析' }; }
+  if (!d || ![1, 2].includes(d.v) || !d.main || typeof d.main !== 'object' || Array.isArray(d.main))
+    return { ok: false, reason: '牌組碼格式不合法' };
+  const format = d.format === 'legacy' ? 'legacy' : 'standard';
+  const counts = {}; let total = 0;
+  for (const [gid, n] of Object.entries(d.main)) {
+    if (!/^(courier|omni|dc01|cc01):[A-Za-z0-9-]+$/.test(gid) || !Number.isInteger(n) || n < 1)
+      return { ok: false, reason: `不合法卡號或張數：${gid}` };
+    counts[gid] = n; total += n;
+  }
+  const id = deckId(counts, format);
+  if (d.id && d.id !== id) return { ok: false, reason: '牌組 ID 與內容不符，拒絕預覽' };
+  return { ok: true, name: String(d.name || '匯入牌組').slice(0, 40), counts, format, id,
+    total, complete: total === 30, legacyCode: d.v === 1,
+    kinds: Object.keys(counts).length };
+}
+// 分享落地預覽：?ref=deck&deck=<碼> 只預覽不覆寫；挑戰連結（ref=share）不攔截。
+export function shareLandingPreview(search) {
+  const q = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+  if (q.get('ref') !== 'deck' || !q.get('deck')) return null;
+  const p = decodeDeckCode(q.get('deck'));
+  return p.ok ? { ...p, code: q.get('deck') } : { ok: false, reason: p.reason };
+}
