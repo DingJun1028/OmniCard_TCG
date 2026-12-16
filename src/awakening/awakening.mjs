@@ -1,6 +1,6 @@
 // 覺醒打出／姿態切換結算（維度信使軌，競技場 v1）
 // 正典依據：docs/MAIN-STORY.md「協議覆寫／覺醒（保留生命與裝備）」、覺醒區 4（不進主牌組）。
-// 覺醒全 11 張（DC01 四張＋DC02–DC05／EG01／TK01／OM01；124 預組用，見 docs/COURIER124-DECKS.md）；非 DC01 覺醒專屬進場效果已逐卡接上（2026-12-15）；連攜觸發待事件系統。
+// 覺醒全 11 張（DC01 四張＋DC02–DC05／EG01／TK01／OM01；124 預組用，見 docs/COURIER124-DECKS.md）；非 DC01 覺醒專屬進場效果已逐卡接上（2026-12-15）；005 回手／018 連攜／協議覆寫選形態已接（2026-12-16）。
 // 保留生命＝保留已受傷害（2026-12-15 定版；curHp = 覺醒 hp − 本體已受傷害，至少 1；不採保留當前生命值）；裝備系統未建，保留 tempAtk/armor 欄位。
 export const AWAKENING_BASES = {
   'DC01-005': ["DC01-001", "DC01-002", "DC01-003", "DC01-004"], // 荷米斯四形態 → 白金極限・光速使徒
@@ -143,13 +143,65 @@ export function applyAwakening(pl, foe, card, log = () => {}, ctx = {}) {
   return { ok:true, unit };
 }
 // DC01-008 協議覆寫：荷米斯覆寫為其餘三形態之一（競技場取下一形態輪替），保留生命與裝備欄位
-export function protocolOverride(pl, poolById, log = () => {}) {
+export function protocolOverride(pl, poolById, log = () => {}, chosenId = null, foe = null) {
   const idx = pl.units.findIndex(u => HERMES_FORMS.includes(u.id) && !u.awakened);
   if (idx < 0) return { ok:false, reason:'場上沒有荷米斯形態' };
   const cur = pl.units[idx];
-  const nextId = HERMES_FORMS[(HERMES_FORMS.indexOf(cur.id) + 1) % HERMES_FORMS.length];
+  if (chosenId && (!HERMES_FORMS.includes(chosenId) || chosenId === cur.id))
+    return { ok:false, reason:'協議覆寫須選其餘三種形態之一' };
+  const nextId = chosenId || HERMES_FORMS[(HERMES_FORMS.indexOf(cur.id) + 1) % HERMES_FORMS.length];
   const form = poolById[nextId]; if (!form) return { ok:false, reason:'形態資料缺失 ' + nextId };
   const unit = postureSwitch(pl, idx, form);
   log('協議覆寫・四維同調：' + cur.name + ' → ' + form.name + '（保留生命 ' + unit.curHp + '/' + unit.hp + ' 與裝備欄位）');
+  if (foe) hermesEntryEffect(pl, foe, unit, log);
   return { ok:true, unit };
+}
+
+// DC01-005 擊殺回手：0 費回手（costOverride 0，下次打出免費），原地召喚 2/2 全息分身；本體墊卡進墓地，裝備欄位隨分身保留
+export function return005ToHand(pl, idx, log = () => {}) {
+  const u = pl.units[idx];
+  if (!u || u.id !== 'DC01-005' || u.curHp <= 0) return { ok:false, reason:'非存活的白金極限・光速使徒' };
+  const clone = { id:'HOLO', name:'全息分身', type:'隨從', cost:0, atk:2, hp:2, curHp:2, rarity:'token', kw:'', text:'光速使徒擊殺回手後原地留下的全息分身。', sick:true, equipment:u.equipment || null };
+  pl.units[idx] = clone;
+  if (u.baseUnder) { pl.grave = pl.grave || []; pl.grave.push(u.baseUnder); }
+  const card = { id:u.id, name:u.name, type:u.type, cost:u.cost, atk:u.atk, hp:u.hp, rarity:u.rarity, kw:u.kw, text:u.text || '', costOverride:0 };
+  pl.hand = pl.hand || []; pl.hand.push(card);
+  log('光速使徒擊殺回手：0 費回手，原地召喚 2/2 全息分身（送達完成、信使撤離，分身留守原格）');
+  return { ok:true, card, clone };
+}
+// DC01-018 連攜：荷米斯施加【封緘】時，阿波羅立即免費追擊 1 次（每回合限 1 次，避免連鎖無限）
+export function apolloCombo(pl, log = () => {}) {
+  const apollo = pl.units.find(u => u.id === 'DC01-018' && u.awakened && u.curHp > 0);
+  if (!apollo) return { ok:false, reason:'日冕裁決・太陽神阿波羅不在場' };
+  if (apollo.comboUsedThisTurn) return { ok:false, reason:'連攜本回合已觸發' };
+  apollo.comboUsedThisTurn = true;
+  apollo.attacksLeft = (apollo.attacksLeft || 0) + 1;
+  apollo.atkd = false; apollo.sick = false;
+  log('連攜・日珥信標：荷米斯封緘落印，阿波羅免費追擊 1 次（日輪審判不待回合）');
+  return { ok:true, unit:apollo };
+}
+// 荷米斯形態進場特效（協議覆寫附帶當回合進場特效；001 封緘觸發 018 連攜）
+export function hermesEntryEffect(pl, foe, unit, log = () => {}) {
+  if (!unit) return { ok:false };
+  if (unit.id === 'DC01-001') {
+    const t = [...(foe.hand || [])].sort((a,b) => (b.cost||0) - (a.cost||0))[0];
+    if (t) { t.sealed = true; log('標準特派進場：封緘對手手牌費用最高的「' + t.name + '」（下回合費用 +2）'); apolloCombo(pl, log); }
+    return { ok:true };
+  }
+  if (unit.id === 'DC01-003') {
+    const back = foe.units.filter(u => (u.cost || 0) <= 2 && !u.awakened);
+    foe.units = foe.units.filter(u => !back.includes(u));
+    foe.deck = [...(foe.deck || []), ...back];
+    (pl.hand || []).forEach(c => { if (/法術|指令/.test(String(c.type||''))) c.costOverride = Math.max(0, (c.costOverride ?? c.cost ?? 0) - 1); });
+    log('耀金神官進場：敵方費用 ≤2 隨從 ' + back.length + ' 張洗回牌庫，我方手牌法術費用 -1');
+    return { ok:true };
+  }
+  if (unit.id === 'DC01-004') {
+    const spells = (foe.hand || []).filter(c => /法術|指令/.test(String(c.type||'')));
+    const t = spells.sort((a,b) => (b.cost||0) - (a.cost||0))[0];
+    if (t) { pl.hand = pl.hand || []; pl.hand.push({ ...t }); log('調查員進場：檢視對手手牌，複製法術「' + t.name + '」加入手牌'); }
+    else log('調查員進場：檢視對手手牌（無法術可複製）');
+    return { ok:true };
+  }
+  return { ok:true }; // 002 零度潛行：隱匿/繞牆為常駐關鍵字，無進場結算
 }
