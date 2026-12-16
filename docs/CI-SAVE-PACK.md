@@ -4,9 +4,9 @@
 - `.github/workflows/ci.yml`：PR 與 push main 觸發，`gate` job 跑 `tools/ci-gate.mjs`
   （`tests/*.mjs` 全跑＋`arena/*.js` syntax＋smoke：標題/save-store/正典用字/thumbs/workflow）。
 - 合併門檻需 DingJun 在 GitHub Settings → Branches 將 `gate` 設為 required status check（PR 本身無法設定）。
-- 已知失敗隔離（2026-12-15 main 既有，非本 PR 引入）：`test-arena-thumbs`、
-  `test-courier124-pool`、`validate-omnicard-68`。隔離仍照跑照報、log 明示，修好即自
-  `tools/ci-gate.mjs` 的 `QUARANTINE` 移除；其餘失敗一律擋。
+- 已知失敗隔離已清空（2026-12-16）：原 `test-arena-thumbs`、`test-courier124-pool`、
+  `validate-omnicard-68` 根因皆為測試斷言/正則與現行 arena 結構脫節，已修正並自
+  `tools/ci-gate.mjs` 的 `QUARANTINE` 移除；全測試皆為阻擋性，任一失敗一律擋。
 - 未含 Playwright 截圖 job（390×844／450×920 視覺回歸待後續，現以真機 QA 為準，不假裝已自動化）。
 
 ## 存檔遷移（arena/save-store.js）

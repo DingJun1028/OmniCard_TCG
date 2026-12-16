@@ -27,7 +27,8 @@ assert.ok(arena.includes('courier124:COURIER124_POOL'));
 assert.ok(arena.includes("c.type.includes('合體'))?'unit'"));
 assert.ok(arena.includes("c.type.includes('環境')?'environment'"));
 // 競技場內嵌版與 src 同步（124 張、首尾一致）
-const m = arena.match(/const COURIER124_POOL=(\[.*?\]);\nconst POOLS=/s);
+// 內嵌池為單行 JSON；只抓該行，避免跨行抓到後續卡池（CC01/POOLS）造成 JSON 解析失敗
+const m = arena.match(/const COURIER124_POOL=(\[.*\]);/);
 assert.ok(m, 'arena embedded COURIER124_POOL');
 const embedded = JSON.parse(m[1]);
 assert.equal(embedded.length, 124);
