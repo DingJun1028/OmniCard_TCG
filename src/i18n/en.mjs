@@ -311,7 +311,7 @@ export const CARD_EN = {
  },
  "omnicard68:DC01-021": {
   "name": "Sacred Caduceus",
-  "text": "Equipped unit has +2 Attack; after attacking, heal the lowest-Health ally. (Arena: holder +2 Attack; heal amount undecided, not connected)"
+  "text": "Equipped unit has +2 Attack and +1 Health; after attacking, heal the lowest-Health ally for 2."
  },
  "omnicard68:DC01-022": {
   "name": "Sealed Briefcase · Classified",

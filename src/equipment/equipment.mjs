@@ -2,6 +2,8 @@
 // 規則見 docs/EQUIPMENT.md。每單位五槽各 1 件：weapon／relic／treasure／armor／artifact（68 神器 2026-12-15 定版轉裝備）。
 export const EQUIP_SLOTS = { '專屬武器': 'weapon', '專屬聖物': 'relic', '專屬寶具': 'treasure', '專屬防具': 'armor', '神器': 'artifact'};
 export const SLOT_ZH = { weapon: '武器', relic: '聖物', treasure: '寶具', armor: '防具', artifact: '神器'};
+// 神聖雙蛇杖治療量定版（PB：2費帶4.4–5.0；身體+2/+1=2.9，技能權重1.6，合計4.5達額度；治療2錨點≈1.0、需宿主攻擊後觸發）
+export const CADUCEUS_HEAL = 2;
 export const isEquipment = c =>!!c && c.type in EQUIP_SLOTS;
 export const equipSlot = c => (c && EQUIP_SLOTS[c.type]) || null;
 // 修正值來源：專屬池 atkMod/hpMod；DC01 池以 atk/hp 保存修正值；缺欄視為 0。
@@ -60,7 +62,7 @@ deathShield: cards.some(c => c.id === 'DC01-006')? 3: 0, // 機密公事包：�
 // target=null 表示攻擊主堡；foeUnits/targetIndex 供濺射相鄰格計算。
 export function attackModifiers(unit, target, foeUnits = [], targetIndex = -1, equalUnits = false) {
 let atk = effAtkOf(unit), ignoreArmor = false, skipTrap = false;
-let healAfter = hasEquip(unit, 'DC01-021') && equipList(unit).some(c => c.type === '神器') ? 2 : 0; // 神聖雙蛇杖：攻擊後治療生命最低友軍 2（2026-12-15 定版）
+let healAfter = hasEquip(unit, 'DC01-021') && equipList(unit).some(c => c.type === '神器') ? CADUCEUS_HEAL : 0; // 神聖雙蛇杖：攻擊後治療生命最低友軍 2（2026-12-15 定版）
 let splashDamage = 0, splashIndices = [], debuffTarget = 0, bastionOnKill = 0;
 if (hasEquip(unit, 'DC02-003') && target && ((target.armor || 0) > 0 || String(target.kw || '').includes('嘲諷'))) {
 atk *= 2; ignoreArmor = true; // 破城動能長矛
