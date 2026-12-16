@@ -16,6 +16,8 @@
   精靈／技能樹／模式／埋點／首局仍裸存，匯出包涵蓋其鍵，讀寫接線後續逐一遷移。
 - 設定頁「匯出全部存檔 JSON／匯入存檔」：跨 origin（Pages↔itch.io）搬移；
   匯入白名單鍵、2MB 上限、拒 `__proto__`/`constructor`，覆寫前確認、舊存檔留備槽。
+- 遷移鏈 v0→v1→v2、未來版本只讀保護、雙槽損毀隔離、匯出包 v2 checksum、
+  匯入 dry-run 預覽＋原子回滾、裸鍵不遷移、備份還原演練：見 `docs/SAVE-MIGRATION.md`。
 
 ## 打包自動化（tools/package-itchio.mjs）
 - `arena/` 內容置 zip 根目錄（`index.html` 在根，itch.io browser-play 規格），deflate＋固定時間戳。
