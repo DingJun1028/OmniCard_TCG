@@ -1040,7 +1040,7 @@ function trapEffect(trap){switch(trap.id){
   case 'OM01-012':return{cancelCard:true,bastionDamage:3};
   default:return{}}}
 // def=陷阱持有方，atkSide=觸發方；回傳效果或 null。DC01-002 在觸發方場上時陷阱不可觸發。
-function checkTraps(def,atkSide,ev){
+/*陷阱完整觸發結算*/function checkTraps(def,atkSide,ev){
  const reg=OmniTriggers.createTriggerRegistry(OmniQueue.createEventQueue());
  OmniTriggers.registerTrapTriggers(reg,{owner:def,trapTriggers,trapEffect,
   blocked:()=>atkSide.units.some(u=>u.id==='DC01-002'),
@@ -1863,7 +1863,7 @@ new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[oncli
 <script>
 (function(){
 'use strict';
-var KEY='omnicard.analytics.v1',VERSION='2026-12-15',CAP=500;
+/*埋點回饋閉環*/var KEY='omnicard.analytics.v1',VERSION='2026-12-15',CAP=500;
 var EVENTS=['page_view','play_start','tutorial_complete','match_start','match_complete','mode_enter','feedback_click','share_click','return_visit','challenge_view','challenge_accept'];
 function cleanRef(v){v=String(v||'').toLowerCase().trim();return /^[a-z0-9_-]{1,32}$/.test(v)?v:'direct'}
 function now(){return new Date().toISOString()}
@@ -1998,7 +1998,7 @@ window.OmniAnalytics={track:track,summary:summary,feedbackUrl:feedbackUrl,clear:
 </script>
 <script>
 (function(){
-/*首局單一路徑 埋點回饋閉環*/var KEY='omnicard.firstRun.v1';
+/*首局單一路徑*/var KEY='omnicard.firstRun.v1';
 var S={version:1,stage:0,done:false,skipped:false};
 var SCRIPT={active:false,step:0,replay:false};
 try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1)S=Object.assign(S,d)}catch(e){}
