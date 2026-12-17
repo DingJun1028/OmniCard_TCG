@@ -560,6 +560,45 @@ body.a11y-cvd #homeDaily.done .dot{border-radius:0;background:#7CFC9A}
 .zoneempty{padding:6px 8px}
 /*結束回合固定可見:endturn移出topbar(backdrop-filter包含塊)並高於選單/手牌*/
 #endturn{z-index:12}
+/*RWD最佳實踐2026-12-18:單屏dvh/固定不遮手牌/觸控44/安全區/高寬分級*/
+:root{--topbar-h:56px;--hand-h:clamp(134px,21dvh,188px);--hand-img-h:clamp(50px,8.5dvh,80px);--unit-w:clamp(68px,10.5dvh,104px);--unit-img-h:clamp(50px,8.5dvh,96px);--endturn-size:clamp(68px,11dvh,86px);--safe-r:env(safe-area-inset-right,0px);--safe-l:env(safe-area-inset-left,0px)}
+html,#hand .card,#eunits .card,#punits .card{touch-action:manipulation}
+#battlefield{user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--gold-hi);outline-offset:2px}
+#attackrow button,#bdeck button{min-height:44px}
+#toastclose{min-height:44px;width:44px}
+#endturn{width:var(--endturn-size);height:var(--endturn-size);right:max(10px,var(--safe-r));bottom:calc(var(--nav-h) + var(--safe-b) + var(--hand-h) + 54px)}
+#attacktoken{left:max(10px,var(--safe-l));bottom:calc(var(--nav-h) + var(--safe-b) + var(--hand-h) + 64px)}
+#spiritBtn{right:max(10px,var(--safe-r))!important}
+#battlefield .zone h2{flex-wrap:nowrap;overflow:hidden}
+#battlefield .zone h2 .lbl,#etraps,#ptraps,#env{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bastionchip{flex:0 0 auto}
+.zonechip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#turnbanner{padding:0 4vw}
+#turnbanner .turnbanner-box{max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:767px){
+#battlefield{display:flex;flex-direction:column;overflow:hidden;height:calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b) - 6px)}
+body.home-on #battlefield{height:calc(100dvh - var(--topbar-h) - 158px - var(--nav-h) - var(--safe-b) - 6px)}
+#battlefield>.zone.foe,#battlefield>.zone.me{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#eunits,#punits{flex:1 1 auto;min-height:0;align-content:center;padding:4px 2px 14px}
+#eunits .card,#punits .card{width:var(--unit-w);flex-basis:var(--unit-w)}
+#eunits .card img.cimg,#punits .card img.cimg{height:var(--unit-img-h)}
+#envzone,#handzone{flex:0 0 auto}
+#hand{padding:16px calc(var(--endturn-size) + 16px) 2px 6px}
+#hand .card{height:var(--hand-h)}
+#hand .card img.cimg{height:var(--hand-img-h)}
+#handzone h2{font-size:11px;margin:2px 0}
+#attackrow{flex:0 0 auto;padding:4px 72px 4px 4px}}
+@media(max-width:767px) and (max-height:700px){
+:root{--topbar-h:48px;--hand-h:clamp(118px,19dvh,140px);--hand-img-h:44px;--unit-w:clamp(60px,9.5dvh,76px);--unit-img-h:44px;--endturn-size:64px}
+#topbar{min-height:48px}#topbar h1{font-size:14px}
+#battlefield .hp{width:36px;height:36px;font-size:16px}
+#envzone{padding:3px 8px;margin:0 4px 3px}#envzone h2{display:none}
+#hand .ctext{-webkit-line-clamp:2}#hand{padding-top:10px}.utags{display:none!important}}
+@media(min-width:431px) and (max-width:767px){#hand .card{margin-left:-22px}}
+@media(max-width:360px){#hand .card{margin-left:-38px}#hand{padding-right:calc(var(--endturn-size) + 10px)}#attackrow{padding-right:64px}#battlefield .zone h2{font-size:12px}}
+@media(min-height:900px) and (max-width:767px){:root{--hand-h:clamp(176px,22dvh,204px);--unit-w:clamp(92px,11dvh,112px)}#eunits,#punits{gap:14px}}
+@media(max-height:500px) and (orientation:landscape){:root{--hand-h:118px;--endturn-size:60px}#battlefield{height:auto;overflow:visible}#hand .card{height:118px}#hand .card img.cimg{height:40px}#endturn{bottom:calc(var(--nav-h) + var(--safe-b) + 8px)}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a><div id="a11yLive" class="a11y-sr-only" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span></div><button id="endturn" onclick="endTurn()" aria-keyshortcuts="e" title="結束回合 (E)">結束回合</button>
