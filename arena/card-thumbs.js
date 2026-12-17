@@ -6,7 +6,7 @@
 var CARD_THUMBS={};
 var CARD_THUMBS_CC01=CARD_THUMBS;
 (function(){
-  var loaded={},pending={},timer=null;
+  var loaded={},pending={},failed={},timer=null;
   window.__registerCardThumbs=function(entries){Object.assign(CARD_THUMBS,entries);};
   function shardOf(id){
     var parts=String(id).split('-'),pref=(parts[0]||'').toLowerCase();
@@ -24,8 +24,9 @@ var CARD_THUMBS_CC01=CARD_THUMBS;
     var s=document.createElement('script');
     s.src='thumbs/'+shard+'.js';
     s.onload=function(){loaded[shard]=true;delete pending[shard];notify();};
-    s.onerror=function(){delete pending[shard];loaded[shard]=true;/* 載入失敗保留佔位，不重試洗版 */};
+    s.onerror=function(){delete pending[shard];loaded[shard]=true;failed[shard]=true;notify();/* 載入失敗通知重繪，cardImg 顯示具名 fallback 不留空白 */};
     document.head.appendChild(s);
   };
   window.__thumbShardOf=shardOf;
+  window.__thumbFailed=function(id){return !!failed[shardOf(id)]};
 })();
