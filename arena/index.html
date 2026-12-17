@@ -561,6 +561,22 @@ body.home-on #battlefield{height:calc(100dvh - var(--topbar-h) - 158px - var(--n
 @media(max-width:360px){#hand .card{margin-left:-38px}#hand{padding-right:calc(var(--endturn-size) + 10px)}#attackrow{padding-right:64px}#battlefield .zone h2{font-size:12px}}
 @media(min-height:900px) and (max-width:767px){:root{--hand-h:clamp(176px,22dvh,204px);--unit-w:clamp(92px,11dvh,112px)}#eunits,#punits{gap:14px}}
 @media(max-height:500px) and (orientation:landscape){:root{--hand-h:118px;--endturn-size:60px}#battlefield{height:auto;overflow:visible}#hand .card{height:118px}#hand .card img.cimg{height:40px}#endturn{bottom:calc(var(--nav-h) + var(--safe-b) + 8px)}}
+/*真機QA2 2026-12-18*/
+body:not([data-view=battlefield]) #endturn,body:not([data-view=battlefield]) #attacktoken,body.panelopen #spiritBtn{display:none!important}
+body:has(#avgOverlay.open) #endturn,body:has(#avgOverlay.open) #spiritBtn{display:none!important}
+#avgOverlay{align-items:center}#avgBox{max-height:calc(100dvh - var(--nav-h) - var(--safe-b) - 16px);overflow-y:auto}
+#avgPortrait{line-height:0;padding:6px 0}#avgPortrait img{width:auto;height:auto;max-width:min(46vw,180px);max-height:32dvh}
+#eunits .badge,#punits .badge{bottom:2px;width:28px;height:28px;font-size:14px}
+#eunits .card,#punits .card{padding-bottom:22px}
+#etraps,#ptraps{margin-top:8px;position:relative;z-index:1}
+#battlefield .zone.foe h2{gap:4px}#ehandbacks{display:none}
+#hand .card{margin-left:-14px}#hand .cmeta,#hand .ctext{font-size:10px}
+#attackrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 6px;overflow:visible}
+#attackrow button{min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mytitle{grid-column:1/-1;text-align:center;font-size:11px}#mytitle:empty{display:none}
+#enemyfx,#sharebox{padding-right:72px}
+@media(min-width:431px) and (max-width:767px){#hand .card{margin-left:-10px}}
+@media(max-width:767px){#spiritBtn{width:52px;height:52px}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a><div id="a11yLive" class="a11y-sr-only" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span></div><button id="endturn" onclick="endTurn()" aria-keyshortcuts="e" title="結束回合 (E)">結束回合</button>
