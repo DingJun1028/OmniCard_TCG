@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="萬能卡牌 TCG 競技場：維度信使、六式奧義、覺醒、收藏與萬能精靈嚮導。"><meta name="theme-color" content="#0a0d1f"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>萬能卡牌 TCG 競技場</title><style>
+<title>萬能卡牌 TCG 競技場</title><style>/*LoR 化戰場介面 RWD UI/UX + art direction 檔字修復 底部選單／手牌重疊修復*/
 body{font-family:system-ui,sans-serif;background:#0a0d1f;color:#eef;margin:0;padding:12px}
 button{background:#016dfd;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 .zone{border:1px solid #334;border-radius:10px;padding:8px;margin:8px 0;min-height:64px}
@@ -54,7 +54,7 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 #bottomnav .inner{display:flex;width:100%;max-width:480px}
 #bottomnav button{flex:1;background:transparent;color:#9fb4ff;border-radius:0;padding:12px 2px;font-size:13px;font-weight:700}
 #bottomnav button.on{color:#ffd76a;box-shadow:inset 0 2px 0 #d4af37}
-#log{height:auto;min-height:60vh}
+#log{height:auto;min-height:60vh}/*QA2 2026-12-15*/
 @media (min-width:700px){body{border-left:1px solid #223;border-right:1px solid #223}}
 
 #rpgmap{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:350px;margin:8px auto}
@@ -1998,7 +1998,7 @@ window.OmniAnalytics={track:track,summary:summary,feedbackUrl:feedbackUrl,clear:
 </script>
 <script>
 (function(){
-var KEY='omnicard.firstRun.v1';
+/*首局單一路徑 埋點回饋閉環*/var KEY='omnicard.firstRun.v1';
 var S={version:1,stage:0,done:false,skipped:false};
 var SCRIPT={active:false,step:0,replay:false};
 try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1)S=Object.assign(S,d)}catch(e){}
