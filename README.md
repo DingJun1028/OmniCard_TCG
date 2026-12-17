@@ -32,6 +32,7 @@
 - 競技場英文導覽標籤：底部導覽 7 項（Battle/Stages/Arts·Awaken/Collection/Courier/Log/Settings）隨語言切換，見 `docs/EN-NAV.md`
 - 競技場攻擊拖曳箭頭：拖曳我方單位到敵方單位／主堡放開即攻擊（SVG 箭頭＋目標高亮），點選攻擊保留，見 `docs/DRAG-ARROW.md`
 - 埋點回饋閉環：匿名本機事件（不上傳）＋`?ref=` 渠道標記＋回饋鈕導向 OmniCard_TCG Issues 預填，見 `docs/ANALYTICS-FEEDBACK.md`
+- M4 冷啟動：回饋分類／去重／進度彙總（目標 30）＋#136 四渠道招募文案登記（備妥未發送，逐篇核准），見 `docs/M4-COLD-START.md`
 - 首局單一路徑：新玩家教學→CC01 練習局（新手護盾+3）→解鎖全模式，老玩家自動略過，見 `docs/FIRST-RUN.md`
 - 首局腳本：3 分鐘腳本教學局（固定起手、8 步高亮把關、保證擊破結算、教學中隱藏其他模式），見 `docs/FIRST-SCRIPT.md`
 - Standard 格式定版 v1：唯一競技合法池 192（124＋68），Trial/Legacy/Campaign 分級、ID 命名空間化，見 `docs/STANDARD-FORMAT.md`
