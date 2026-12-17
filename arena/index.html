@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="萬能卡牌 TCG 競技場：維度信使、六式奧義、覺醒、收藏與萬能精靈嚮導。"><meta name="theme-color" content="#0a0d1f"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>萬能卡牌 TCG 競技場</title><style>
+<title>萬能卡牌 TCG 競技場</title><style>/*LoR 化戰場介面 RWD UI/UX + art direction 檔字修復 底部選單／手牌重疊修復*/
 body{font-family:system-ui,sans-serif;background:#0a0d1f;color:#eef;margin:0;padding:12px}
 button{background:#016dfd;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 .zone{border:1px solid #334;border-radius:10px;padding:8px;margin:8px 0;min-height:64px}
@@ -54,7 +54,7 @@ h1{font-size:17px;margin:8px 2px 2px;letter-spacing:.06em}
 #bottomnav .inner{display:flex;width:100%;max-width:480px}
 #bottomnav button{flex:1;background:transparent;color:#9fb4ff;border-radius:0;padding:12px 2px;font-size:13px;font-weight:700}
 #bottomnav button.on{color:#ffd76a;box-shadow:inset 0 2px 0 #d4af37}
-#log{height:auto;min-height:60vh}
+#log{height:auto;min-height:60vh}/*QA2 2026-12-15*/
 @media (min-width:700px){body{border-left:1px solid #223;border-right:1px solid #223}}
 
 #rpgmap{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:350px;margin:8px auto}
@@ -561,6 +561,22 @@ body.home-on #battlefield{height:calc(100dvh - var(--topbar-h) - 158px - var(--n
 @media(max-width:360px){#hand .card{margin-left:-38px}#hand{padding-right:calc(var(--endturn-size) + 10px)}#attackrow{padding-right:64px}#battlefield .zone h2{font-size:12px}}
 @media(min-height:900px) and (max-width:767px){:root{--hand-h:clamp(176px,22dvh,204px);--unit-w:clamp(92px,11dvh,112px)}#eunits,#punits{gap:14px}}
 @media(max-height:500px) and (orientation:landscape){:root{--hand-h:118px;--endturn-size:60px}#battlefield{height:auto;overflow:visible}#hand .card{height:118px}#hand .card img.cimg{height:40px}#endturn{bottom:calc(var(--nav-h) + var(--safe-b) + 8px)}}
+/*真機QA2 2026-12-18*/
+body:not([data-view=battlefield]) #endturn,body:not([data-view=battlefield]) #attacktoken,body.panelopen #spiritBtn{display:none!important}
+body:has(#avgOverlay.open) #endturn,body:has(#avgOverlay.open) #spiritBtn{display:none!important}
+#avgOverlay{align-items:center}#avgBox{max-height:calc(100dvh - var(--nav-h) - var(--safe-b) - 16px);overflow-y:auto}
+#avgPortrait{line-height:0;padding:6px 0}#avgPortrait img{width:auto;height:auto;max-width:min(46vw,180px);max-height:32dvh}
+#eunits .badge,#punits .badge{bottom:2px;width:28px;height:28px;font-size:14px}
+#eunits .card,#punits .card{padding-bottom:22px}
+#etraps,#ptraps{margin-top:8px;position:relative;z-index:1}
+#battlefield .zone.foe h2{gap:4px}#ehandbacks{display:none}
+#hand .card{margin-left:-14px}#hand .cmeta,#hand .ctext{font-size:10px}
+#attackrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 6px;overflow:visible}
+#attackrow button{min-width:0;padding:6px 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mytitle{grid-column:1/-1;text-align:center;font-size:11px}#mytitle:empty{display:none}
+#enemyfx,#sharebox{padding-right:72px}
+@media(min-width:431px) and (max-width:767px){#hand .card{margin-left:-10px}}
+@media(max-width:767px){#spiritBtn{width:52px;height:52px}}
 </style></head><body><a class="skiplink" href="#battlefield">跳到戰場</a><div id="a11yLive" class="a11y-sr-only" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastclose" type="button" aria-label="關閉提示" onclick="document.getElementById('toast').classList.remove('show')">✕</button></div>
 <div id="topbar"><h1>萬能卡牌 TCG 競技場</h1><span id="status" role="status" aria-live="polite"></span></div><button id="endturn" onclick="endTurn()" aria-keyshortcuts="e" title="結束回合 (E)">結束回合</button>
@@ -705,7 +721,7 @@ window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(lo
 <script src="save-store.js"></script>
 <script src="event-queue.js"></script>
 <script src="story.js"></script><script src="stage-frame.js"></script><script src="omni68-narrative.js"></script><script src="hero-awakening.js"></script><script src="affiliate-local.js"></script><script src="legacy-dc01.js"></script><script src="en-complete.js"></script>
-<script>/* 存檔匯出/匯入（跨 origin 搬移，docs/CI-SAVE-PACK.md） */
+<script>
 function saveExport(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([OmniSave.exportAll()],{type:'application/json'}));a.download='omnicard-save.json';a.click()}
 function saveDrill(){try{var r=OmniSave.drill(),bad=OmniSave.diagnoseAll().filter(function(d){return d.status==='corrupt'||d.status==='future'});toast('備份還原演練 '+r.pass+'/'+r.total+' 通過'+(bad.length?'；異常存檔 '+bad.length+' 組（'+bad.map(function(d){return d.key+' '+d.status}).join('、')+'）':'；本機存檔無異常')+' Save drill '+r.pass+'/'+r.total)}catch(e){toast('演練失敗：'+e.message)}}
 function saveImport(input){var f=input.files&&input.files[0];if(!f)return;f.text().then(function(t){var v;try{v=OmniSave.validateBundle(t)}catch(e){toast('匯入失敗：'+e.message);return}if(!confirm('存檔包驗證通過：'+v.entries+' 組存檔（v'+v.version+'）。匯入將覆寫本機存檔（舊存檔留備槽），確定？Import '+v.entries+' saves?'))return;try{var n=OmniSave.importAll(t);toast('已匯入 '+n+' 組存檔，重新載入中 Imported '+n);setTimeout(function(){location.reload()},1200)}catch(e){toast('匯入失敗：'+e.message)}});input.value=''}
@@ -831,7 +847,7 @@ function omniCorePlusOneUi(){if(!G||G.winner||ENEMY_FX.active)return;
  render()}
 const AWAKENING_BASES={'DC01-005':["DC01-001", "DC01-002", "DC01-003", "DC01-004"],'DC01-012':["DC01-011"],'DC01-018':["DC01-017"],'DC01-025':["DC01-024"],'DC02-002':["DC02-001"],'DC03-002':["DC03-001"],'DC04-002':["DC04-001"],'DC05-002':["DC05-001"],'EG01-013':["EG01-001"],'TK01-015':["TK01-001"],'OM01-003':["DC01-001", "DC01-002", "DC01-003", "DC01-004", "NS01-006", "EG01-006", "TK01-007"]};
 const HERMES_FORMS=['DC01-001','DC01-002','DC01-003','DC01-004'];
-function damageUnit(u,dmg,ignoreArmor=false){const ab=ignoreArmor?0:Math.min(u.armor||0,dmg);u.armor=(u.armor||0)-ab;u.curHp-=(dmg-ab);return dmg-ab} /* 主堡護盾（同步 src/engine/bastion-shield.mjs；docs/BASTION-SHIELD.md） */ function gainShield(pl,amt){pl.shield=(pl.shield||0)+Math.max(0,amt||0);return pl.shield} function damageBastion(pl,amt,trueDamage=false){const dmg=Math.max(0,amt||0),ab=trueDamage?0:Math.min(pl.shield||0,dmg);pl.shield=(pl.shield||0)-ab;pl.hp-=(dmg-ab);if(ab)log('主堡護盾吸收 '+ab+' 點傷害（護盾剩 '+pl.shield+'，主堡 '+pl.hp+'）','Core Bastion Shield absorbed '+ab+' damage (Shield '+pl.shield+' left, Bastion '+pl.hp+')');return{absorbed:ab,hpDamage:dmg-ab,shield:pl.shield,hp:pl.hp}}
+function damageUnit(u,dmg,ignoreArmor=false){const ab=ignoreArmor?0:Math.min(u.armor||0,dmg);u.armor=(u.armor||0)-ab;u.curHp-=(dmg-ab);return dmg-ab}  function gainShield(pl,amt){pl.shield=(pl.shield||0)+Math.max(0,amt||0);return pl.shield} function damageBastion(pl,amt,trueDamage=false){const dmg=Math.max(0,amt||0),ab=trueDamage?0:Math.min(pl.shield||0,dmg);pl.shield=(pl.shield||0)-ab;pl.hp-=(dmg-ab);if(ab)log('主堡護盾吸收 '+ab+' 點傷害（護盾剩 '+pl.shield+'，主堡 '+pl.hp+'）','Core Bastion Shield absorbed '+ab+' damage (Shield '+pl.shield+' left, Bastion '+pl.hp+')');return{absorbed:ab,hpDamage:dmg-ab,shield:pl.shield,hp:pl.hp}}
 function postureSwitch(pl,idx,form){const old=pl.units[idx];if(!old||!form)return null;
  const taken=Math.max(0,effMaxHp(old)-(old.curHp??effMaxHp(old)));
  const next={...form,tempAtk:old.tempAtk||0,armor:old.armor||0,atkd:!!old.atkd,equipment:old.equipment||emptyEquipment(),
@@ -900,7 +916,7 @@ function return005ToHand(pl,idx){const u=pl.units[idx];if(!u||u.id!=='DC01-005'|
  pl.hand.push({id:u.id,name:u.name,type:u.type,cost:u.cost,atk:u.atk,hp:u.hp,rarity:u.rarity,kw:u.kw,text:u.text||'',costOverride:0});
  log('光速使徒擊殺回手：0 費回手，原地召喚 2/2 全息分身（送達完成、信使撤離，分身留守原格）','Lightspeed Apostle kill: returned to hand for 0, 2/2 Holographic Clone holds the slot');
  return{ok:true,clone}}
-function apolloCombo(pl){/* 連攜註冊 trigger 進事件佇列：seal-applied 事件結算（trigger 優先級） */
+function apolloCombo(pl){
  const reg=OmniTriggers.createTriggerRegistry(OmniQueue.createEventQueue());
  OmniTriggers.registerApolloCombo(reg,{player:pl,applyCombo:()=>{const a=pl.units.find(u=>u.id==='DC01-018'&&u.awakened&&u.curHp>0);
   if(!a||a.comboUsedThisTurn)return{ok:false};a.comboUsedThisTurn=true;a.attacksLeft=(a.attacksLeft||0)+1;a.atkd=false;a.sick=false;
@@ -1024,7 +1040,7 @@ function trapEffect(trap){switch(trap.id){
   case 'OM01-012':return{cancelCard:true,bastionDamage:3};
   default:return{}}}
 // def=陷阱持有方，atkSide=觸發方；回傳效果或 null。DC01-002 在觸發方場上時陷阱不可觸發。
-function checkTraps(def,atkSide,ev){
+/*陷阱完整觸發結算*/function checkTraps(def,atkSide,ev){
  const reg=OmniTriggers.createTriggerRegistry(OmniQueue.createEventQueue());
  OmniTriggers.registerTrapTriggers(reg,{owner:def,trapTriggers,trapEffect,
   blocked:()=>atkSide.units.some(u=>u.id==='DC01-002'),
@@ -1367,7 +1383,7 @@ const CAMPAIGN_STAGES=[{"id":"main-prologue","arc":"正傳","order":1,"title":"�
 
 let CAMP_STAGE=null,CAMP={version:1,cleared:[],attempts:{}};
 try{const d=window.OmniSave?OmniSave.load('omnicard.campaign.v1'):JSON.parse(localStorage.getItem('omnicard.campaign.v1'));if(d&&d.version===1)CAMP=d}catch(e){}
-CAMP.stars??={};CAMP.titles??=[];/* 星級/獎勵同步 src/campaign/campaign.mjs：1★通關+1★主堡≥半血+1★回合≤標準；新星碎片+20、首次3★卡包+1 */
+CAMP.stars??={};CAMP.titles??=[];
 function starPar(s){return 6+Math.ceil(s.enemyHp/5)}
 function campTotalStars(){return Object.values(CAMP.stars).reduce((a,b)=>a+(b|0),0)}
 function starText(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
@@ -1737,7 +1753,7 @@ function bgmCycle(){const order=['off','battle','courier'];
  b.setAttribute('aria-label','切換背景音樂');b.onclick=bgmCycle;bar.appendChild(b);
  if(FX.track!=='off')document.addEventListener('pointerdown',function once(){bgmPlay();document.removeEventListener('pointerdown',once)},{once:true})})();
 const _doAttackFx=doAttack;doAttack=function(ti){fxSfx('attack');fxPop('⚔');_doAttackFx(ti);
- if(ti>=0)fxShake(document.getElementById('eunits'));fxSfx('hit')};/* 主堡扣血走 fxBastionDamage 方向呈現 */
+ if(ti>=0)fxShake(document.getElementById('eunits'));fxSfx('hit')};
 const _openPackFx=openPackUI;openPackUI=function(){const before=RPG.packs;_openPackFx();
  if(RPG.packs<before){fxSfx('gacha');fxPop('✨ 抽卡 ✨')}};
 const _rpgSettleFx=rpgOnSettle;rpgOnSettle=function(win,campaign){const lv=levelFromXp(RPG.xp).level;
@@ -1747,7 +1763,7 @@ const _rpgSettleFx=rpgOnSettle;rpgOnSettle=function(win,campaign){const lv=level
 <script src="modes.js"></script>
 <script src="spirit.js"></script>
 <script src="elements.js"></script>
-<script>/* Best-practice: keyboard access + Esc */
+<script>
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.getElementById('carddetail');if(d&&d.style.display!=='none'){closeCardDetail();return}}if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest&&e.target.closest('.card[onclick],.acard[onclick],.cell[onclick]');if(t){e.preventDefault();t.click()}});
 new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[onclick],.cell[onclick]').forEach(el=>{if(!el.hasAttribute('tabindex')){el.setAttribute('tabindex','0');el.setAttribute('role','button');if(!el.getAttribute('aria-label')&&el.title)el.setAttribute('aria-label',el.title)}})}).observe(document.body,{childList:true,subtree:true});
 </script>
@@ -1759,7 +1775,7 @@ new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[oncli
 #draghint{text-align:center;font-size:12px;color:#a8b6d8;padding:2px 8px}
 @media (prefers-reduced-motion:reduce){#dragarrow line{transition:none}}
 </style>
-<script>/* 攻擊拖曳箭頭：呈現層 only，結算走既有 doAttack/attackBastion，點選流程不變 */
+<script>
 (function(){
  const hint=document.createElement('div');hint.id='draghint';
  hint.textContent=tr('拖曳我方單位到敵方單位／主堡即可攻擊（點選攻擊仍可用）','Drag your unit onto an enemy unit / Core Bastion to attack (click-to-attack still works)');
@@ -1821,7 +1837,7 @@ new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[oncli
 
 <script>
 (function(){
- var lastFocus=null;
+ /*Dialog focus trap*/var lastFocus=null;
  var cd=document.getElementById('carddetail');
  if(!cd)return;
  new MutationObserver(function(){
@@ -1844,10 +1860,10 @@ new MutationObserver(()=>{document.querySelectorAll('.card[onclick],.acard[oncli
 #analyticsbox{font-size:12px;line-height:1.6}
 #analyticsbox button{margin:4px 4px 0 0}
 </style>
-<script>/* 埋點回饋閉環（docs/ANALYTICS-FEEDBACK.md）：匿名本機事件、不上傳 */
+<script>
 (function(){
 'use strict';
-var KEY='omnicard.analytics.v1',VERSION='2026-12-15',CAP=500;
+/*埋點回饋閉環*/var KEY='omnicard.analytics.v1',VERSION='2026-12-15',CAP=500;
 var EVENTS=['page_view','play_start','tutorial_complete','match_start','match_complete','mode_enter','feedback_click','share_click','return_visit','challenge_view','challenge_accept'];
 function cleanRef(v){v=String(v||'').toLowerCase().trim();return /^[a-z0-9_-]{1,32}$/.test(v)?v:'direct'}
 function now(){return new Date().toISOString()}
@@ -1982,7 +1998,7 @@ window.OmniAnalytics={track:track,summary:summary,feedbackUrl:feedbackUrl,clear:
 </script>
 <script>
 (function(){
-var KEY='omnicard.firstRun.v1';
+/*首局單一路徑*/var KEY='omnicard.firstRun.v1';
 var S={version:1,stage:0,done:false,skipped:false};
 var SCRIPT={active:false,step:0,replay:false};
 try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.version===1)S=Object.assign(S,d)}catch(e){}
@@ -2020,7 +2036,7 @@ function navBtns(){return document.querySelectorAll('#bottomnav button')}
 function applyLocks(){
  var locked=!S.done;
  navBtns().forEach(function(b,i){
-  var allow=(i===0||(i===6&&!SCRIPT.active)); /* 戰場常開；設定僅非腳本時；腳本中隱藏其他模式 */
+  var allow=(i===0||(i===6&&!SCRIPT.active)); 
   if(locked&&!allow){b.disabled=true;b.classList.add('frLocked');
    b.title=T('完成首局後解鎖','Unlocks after your first match')}
   else{b.disabled=false;b.classList.remove('frLocked');b.removeAttribute('title')}})}
@@ -2179,7 +2195,7 @@ window.OmniFirstRun={state:function(){return Object.assign({},S)},
 })();
 </script>
 
-<script>/* 牌組構建工具 */
+<script>
 (function(){
 var KEY='omnicard.decks.v1';
 var CAT=new Map();
@@ -2328,7 +2344,7 @@ renderBuilder();
 </script>
 
 <script>(function(){var sc=document.createElement('script');sc.src='deck-id.js';document.head.appendChild(sc)})();</script>
-<script>/* 結算分享卡 P1（同步 src/share/share-card.mjs；docs/SHARE-CARD.md） */
+<script>
 (function(){
 'use strict';
 var last=null;
@@ -2416,7 +2432,7 @@ try{var q=new URLSearchParams(location.search),rawSeed=q.get('challenge'),rawDec
 })();
 </script>
 
-<script>/* 每日挑戰（同步 src/daily/；週目標懶載 daily-deep.js） */
+<script>
 (function(){
 'use strict';
 var KEY='omnicard.daily.v1';
@@ -2500,8 +2516,8 @@ renderDaily();
 window.OmniDaily={configOf:configOf,dateKey:dateKey,state:load,render:renderDaily};
 })();
 </script>
-<script>/* 英文入門深連結：?lang=en&deck=english-starter 預選預組（不自動開局） */(function(){try{var q=new URLSearchParams(location.search);if(q.get('deck')==='english-starter'){var d=document.getElementById('deck');if(d)d.value='english-starter';var p=document.getElementById('pool');if(p)p.value='cc01'}}catch(e){}})();</script>
-<script>/* 首頁單一主 CTA＋模式分層＋每日回訪入口（docs/HOME-CTA.md） */
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('deck')==='english-starter'){var d=document.getElementById('deck');if(d)d.value='english-starter';var p=document.getElementById('pool');if(p)p.value='cc01'}}catch(e){}})();</script>
+<script>
 (function(){
 'use strict';
 function en(){return typeof LANG!=='undefined'&&LANG==='en'}
