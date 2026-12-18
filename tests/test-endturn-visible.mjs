@@ -25,4 +25,8 @@ ok(arena.includes("_et.disabled=_mull||ENEMY_FX.active"), 'disabled logic kept')
 ok(arena.includes('<h2>手牌（點選打出・選單位點敵方攻擊）</h2>'), 'hand hint refined');
 ok(arena.includes('#handzone h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis'), 'hand hint one line');
 ok(!arena.includes('犧牲'), 'canon 奉獻 not 犧牲');
+ok(arena.includes('<body data-view="battlefield">'),'initial battlefield view');
+ok(arena.includes('#endturn{display:block!important;z-index:60}'),'endturn always visible');
+ok(arena.includes('#attacktoken{display:flex!important;z-index:60;opacity:.55}'),'attack always visible');
+ok(arena.includes('id="attacktoken" role="button"'),'attack clickable');
 console.log(`test-endturn-visible ok: ${n} assertions`);
