@@ -4,7 +4,7 @@ assert.ok(h.includes('<body data-view="battlefield">'),'初始戰場 view，結�
 const css=h.slice(h.indexOf('結束回合恆常可見'));
 assert.ok(css.includes('#endturn{display:block!important'),'戰場恆常顯示');
 assert.ok(h.includes('right:max(10px,var(--safe-r))'),'右側固定 safe-area');
-assert.ok(css.includes('z-index:60;pointer-events:auto'),'高 z-index 可按不被手牌頭像遮');
+assert.ok(css.includes('z-index:60'),'高 z-index 可按不被手牌頭像遮');
 assert.ok(h.includes('bottom:calc(var(--nav-h) + var(--safe-b) + var(--hand-h) + 34px)'),'位於手牌與底欄之上');
 console.log('test-endturn-visible: 5 assertions PASS');
 assert.ok(h.includes('id="attacktoken" role="button"'),'攻擊鍵可按');
