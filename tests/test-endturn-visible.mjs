@@ -7,3 +7,6 @@ assert.ok(css.includes('position:fixed;right:max(10px,var(--safe-r))'),'右側�
 assert.ok(css.includes('z-index:60;pointer-events:auto'),'高 z-index 可按不被手牌頭像遮');
 assert.ok(css.includes('bottom:calc(var(--nav-h) + var(--safe-b) + var(--hand-h) + 44px)'),'位於手牌與底欄之上');
 console.log('test-endturn-visible: 5 assertions PASS');
+assert.ok(h.includes('id="attacktoken" role="button"'),'攻擊鍵可按');
+assert.ok(css.includes('#attacktoken{display:flex!important'),'攻擊鍵恆常顯示');
+console.log('attacktoken: 2 assertions PASS');
