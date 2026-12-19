@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync,statSync} from 'node:fs';
 import assert from 'node:assert';
 const js=readFileSync(new URL('../arena/hero-album.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../arena/faction-frame.css',import.meta.url),'utf8');
@@ -20,3 +20,12 @@ assert.equal(A.cardRef('68','DC01-002','智略神盾·雅典娜'),'68池 DC01-00
 assert.ok(css.includes('aspect-ratio:5/7')&&css.includes('height:48%'));
 assert.ok(doc.includes('荷米斯 Hermes')&&doc.includes('池別＋卡號＋卡名'));
 console.log('hero-album faction-frame PASS 16 heroes');
+
+// hero art assets (sharded lazy data URIs)
+globalThis.window=globalThis;
+for(const shard of ['olympus','heliopolis','valhalla','takamagahara']) eval(readFileSync(new URL('../arena/hero-art/'+shard+'.js',import.meta.url),'utf8'));
+const keys=[...A.heroes.map(h=>h.art),...A.realms.flatMap(r=>[r.art,r.mapArt,r.sceneArt])];
+assert.equal(keys.length,28); assert.equal(new Set(keys).size,28);
+for(const k of keys){const uri=globalThis.HERO_ART[k];assert.ok(uri&&uri.startsWith('data:image/webp;base64,'),k);
+ const b=Buffer.from(uri.split(',')[1],'base64');assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');}
+console.log('hero-art 28 assets PASS');
