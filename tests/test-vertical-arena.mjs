@@ -6,10 +6,10 @@ const html = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf8
 let n = 0; const ok = (c, m) => { if (!c) throw new Error(m); n++; };
 // 戰場優先：主畫面只留戰場，功能進獨立分頁面板
 ok(html.includes('<main id="battlefield" role="tabpanel" data-view="battlefield">'), 'battlefield main tabpanel');
-for (const p of ['panel-campaign','panel-arts','panel-collection','panel-rpg','panel-log','panel-settings'])
+for (const p of ['panel-campaign','panel-arts','panel-collection','panel-heroes','panel-rpg','panel-log','panel-settings'])
   ok(html.includes(`class="panel" id="${p}" role="tabpanel"`), p + ' tabpanel');
 ok(html.includes('id="bottomnav"') && html.includes('role="tablist"') && html.includes('showPanel('), 'bottom nav tablist');
-ok((html.match(/<button role="tab" data-view=/g) || []).length === 7, 'seven view tabs');
+ok((html.match(/<button role="tab" data-view=/g) || []).length === 8, 'eight view tabs');
 ok(html.indexOf('id="battlefield"') < html.indexOf('id="panel-collection"'), 'battlefield before panels');
 // 直立版面
 ok(html.includes('max-width:480px'), 'portrait width');
