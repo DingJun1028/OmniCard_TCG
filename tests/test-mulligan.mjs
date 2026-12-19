@@ -25,4 +25,6 @@ t(() => assert.ok(arena.includes('id="mulliganbar"') && arena.includes('function
 t(() => assert.ok(arena.includes('G.mulligan={pending:true') && arena.includes('aiMulligan()'))); // 雙方各一次
 t(() => assert.ok((arena.match(/先完成起手調度/g) || []).length >= 3)); // play/endTurn/doAttack 守衛
 t(() => assert.ok(arena.includes('startTurn(G.p,true);render()}'))); // 確認後才進第一回合
+t(() => assert.ok(arena.includes('#mulliganbar.on{display:flex;position:sticky') && arena.includes('z-index:70'))); // 調度列 sticky 置頂安全區，不被 dock/導覽遮住（#154 真機）
+t(() => assert.ok(arena.includes("handzone.scrollIntoView()"))); // 新對局捲到手牌區，保留/更換同屏可見
 console.log(`test-mulligan ${n}/${n} PASS brick ${sim.brickRateNoMulligan}%→${sim.first.brickRate}% firstLead ${sim.firstCurveLead}`);
