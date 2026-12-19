@@ -107,18 +107,20 @@
 <select id="bkw" aria-label="關鍵字" onchange="renderBuilder()"><option value="">關鍵字不限</option><option>速攻</option><option>先攻</option><option>嘲諷</option><option>貫穿</option><option>帷幕</option><option>飛行</option><option>隱匿</option><option>陷阱</option><option>全域環境</option></select>
 <select id="bcost" aria-label="費用上限" onchange="renderBuilder()"><option value="">費用不限</option><option value="1">≤1 費</option><option value="2">≤2 費</option><option value="3">≤3 費</option><option value="5">≤5 費</option></select></div>
 <div id="blist" aria-label="可構築卡牌"></div><div id="deckidbox"></div></div></section>
+<section class="panel" id="panel-heroes" role="tabpanel"><h2>英雄集</h2><div id="heroalbum"></div></section>
 <div id="carddetail" role="dialog" aria-modal="true" aria-label="卡牌詳情" onclick="if(event.target===this)closeCardDetail()"><div class="box"><div id="carddetailbody"></div><button id="carddetailclose" onclick="closeCardDetail()">關閉</button></div></div>
 <nav id="bottomnav" aria-label="主要功能"><div class="inner" role="tablist" aria-label="主要功能">
 <button role="tab" data-view="battlefield" aria-controls="battlefield" class="on" aria-current="page" aria-selected="true" tabindex="0" onclick="showPanel(null,this)">戰場</button>
 <button role="tab" data-view="campaign" aria-selected="false" tabindex="-1" aria-controls="panel-campaign" onclick="showPanel('panel-campaign',this)">關卡</button>
 <button role="tab" data-view="arts" aria-selected="false" tabindex="-1" aria-controls="panel-arts" onclick="showPanel('panel-arts',this)">奧義・覺醒</button>
 <button role="tab" data-view="collection" aria-selected="false" tabindex="-1" aria-controls="panel-collection" onclick="showPanel('panel-collection',this)">收藏</button>
+<button role="tab" data-view="heroes" onclick="showPanel('panel-heroes',this)">英雄集</button>
 <button role="tab" data-view="courier" aria-selected="false" tabindex="-1" aria-controls="panel-rpg" onclick="showPanel('panel-rpg',this)">信使</button>
 <button role="tab" data-view="log" aria-selected="false" tabindex="-1" aria-controls="panel-log" onclick="showPanel('panel-log',this)">紀錄</button>
 <button role="tab" data-view="settings" aria-selected="false" tabindex="-1" aria-controls="panel-settings" onclick="showPanel('panel-settings',this)">設定</button>
 </div></nav>
 <script>
-var VIEW_SCROLL={},VIEW_ID={battlefield:null,campaign:'panel-campaign',arts:'panel-arts',collection:'panel-collection',courier:'panel-rpg',log:'panel-log',settings:'panel-settings'};
+var VIEW_SCROLL={},VIEW_ID={battlefield:null,campaign:'panel-campaign',arts:'panel-arts',collection:'panel-collection',heroes:'panel-heroes',courier:'panel-rpg',log:'panel-log',settings:'panel-settings'};
 var VIEW_NAME={};Object.keys(VIEW_ID).forEach(function(k){VIEW_NAME[VIEW_ID[k]||'battlefield']=k});
 var _curView='battlefield',_viewSync=false;
 function showPanel(id,btn){
@@ -132,7 +134,8 @@ var bf=document.getElementById('battlefield');if(bf)bf.setAttribute('aria-hidden
 if(!btn)btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');
 document.querySelectorAll('#bottomnav button').forEach(b=>{var on=b===btn;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 if(!_viewSync){var h='#/'+name;if(location.hash!==h){_viewSync=true;location.hash=h;setTimeout(function(){_viewSync=false},0)}}
-if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg()}
+if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg();
+if(id==='panel-heroes'){(window.renderHeroAlbum||function(){var h=document.createElement('script');h.src='hero-ui.js';h.onload=renderHeroAlbum;document.head.append(h)})()}}
 function goBattlefield(){showPanel(null,document.querySelector('#bottomnav button'));window.scrollTo(0,VIEW_SCROLL.battlefield||0)}
 window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(location.hash||'').replace('#/','');if(!(name in VIEW_ID))return;var btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');if(btn&&btn.disabled){showPanel(null,document.querySelector('#bottomnav button'));return}showPanel(VIEW_ID[name],btn)});
 (function(){var name=(location.hash||'').replace('#/','');if(name&&name!=='battlefield'&&(name in VIEW_ID)){var btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');if(btn&&!btn.disabled)setTimeout(function(){showPanel(VIEW_ID[name],btn)},0)}})();
