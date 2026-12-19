@@ -9,12 +9,12 @@ function plate(faction,suffix){return window.HERO_ALBUM.frameFor(faction).map(fu
  return '<span class="faction-nameplate" style="--fc:'+esc(f.color)+'"><span class="crest" data-shape="'+esc(f.shape)+'">'+esc(f.crest)+'</span><span class="fname">'+esc(f.faction)+(suffix||"")+'</span><span class="en">'+esc(f.en)+'</span></span>'}).join("")}
 function frameColor(faction){var f=window.HERO_ALBUM.frameFor(faction);return f.length?f[0].color:"#c9a227"}
 function card(h){var art=(window.HERO_ART||{})[h.art]||"";
- return '<button type="button" class="hero-card" data-hero="'+esc(h.code)+'" aria-label="'+esc(h.name)+' 詳情">'
+ return '<button type="button" class="hero-card scene-card omnicard" data-hero="'+esc(h.code)+'" aria-label="'+esc(h.name)+' 詳情">'
  +'<span class="faction-frame" style="--fc:'+esc(frameColor(h.faction))+'"><span class="faction-frame__window">'
- +(art?'<img class="faction-frame__art" src="'+art+'" alt="'+esc(h.name)+' 立繪" loading="lazy" decoding="async" fetchpriority="low">':"")
- +'<span class="faction-frame__top hero-top"><b>'+esc(h.cost)+'</b><span>'+esc(h.name)+'</span></span>'
- +'<span class="faction-frame__desc hero-desc">'+esc(h.token)+'<br>'+esc(h.base)+'</span>'
- +'<span class="faction-frame__bottom hero-bottom">'+plate(h.faction)+'<span class="hero-stats">'+h.atk+' / '+h.hp+'</span></span>'
+ +(art?'<img class="faction-frame__art scene-art hero-art" src="'+art+'" alt="'+esc(h.name)+' 立繪" loading="lazy" decoding="async" fetchpriority="low">':"")
+ +'<span class="faction-frame__top scene-top"><b class="scene-cost epic">'+esc(h.cost)+'</b><span class="scene-name">'+esc(h.name)+'<small>'+esc(h.faction)+'陣營・'+esc(h.en)+'</small></span><em class="scene-rarity">SSR</em></span>'
+ +'<span class="faction-frame__desc scene-desc"><span class="scene-type">英雄・'+esc(h.realm)+'</span>信物：'+esc(h.token)+'<br>'+esc(h.base)+'<span class="scene-code">'+esc(h.code)+' '+h.atk+'/'+h.hp+'</span></span>'
+ +'<span class="faction-frame__bottom scene-bottom">'+plate(h.faction,"陣營")+'</span>'
  +'</span></span></button>'}
 function realmBlock(){var A=window.HERO_ALBUM;
  return A.realms.filter(function(r){return filter==="全部"||filter===r.name}).map(function(r){
@@ -51,11 +51,6 @@ function style(){if(el("hero-ui-style"))return;var s=document.createElement("sty
  s.textContent=".hero-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}"
  +".hero-chips button{min-height:44px;padding:8px 12px}.hero-chips button.on{outline:2px solid #d4af37}"
  +".hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;padding-bottom:8px}"
- +".hero-card{background:none;padding:0;text-align:left;color:#1a1405;min-height:44px}"
- +".hero-card .faction-frame{display:block;width:100%}.hero-top{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;box-sizing:border-box;font-weight:800}"
- +".hero-top b{background:#1e3a8a;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}"
- +".hero-desc{padding:6px 8px;box-sizing:border-box;font-size:11px;line-height:1.5;color:#3b2f14}"
- +".hero-bottom{display:flex;flex-direction:column;justify-content:flex-end}.hero-stats{align-self:flex-end;font-weight:800;padding:0 8px 4px}"
  +".scene-card.omnicard{color:#e8ecf8}.scene-card.omnicard .faction-frame{border-radius:14px;padding:3px;background:linear-gradient(165deg,#101a38,#0a1128 45%,#070d20);box-shadow:inset 0 0 0 1px #c9a227,inset 0 0 0 2px #0a1128,0 2px 8px rgba(4,8,24,.45)}"
  +".scene-card.omnicard .faction-frame::before{content:'';position:absolute;top:-4px;left:50%;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:var(--fc,#c9a227);border:1px solid #e7c65a;z-index:3}"
  +".scene-card.omnicard .faction-frame__window{inset:3px;border-radius:11px;background:linear-gradient(#101a38,#0a1128 60%,#070d20);box-shadow:inset 0 0 0 1px rgba(201,162,39,.75)}"
@@ -80,7 +75,8 @@ function style(){if(el("hero-ui-style"))return;var s=document.createElement("sty
  +".scene-top .scene-name{font-size:clamp(10px,3.2vw,12.5px);white-space:nowrap}"
  +".scene-desc{font-size:9px;line-height:1.32}"
  +".hero-figs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-fig:last-child:nth-child(odd){grid-column:1/-1;width:48%;justify-self:center}"
- +".hero-fig{margin:0}.hero-fig img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:12px;display:block}"
+ +".hero-card{background:none;padding:0;text-align:left}.hero-card .faction-frame{display:block;width:100%}.hero-art{object-position:center 16%!important}"
+ +".hero-fig{margin:0}.hero-fig img{width:100%;aspect-ratio:5/7;object-fit:cover;object-position:center 16%;border:2px solid #c9a227;border-radius:12px;display:block;box-sizing:border-box}"
  +".hero-fig figcaption{font-size:12px;text-align:center;padding:4px 0}.hero-detail{border:1px solid #d4af37;border-radius:12px;padding:10px;margin:10px 0}"
  +"#panel-heroes{padding-bottom:calc(76px + env(safe-area-inset-bottom))}";
  document.head.appendChild(s)}
