@@ -18,4 +18,6 @@ assert.ok(story.includes('192x108')&&story.includes('僅美術圖'));
 for(const x of c){const b=Buffer.from(globalThis.STORY_ART[x.art].split(',')[1],'base64');
  assert.equal(b.subarray(0,4).toString(),'RIFF');assert.ok(b.length<9000,x.art+' art shard budget')}
 console.log('scene-cards PASS 11');
-assert.ok(ui.includes('scene-card nouveau')&&ui.includes('.scene-card.nouveau .faction-frame')&&ui.includes('❦'));
+// 卡面依附件萬能卡牌：深藍底、費用圓、卡名+稀有、型別條、底陣營色紋名牌、卡號；僅美術換參照圖。
+assert.ok(ui.includes('scene-card omnicard')&&ui.includes('.scene-card.omnicard .faction-frame')&&ui.includes('#0a1128'));
+assert.ok(ui.includes('scene-cost')&&ui.includes('scene-rarity')&&ui.includes('scene-type')&&ui.includes('scene-bottom')&&ui.includes('scene-code')&&ui.includes('c.rarity'));
