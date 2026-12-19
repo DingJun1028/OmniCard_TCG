@@ -8,7 +8,7 @@ var REALMS=[
  {name:"赫利奧波利斯",heroes:4,map:"航線匯聚維度之間",scene:"太陽船方尖碑",art:"realm-heliopolis",mapArt:"map-heliopolis",sceneArt:"scene-heliopolis"},
  {name:"瓦爾哈拉",heroes:2,map:"航線匯聚維度之間",scene:"彩虹橋英靈殿",art:"realm-valhalla",mapArt:"map-valhalla",sceneArt:"scene-valhalla"},
  {name:"高天原",heroes:2,map:"航線匯聚維度之間",scene:"千本鳥居八咫鏡",art:"realm-takamagahara",mapArt:"map-takamagahara",sceneArt:"scene-takamagahara"}];
-// 已建檔陣營框：框色/紋樣/徽記字/徽記框形。未建檔者由 frameFor 自動生成專屬造型，不落通用金框（涵蓋216卡39種陣營字串）。
+// 已建檔陣營框：框色/紋樣/徽記字/徽記框形。124池27種陣營字串（近192張標準池參照）全建檔；frameFor 先正規化（去「陣營」後綴）再查框，未建檔者才自動生成，不落通用金框。
 var FRAMES={
  "光輝":{color:"#c9a227",pattern:"radiant",crest:"光",shape:"arch",en:"RADIANCE"},
  "秩序":{color:"#1e3a8a",pattern:"grid",crest:"序",shape:"square",en:"ORDER"},
@@ -19,12 +19,12 @@ var FRAMES={
  "天穹":{color:"#334155",pattern:"dots",crest:"穹",shape:"hex",en:"FIRMAMENT"},
  "聖火":{color:"#ea580c",pattern:"radiant",crest:"火",shape:"arch",en:"SACRED FLAME"},
  "聖域":{color:"#a16207",pattern:"grid",crest:"聖",shape:"square",en:"SANCTUARY"},
- "太陽船":{color:"#b45309",pattern:"diagonal",crest:"船",shape:"diamond",en:"SOLAR BARQUE"},
- "天空":{color:"#0284c7",pattern:"dots",crest:"天",shape:"circle",en:"SKY"},
+ "太陽船":{color:"#b45309",pattern:"diagonal",crest:"陽",shape:"diamond",en:"SOLAR BARQUE"},
+ "天空":{color:"#0284c7",pattern:"dots",crest:"空",shape:"circle",en:"SKY"},
  "冥界審判":{color:"#581c87",pattern:"grid",crest:"判",shape:"shield",en:"JUDGMENT"},
- "真理書記":{color:"#0f766e",pattern:"grid",crest:"真",shape:"square",en:"TRUTH SCRIBE"},
+ "真理書記":{color:"#0f766e",pattern:"grid",crest:"書",shape:"square",en:"TRUTH SCRIBE"},
  "英靈殿":{color:"#7dd3fc",pattern:"diagonal",crest:"殿",shape:"shield",en:"VALHALLA HALL"},
- "瓦爾哈拉":{color:"#38bdf8",pattern:"waves",crest:"英",shape:"shield",en:"VALHALLA"},
+ "瓦爾哈拉":{color:"#38bdf8",pattern:"waves",crest:"瓦",shape:"shield",en:"VALHALLA"},
  "雷霆":{color:"#2563eb",pattern:"diagonal",crest:"雷",shape:"diamond",en:"THUNDER"},
  "日輪":{color:"#dc2626",pattern:"radiant",crest:"輪",shape:"circle",en:"SUN DISC"},
  "雷鳴":{color:"#4f46e5",pattern:"diagonal",crest:"鳴",shape:"diamond",en:"THUNDERCLAP"},
@@ -37,13 +37,37 @@ var FRAMES={
  "創世":{color:"#eab308",pattern:"radiant",crest:"創",shape:"arch",en:"GENESIS"},
  "深淵病毒":{color:"#365314",pattern:"dots",crest:"毒",shape:"hex",en:"ABYSS VIRUS"},
  "星辰古國":{color:"#4338ca",pattern:"dots",crest:"古",shape:"arch",en:"ANCIENT STARS"},
+ "中立":{color:"#64748b",pattern:"grid",crest:"中",shape:"square",en:"NEUTRAL"},
+ "跨界聯合":{color:"#db2777",pattern:"dots",crest:"聯",shape:"hex",en:"CROSSBOUNDARY UNION"},
+ "黃泉暗影眾":{color:"#1e1b4b",pattern:"waves",crest:"泉",shape:"arch",en:"YOMI SHADOWS"},
+ "創世病毒":{color:"#3f6212",pattern:"dots",crest:"病",shape:"hex",en:"GENESIS VIRUS"},
+ "創世中樞":{color:"#ca8a04",pattern:"radiant",crest:"樞",shape:"circle",en:"GENESIS CORE"},
+ "冥河":{color:"#155e75",pattern:"waves",crest:"河",shape:"arch",en:"STYX"},
+ "日珥":{color:"#ea580c",pattern:"radiant",crest:"珥",shape:"circle",en:"PROMINENCE"},
+ "自由":{color:"#0891b2",pattern:"diagonal",crest:"自",shape:"diamond",en:"FREEDOM"},
+ "鐵壁":{color:"#475569",pattern:"grid",crest:"鐵",shape:"shield",en:"IRON WALL"},
+ "萬能代理":{color:"#7c3aed",pattern:"diamond-grid",crest:"代",shape:"diamond",en:"OMNI AGENT"},
+ "塑造者":{color:"#9333ea",pattern:"grid",crest:"塑",shape:"square",en:"SHAPER"},
+ "奧林帕斯":{color:"#0369a1",pattern:"diagonal",crest:"奧",shape:"shield",en:"OLYMPUS"},
+ "暗網":{color:"#111827",pattern:"dots",crest:"網",shape:"hex",en:"DARK WEB"},
+ "檔案主義者":{color:"#92400e",pattern:"grid",crest:"檔",shape:"square",en:"ARCHIVIST"},
+ "無":{color:"#6b7280",pattern:"grid",crest:"無",shape:"square",en:"NONE"},
+ "腐化者":{color:"#365314",pattern:"waves",crest:"腐",shape:"hex",en:"CORRUPTER"},
  "主堡":{color:"#92400e",pattern:"grid",crest:"堡",shape:"shield",en:"CORE BASTION"}};
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 var PATTERNS=["radiant","diagonal","dots","waves","grid","diamond-grid"];
 var SHAPES=["arch","diamond","circle","shield","hex","square"];
+var FACTION_STRINGS_124=["中立陣營","光輝·全同調","光輝·秩序","光輝·跨界","光輝陣營","冥界審判","冥界陣營","創世中樞","創世病毒","天穹·日光","天穹·瓦爾哈拉","天穹陣營","戰火·高天原","戰火陣營","日光·星辰·高天原","日光·跨界","日光陣營","星辰古國","海域陣營","深淵病毒","瓦爾哈拉","秩序·冥界審判","秩序陣營","聖域陣營","跨界聯合","高天原幕府","黃泉暗影眾"];
+function normalizeFaction(part){
+  // 卡面字串如「光輝陣營」與英雄「光輝」同一陣營：去後綴後查框，避免落入 hash 自動框。
+  part=String(part||"").trim();
+  if(part==="JunAiKey 萬能代理")return "JunAiKey";
+  return part.replace(/陣營$/,"");
+}
 function frameFor(faction){
   // 雙/三陣營以「·」連接：多色框多徽記，徽記並列保留各自框形。
-  return String(faction||"").split("·").filter(Boolean).map(function(part){
+  return String(faction||"").split("·").filter(Boolean).map(function(raw){
+    var part=normalizeFaction(raw);
     if(FRAMES[part])return Object.assign({faction:part,auto:false},FRAMES[part]);
     var h=hash(part);
     return {faction:part,auto:true,color:"hsl("+(h%360)+" 65% 42%)",
@@ -52,7 +76,7 @@ function frameFor(faction){
   });
 }
 function cardRef(pool,code,name){return pool+"池 "+code+" "+name}
-g.HERO_ALBUM={heroes:HEROES,realms:REALMS,frames:FRAMES,frameFor:frameFor,cardRef:cardRef,
+g.HERO_ALBUM={heroes:HEROES,realms:REALMS,frames:FRAMES,frameFor:frameFor,normalizeFaction:normalizeFaction,factionStrings124:FACTION_STRINGS_124,cardRef:cardRef,
  style:{name:"新藝術英雄輯",paper:"象牙羊皮紙",frame:"古金藤蔓月桂拱框完整包覆直式卡牌",lowerFrame:"纖薄",
   cardRatio:"5:7",layout:"12/48/28/12",illustrationPct:48,nameplate:"緊湊單列（小徽記+陣營名+英文小字）"},
  coreFive:["荷米斯","雅典娜","阿波羅","黑帝斯","守門人（參照 NS01-009 彩虹橋守望者·海姆達爾，明標參照）"],
