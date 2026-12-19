@@ -1,7 +1,7 @@
 # 英雄輯與陣營框移植規格（2026-12-19）
 
 來源：Muse 空間 `omnicard-tcg` 英雄集（16 英雄）+ 新藝術英雄輯重繪 + 陣營框三輪精緻化，DingJun 核准移植入 repo 開 PR（未核准合併）。
-圖片資產已補入 `arena/hero-art/{olympus,heliopolis,valhalla,takamagahara}.js` 分片懶載入共 28 張（16 立繪、4 神域圖、4 地圖、4 場景圖，480×672 WebP data URI，5:7；依 repo thumbs 分片慣例，首屏不載入）：空間原圖未經 action 暴露，依新藝術英雄輯規格重製並逐張視覺 QA（無烘焙文字、拱框完整、人物/信物對位；黑帝斯雙叉戟、荷魯斯機甲隼首非荷米斯）。`arena/hero-album.js` heroes[].art 與 realms[].art/mapArt/sceneArt 已引用。
+圖片資產已補入 `arena/hero-art/{olympus,heliopolis,valhalla,takamagahara}.js` 分片懶載入共 28 張（16 立繪、4 神域圖、4 地圖、4 場景圖，240×336 WebP data URI，5:7；依 repo thumbs 分片慣例，首屏不載入）：空間原圖未經 action 暴露，依新藝術英雄輯規格重製並逐張視覺 QA（無烘焙文字、拱框完整、人物/信物對位；黑帝斯雙叉戟、荷魯斯機甲隼首非荷米斯）。`arena/hero-album.js` heroes[].art 與 realms[].art/mapArt/sceneArt 已引用。
 
 ## 新藝術英雄輯風格（定版）
 象牙羊皮紙、古金藤蔓月桂拱框完整包覆直式卡牌、下框纖薄；荷米斯白金捲髮翼耳眼鏡雙蛇杖；大小以卡牌設定為主：卡面 5:7、版面 12/48/28/12、插畫 48%。圖片只等比例縮放/裁切、永不變形、永不遮字、無烘焙文字。
