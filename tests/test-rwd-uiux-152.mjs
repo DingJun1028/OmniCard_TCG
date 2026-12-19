@@ -7,7 +7,7 @@ assert.ok(css.length > 500, '152 layer exists');
 // itch iframe 可能以 >767px 寬呈現，斷點放寬至 900px
 assert.ok(css.includes('@media(max-width:900px)'), 'breakpoint covers iframe');
 // 主堡列換行不重疊、CPU 菱形列隱藏（chip 已顯示數值）
-assert.ok(css.includes('#battlefield .zone h2{flex-wrap:wrap'), 'bastion row wraps');
+assert.ok(css.includes('#battlefield h2{flex-wrap:wrap'), 'bastion row wraps');
 assert.ok(css.includes('#cpupips{display:none}'), 'cpu pips hidden');
 // 環境/手牌標題獨立成行
 assert.ok(css.includes('#envzone h2,#handzone h2{display:block!important'), 'labels own row');
