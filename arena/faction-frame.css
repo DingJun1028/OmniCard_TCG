@@ -1,0 +1,18 @@
+/* 陣營框：完整框住卡牌 + 下方名牌佔比縮小（2026-12-19 定版） */
+.faction-frame{position:relative;aspect-ratio:5/7;border-radius:18px;padding:6px;box-sizing:border-box;
+ background:linear-gradient(160deg,var(--fc,#c9a227),#f5ecd7 55%,var(--fc,#c9a227));
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 0 4px var(--fc,#c9a227)}
+.faction-frame__window{position:absolute;inset:6px;border-radius:13px;overflow:hidden;background:#f7f0dc}
+.faction-frame__art{position:absolute;left:0;right:0;top:12%;height:48%;object-fit:cover;width:100%}
+.faction-frame__top{position:absolute;top:0;left:0;right:0;height:12%}
+.faction-frame__desc{position:absolute;left:0;right:0;top:60%;height:28%;overflow:hidden}
+.faction-frame__bottom{position:absolute;left:0;right:0;bottom:0;height:12%}
+/* 名牌緊湊單列：高度約減半、少遮立繪，徽記字/陣營名/英文全保留 */
+.faction-nameplate{display:flex;align-items:center;gap:4px;padding:2px 6px;font-size:11px;line-height:1.15;
+ background:linear-gradient(90deg,transparent,rgba(247,240,220,.92),transparent)}
+.faction-nameplate .crest{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
+ border:1.5px solid var(--fc,#c9a227);font-size:10px;background:#f7f0dc}
+.faction-nameplate .crest[data-shape="circle"]{border-radius:50%}
+.faction-nameplate .crest[data-shape="diamond"]{transform:rotate(45deg)}
+.faction-nameplate .crest[data-shape="arch"]{border-radius:8px 8px 2px 2px}
+.faction-nameplate .en{font-size:8px;letter-spacing:.08em;opacity:.75}
