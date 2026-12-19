@@ -27,9 +27,9 @@ function realmBlock(){var A=window.HERO_ALBUM;
 function sceneCard(c){var art=(window.STORY_ART||{})[c.art]||"";
  return '<article class="hero-card" aria-label="場景卡 '+esc(c.name)+'">'
  +'<span class="faction-frame" style="--fc:'+esc(frameColor(c.faction))+'"><span class="faction-frame__window">'
- +(art?'<img class="faction-frame__art" src="'+art+'" alt="場景卡插畫：'+esc(c.name)+'" loading="lazy" decoding="async" fetchpriority="low">':"")
- +'<span class="faction-frame__top hero-top"><b>'+esc(c.cost)+'</b><span>'+esc(c.name)+'</span></span>'
- +'<span class="faction-frame__desc hero-desc">'+esc(c.type)+'・'+esc(c.rarity)+'<br>'+esc(c.effect)+'<br><i>'+esc(c.flavor)+'</i></span>'
+ +(art?'<img class="faction-frame__art scene-art" src="'+art+'" alt="場景卡插畫：'+esc(c.name)+'" loading="lazy" decoding="async" fetchpriority="low">':"")
+ +'<span class="faction-frame__top hero-top scene-top"><b>'+esc(c.cost)+'</b><span>'+esc(c.name)+'</span></span>'
+ +'<span class="faction-frame__desc hero-desc scene-desc">'+esc(c.type)+'・'+esc(c.rarity)+' '+esc(c.effect)+'<br><i>'+esc(c.flavor)+'</i></span>'
  +'<span class="faction-frame__bottom hero-bottom">'+plate(c.faction)+'<span class="hero-stats">'+esc(c.code)+'</span></span>'
  +'</span></span></article>'}
 function storyBlock(){return '<h3>萬能卡牌場景卡（正傳劇情 11 張）</h3><div class="hero-grid hero-story">'
@@ -58,6 +58,9 @@ function style(){if(el("hero-ui-style"))return;var s=document.createElement("sty
  +".hero-top b{background:#1e3a8a;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}"
  +".hero-desc{padding:6px 8px;box-sizing:border-box;font-size:11px;line-height:1.5;color:#3b2f14}"
  +".hero-bottom{display:flex;flex-direction:column;justify-content:flex-end}.hero-stats{align-self:flex-end;font-weight:800;padding:0 8px 4px}"
+ +".hero-card .scene-art{object-fit:contain;background:#f4ebd8}"
+ +".scene-top span{font-size:clamp(11px,3.4vw,14px);white-space:nowrap}"
+ +".scene-desc{font-size:10px;line-height:1.35;padding:4px 7px}"
  +".hero-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}"
  +".hero-fig{margin:0}.hero-fig img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:12px;display:block}"
  +".hero-fig figcaption{font-size:12px;text-align:center;padding:4px 0}.hero-detail{border:1px solid #d4af37;border-radius:12px;padding:10px;margin:10px 0}"

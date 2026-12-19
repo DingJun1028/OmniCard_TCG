@@ -9,4 +9,12 @@ for(const x of c){assert.equal(x.type,'場景');assert.ok(x.cost>=0&&x.effect&&x
 assert.equal(c[8].faction.split('·').length,3);
 const ui=readFileSync(new URL('../arena/hero-ui.js',import.meta.url),'utf8');
 assert.ok(ui.includes('scene-cards.js')&&ui.includes('萬能卡牌場景卡')&&ui.includes('faction-frame__art'));
+// 僅美術圖換參照風格：story 分片為純美術圖（192x108 橫式），插畫48%區 contain 完整顯示；
+// 其他建置依卡牌規範：頂欄/敘述/底欄分區、陣營名牌、效果與卡號皆在卡面組版。
+assert.ok(ui.includes('scene-art')&&ui.includes('object-fit:contain'));
+assert.ok(ui.includes('faction-frame__top')&&ui.includes('faction-frame__desc')&&ui.includes('faction-frame__bottom')&&ui.includes('plate(c.faction)')&&ui.includes('c.effect')&&ui.includes('c.code'));
+const story=readFileSync(new URL('../arena/hero-art/story.js',import.meta.url),'utf8');
+assert.ok(story.includes('192x108')&&story.includes('僅美術圖'));
+for(const x of c){const b=Buffer.from(globalThis.STORY_ART[x.art].split(',')[1],'base64');
+ assert.equal(b.subarray(0,4).toString(),'RIFF');assert.ok(b.length<9000,x.art+' art shard budget')}
 console.log('scene-cards PASS 11');
