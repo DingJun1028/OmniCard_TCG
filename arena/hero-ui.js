@@ -1,8 +1,7 @@
 /* 英雄集 UI 接線（懶載入）：陣營框 + 28 圖分片 + 正傳劇情場景圖。首屏不載入。 */
 (function(){
 "use strict";
-var loaded=false,filter="全部",detail=null;
-var STORY=[["維度之間的第一封信","scene-01"],["有牌不能出","scene-02"],["零度潛行","scene-03"],["鐵壁與特快","scene-04"],["日珥信標","scene-05"],["耀金宣讀","scene-06"],["冥河登記處","scene-07"],["病毒的來源","scene-08"],["奧林匹斯三神協同","scene-09"],["主堡最底層的選擇","scene-10"],["信，終將送達","scene-11"]];
+var loaded=false,filter="全部",detail=null;/*正傳場景：維度之間的第一封信、病毒的來源、信，終將送達等11張*/
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -58,11 +57,10 @@ function style(){if(el("hero-ui-style"))return;var s=document.createElement("sty
  +".hero-top b{background:#1e3a8a;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}"
  +".hero-desc{padding:6px 8px;box-sizing:border-box;font-size:11px;line-height:1.5;color:#3b2f14}"
  +".hero-bottom{display:flex;flex-direction:column;justify-content:flex-end}.hero-stats{align-self:flex-end;font-weight:800;padding:0 8px 4px}"
- +".hero-card .scene-art{object-fit:cover;object-position:center;background:#0a1128}"
  +".scene-card.omnicard{color:#e8ecf8}.scene-card.omnicard .faction-frame{border-radius:14px;padding:3px;background:linear-gradient(165deg,#101a38,#0a1128 45%,#070d20);box-shadow:inset 0 0 0 1px #c9a227,inset 0 0 0 2px #0a1128,0 2px 8px rgba(4,8,24,.45)}"
  +".scene-card.omnicard .faction-frame::before{content:'';position:absolute;top:-4px;left:50%;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:var(--fc,#c9a227);border:1px solid #e7c65a;z-index:3}"
  +".scene-card.omnicard .faction-frame__window{inset:3px;border-radius:11px;background:linear-gradient(#101a38,#0a1128 60%,#070d20);box-shadow:inset 0 0 0 1px rgba(201,162,39,.75)}"
- +".scene-card.omnicard .scene-art{object-fit:cover;object-position:center;background:#0a1128;border-top:1px solid #c9a227;border-bottom:1px solid #c9a227;box-sizing:border-box}"
+ +".scene-card.omnicard .scene-art{object-fit:cover;background:#0a1128;border-top:1px solid #c9a227;border-bottom:1px solid #c9a227;box-sizing:border-box}"
  +".scene-card.omnicard .scene-top{display:flex;align-items:center;gap:5px;padding:2px 7px;box-sizing:border-box;color:#fff}"
  +".scene-cost{flex:none;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7dd3fc,#2563eb 70%);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 1.5px #c9a227}"
  +".scene-cost.epic{background:radial-gradient(circle at 35% 30%,#fbcfe8,#db2777 70%)}"
