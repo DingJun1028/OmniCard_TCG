@@ -16,6 +16,6 @@ assert.ok(hero.includes('class="hero-card scene-card omnicard"'), 'hero uses gal
 assert.ok(hero.includes('scene-cost epic') && hero.includes('scene-rarity">SSR'), 'cost circle + rarity');
 assert.ok(hero.includes('plate(h.faction,"陣營")'), 'faction nameplate');
 assert.ok(!hero.includes('color:#1a1405'), 'no ivory hero text');
-assert.ok(hero.includes('hero-art{object-position:center 16%!important}'), 'faces uncropped');
+assert.ok(hero.includes('hero-art{object-fit:contain!important;object-position:center!important;background:#f7f0dc!important}'), 'full-body hero art uncropped on ivory');
 assert.ok(!h.includes('犧牲') && !hero.includes('犧牲'), 'canon 奉獻');
 console.log('test-g3-153-overlap-hero: 12 assertions PASS');
