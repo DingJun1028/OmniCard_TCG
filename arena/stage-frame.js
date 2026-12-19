@@ -1,6 +1,4 @@
-// 關卡專屬框＋過場呈現：34 關依 7 條章節弧線分框，信物與戰前／戰後過場
-// 與史詩劇情、卡牌功能敘述融合。呈現層 only：不改規則、數值、存檔。
-// 圖片一律等比例 object-fit:contain，永不拉伸變形。arena/stage-frame.js 為同步副本。
+// 關卡專屬框＋過場（呈現層，圖片等比例不變形）
 const ARC_FRAMES = {
   main:      { name: '晨曦信使框', nameEn: 'Dawn Courier Frame', motif: '羽翼與信封', accent: '#d4af37', deep: '#16204a', trim: 'double' },
   design:    { name: '稜鏡設計框', nameEn: 'Prism Design Frame', motif: '稜鏡與圖紙', accent: '#7dd3fc', deep: '#0c2340', trim: 'dashed' },

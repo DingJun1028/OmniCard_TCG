@@ -10,6 +10,10 @@ assert.ok(index.includes("showPanel('panel-heroes',this)"));
 assert.ok(!/<script src="hero-(ui|album)\.js"/.test(index),'hero 不在首屏同步載入');
 assert.ok(!/<script src="hero-art\//.test(index),'hero-art 不在首屏同步載入');
 assert.ok(index.includes("h.src='hero-ui.js'"),'首次開啟才載入 hero-ui');
+// 回歸：首次載入不得引用尚未定義的裸 renderHeroAlbum（公開版空白根因）
+assert.ok(!index.includes('h.onload=renderHeroAlbum'),'onload 不得裸引用未定義函式');
+assert.ok(index.includes('h.onload=function(){renderHeroAlbum()}'),'onload 經 window 安全呼叫');
+assert.ok(index.includes('h.onerror=function()'),'載入失敗有提示可重試');
 for(const s of ['hero-album.js','hero-art/olympus.js','hero-art/heliopolis.js','hero-art/valhalla.js','hero-art/takamagahara.js','hero-art/story.js','faction-frame.css'])
   assert.ok(ui.includes(s),'懶載入 '+s);
 // 陣營框 + 詳情 + 神域圖/地圖/場景

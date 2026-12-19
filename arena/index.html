@@ -135,7 +135,7 @@ if(!btn)btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');
 document.querySelectorAll('#bottomnav button').forEach(b=>{var on=b===btn;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 if(!_viewSync){var h='#/'+name;if(location.hash!==h){_viewSync=true;location.hash=h;setTimeout(function(){_viewSync=false},0)}}
 if(id==='panel-rpg'&&typeof renderRpg==='function')renderRpg();
-if(id==='panel-heroes'){(window.renderHeroAlbum||function(){var h=document.createElement('script');h.src='hero-ui.js';h.onload=renderHeroAlbum;document.head.append(h)})()}}
+if(id==='panel-heroes'){(window.renderHeroAlbum||function(){var h=document.createElement('script');h.src='hero-ui.js';h.onload=function(){renderHeroAlbum()};h.onerror=function(){heroalbum.textContent='英雄集載入失敗，請重新開啟此頁。'};document.head.append(h)})()}}
 function goBattlefield(){showPanel(null,document.querySelector('#bottomnav button'));window.scrollTo(0,VIEW_SCROLL.battlefield||0)}
 window.addEventListener('hashchange',function(){if(_viewSync)return;var name=(location.hash||'').replace('#/','');if(!(name in VIEW_ID))return;var btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');if(btn&&btn.disabled){showPanel(null,document.querySelector('#bottomnav button'));return}showPanel(VIEW_ID[name],btn)});
 (function(){var name=(location.hash||'').replace('#/','');if(name&&name!=='battlefield'&&(name in VIEW_ID)){var btn=document.querySelector('#bottomnav button[data-view="'+name+'"]');if(btn&&!btn.disabled)setTimeout(function(){showPanel(VIEW_ID[name],btn)},0)}})();
