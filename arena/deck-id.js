@@ -277,4 +277,5 @@ window.OmniDeckId={deckId:deckId,slots:slots,records:records,leaderboard:functio
  importPlan:importPlan,decodeDeckCode:decodeDeckCode,landingPreview:landingPreview};
 render();
 var _curveSc=document.createElement('script');_curveSc.src='deck-curve.js';document.head.appendChild(_curveSc);
+var _zoomSc=document.createElement('script');_zoomSc.src='card-zoom.js';document.head.appendChild(_zoomSc);
 })();
