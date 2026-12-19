@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BUDGET = {
   indexBytes: 520_000, eagerBytes: 780_000, eagerGzipBytes: 260_000,
-  lazyShardBytes: 600_000, arenaTotalBytes: 6_800_000,
+  lazyShardBytes: 600_000, arenaTotalBytes: 9_900_000, // 2026-12-20 英雄輯高解析（懶載分片，首屏 eager 不變）
 };
 export function measure(root = ROOT) {
   const index = readFileSync(join(root, 'arena/index.html'));
