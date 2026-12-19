@@ -1,4 +1,3 @@
-/* 英雄集 UI 接線（懶載入）：陣營框 + 28 圖分片 + 正傳劇情場景圖。首屏不載入。 */
 (function(){
 "use strict";
 var loaded=false,filter="全部",detail=null;/*正傳場景：維度之間的第一封信、病毒的來源、信，終將送達等11張*/
@@ -60,7 +59,7 @@ function style(){if(el("hero-ui-style"))return;var s=document.createElement("sty
  +".scene-card.omnicard{color:#e8ecf8}.scene-card.omnicard .faction-frame{border-radius:14px;padding:3px;background:linear-gradient(165deg,#101a38,#0a1128 45%,#070d20);box-shadow:inset 0 0 0 1px #c9a227,inset 0 0 0 2px #0a1128,0 2px 8px rgba(4,8,24,.45)}"
  +".scene-card.omnicard .faction-frame::before{content:'';position:absolute;top:-4px;left:50%;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:var(--fc,#c9a227);border:1px solid #e7c65a;z-index:3}"
  +".scene-card.omnicard .faction-frame__window{inset:3px;border-radius:11px;background:linear-gradient(#101a38,#0a1128 60%,#070d20);box-shadow:inset 0 0 0 1px rgba(201,162,39,.75)}"
- +".scene-card.omnicard .scene-art{object-fit:cover;background:#0a1128;border-top:1px solid #c9a227;border-bottom:1px solid #c9a227;box-sizing:border-box}"
+ +".scene-card.omnicard .scene-art{object-fit:cover;object-position:center;background:#0a1128;border-top:1px solid #c9a227;border-bottom:1px solid #c9a227;box-sizing:border-box}"
  +".scene-card.omnicard .scene-top{display:flex;align-items:center;gap:5px;padding:2px 7px;box-sizing:border-box;color:#fff}"
  +".scene-cost{flex:none;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7dd3fc,#2563eb 70%);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 1.5px #c9a227}"
  +".scene-cost.epic{background:radial-gradient(circle at 35% 30%,#fbcfe8,#db2777 70%)}"
@@ -80,7 +79,7 @@ function style(){if(el("hero-ui-style"))return;var s=document.createElement("sty
  +".scene-bottom .faction-nameplate .en{color:#e8ecf8;opacity:.85}"
  +".scene-top .scene-name{font-size:clamp(10px,3.2vw,12.5px);white-space:nowrap}"
  +".scene-desc{font-size:9px;line-height:1.32}"
- +".hero-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}"
+ +".hero-figs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-fig:last-child:nth-child(odd){grid-column:1/-1;width:48%;justify-self:center}"
  +".hero-fig{margin:0}.hero-fig img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:12px;display:block}"
  +".hero-fig figcaption{font-size:12px;text-align:center;padding:4px 0}.hero-detail{border:1px solid #d4af37;border-radius:12px;padding:10px;margin:10px 0}"
  +"#panel-heroes{padding-bottom:calc(76px + env(safe-area-inset-bottom))}";
