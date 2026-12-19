@@ -24,9 +24,16 @@ function realmBlock(){var A=window.HERO_ALBUM;
   function fig(src,cap){return src?'<figure class="hero-fig"><img src="'+src+'" alt="'+esc(r.name+cap)+'" loading="lazy" decoding="async" fetchpriority="low"><figcaption>'+esc(r.name+"・"+cap)+'</figcaption></figure>':""}
   return '<div class="hero-realm"><h3>'+esc(r.name)+'（'+r.heroes+' 英雄）</h3><div class="hero-figs">'
    +fig(grp,"神域圖")+fig(map,"神域地圖")+fig(scene,"場景圖・"+r.scene)+'</div></div>'}).join("")}
-function storyBlock(){return '<h3>正傳劇情場景</h3><div class="hero-grid hero-story">'
- +STORY.map(function(s,i){var art=(window.STORY_ART||{})[s[1]]||"";
-  return '<figure class="hero-fig"><img src="'+art+'" alt="正傳劇情場景：'+esc(s[0])+'" loading="lazy" decoding="async" fetchpriority="low"><figcaption>'+(i+1)+'. '+esc(s[0])+'</figcaption></figure>'}).join("")+'</div>'}
+function sceneCard(c){var art=(window.STORY_ART||{})[c.art]||"";
+ return '<article class="hero-card" aria-label="場景卡 '+esc(c.name)+'">'
+ +'<span class="faction-frame" style="--fc:'+esc(frameColor(c.faction))+'"><span class="faction-frame__window">'
+ +(art?'<img class="faction-frame__art" src="'+art+'" alt="場景卡插畫：'+esc(c.name)+'" loading="lazy" decoding="async" fetchpriority="low">':"")
+ +'<span class="faction-frame__top hero-top"><b>'+esc(c.cost)+'</b><span>'+esc(c.name)+'</span></span>'
+ +'<span class="faction-frame__desc hero-desc">'+esc(c.type)+'・'+esc(c.rarity)+'<br>'+esc(c.effect)+'<br><i>'+esc(c.flavor)+'</i></span>'
+ +'<span class="faction-frame__bottom hero-bottom">'+plate(c.faction)+'<span class="hero-stats">'+esc(c.code)+'</span></span>'
+ +'</span></span></article>'}
+function storyBlock(){return '<h3>萬能卡牌場景卡（正傳劇情 11 張）</h3><div class="hero-grid hero-story">'
+ +(window.SCENE_CARDS||[]).map(sceneCard).join("")+'</div>'}
 function render(){var box=el("heroalbum");if(!box||!window.HERO_ALBUM)return;
  var A=window.HERO_ALBUM,realms=["全部"].concat(A.realms.map(function(r){return r.name}));
  var heroes=A.heroes.filter(function(h){return filter==="全部"||h.realm===filter});
@@ -62,6 +69,6 @@ window.renderHeroAlbum=function(){var box=el("heroalbum");if(!box)return;
  load("hero-album.js").then(function(){return Promise.all([
   load("hero-art/olympus.js"),load("hero-art/heliopolis.js"),
   load("hero-art/valhalla.js"),load("hero-art/takamagahara.js"),
-  load("hero-art/story.js")])}).then(function(){loaded=true;render()})
+  load("hero-art/story.js"),load("scene-cards.js")])}).then(function(){loaded=true;render()})
  .catch(function(){box.innerHTML='<p role="alert">英雄集載入失敗，請重新開啟此頁。</p>'})};
 })();
