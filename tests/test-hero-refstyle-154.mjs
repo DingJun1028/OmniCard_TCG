@@ -19,7 +19,7 @@ for (const k of allKeys) {
   assert.ok(w >= 476 && h >= 668, `${k} hires ${w}x${h}`);
 }
 // 其他角色大小鎖定（2026-12-20 DingJun：「請勿偷調整其他角色大小」）：
-// 除第11阿努比斯（框完整修正中）外，其餘15位英雄圖檔 sha256 釘選，
+// 除第11阿努比斯外，其餘15位英雄圖檔 sha256 釘選（2026-12-20 DingJun 核准第9/11/13/14 再放大一點，9/13/14 釘選值已更新），
 // 任何縮放/重出/換圖都會使本測試失敗，須經 DingJun 明確核准才可更新釘選值。
 import { createHash } from 'node:crypto';
 const PINNED = {
@@ -31,11 +31,11 @@ const PINNED = {
   'hero-06-poseidon': '0960617b4626622fc9464ad21ab804e1ee3efdf525a46bf4d9d43dcb5421f994',
   'hero-07-zeus': 'de7199973eef44055f12f00de060410d017a4bac5dca6bef4567595d2e56c977',
   'hero-08-hestia': '9148a04cfd5eff0d89e0288143c00c2e62b6c95ef694571f5da4c54e5bc64e22',
-  'hero-09-ra': '0a6b7bc00d8720477c4406870d465fcf0787774f1773feec2bd472462a911367',
+  'hero-09-ra': '00d6f6544b7c61e4610baba188ab94cc2f8e2cfd4ed573434cc8cd4b7036a8ec',
   'hero-10-horus': 'c83c43e96379ca9082ff4cc6b737b92fee84119c7da8fc5d8eb28e83e6493723',
   'hero-12-thoth': '329c025ada9b45fcdf7e1ec06f02d73cdab4e687bf9a8ff90df4b020af2fbc79',
-  'hero-13-odin': 'a70f8890caffbec28cac263828b947cb0781a6c829210625a7ead4225e9984fa',
-  'hero-14-thor': '915420cc12f26968bba4c35634b38d1b71dfcda48ef454262fd853e121f50d1b',
+  'hero-13-odin': 'a87ec940e7356cde103a06e647166edd501fb36a83bf05ef0549fec80306c91a',
+  'hero-14-thor': 'c2e247510cba99af56b417ccb2b6ec65dda7936bddc1a50c992e745829d3bca9',
   'hero-15-amaterasu': 'fada67622f1f56e36f87c1f8b677563ddcf8c5f08b82fdf9add9e9650aa74731',
   'hero-16-susanoo': 'faa99b1cc540267dccb559d2afd48400407e1077a4e8bfc4393ab1333632dc44',
 };
