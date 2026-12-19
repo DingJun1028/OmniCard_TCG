@@ -18,3 +18,4 @@ assert.ok(story.includes('192x108')&&story.includes('僅美術圖'));
 for(const x of c){const b=Buffer.from(globalThis.STORY_ART[x.art].split(',')[1],'base64');
  assert.equal(b.subarray(0,4).toString(),'RIFF');assert.ok(b.length<9000,x.art+' art shard budget')}
 console.log('scene-cards PASS 11');
+assert.ok(ui.includes('scene-card nouveau')&&ui.includes('.scene-card.nouveau .faction-frame')&&ui.includes('❦'));

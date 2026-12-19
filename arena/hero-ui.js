@@ -25,7 +25,7 @@ function realmBlock(){var A=window.HERO_ALBUM;
   return '<div class="hero-realm"><h3>'+esc(r.name)+'（'+r.heroes+' 英雄）</h3><div class="hero-figs">'
    +fig(grp,"神域圖")+fig(map,"神域地圖")+fig(scene,"場景圖・"+r.scene)+'</div></div>'}).join("")}
 function sceneCard(c){var art=(window.STORY_ART||{})[c.art]||"";
- return '<article class="hero-card" aria-label="場景卡 '+esc(c.name)+'">'
+ return '<article class="hero-card scene-card nouveau" aria-label="場景卡 '+esc(c.name)+'">'
  +'<span class="faction-frame" style="--fc:'+esc(frameColor(c.faction))+'"><span class="faction-frame__window">'
  +(art?'<img class="faction-frame__art scene-art" src="'+art+'" alt="場景卡插畫：'+esc(c.name)+'" loading="lazy" decoding="async" fetchpriority="low">':"")
  +'<span class="faction-frame__top hero-top scene-top"><b>'+esc(c.cost)+'</b><span>'+esc(c.name)+'</span></span>'
@@ -59,6 +59,14 @@ function style(){if(el("hero-ui-style"))return;var s=document.createElement("sty
  +".hero-desc{padding:6px 8px;box-sizing:border-box;font-size:11px;line-height:1.5;color:#3b2f14}"
  +".hero-bottom{display:flex;flex-direction:column;justify-content:flex-end}.hero-stats{align-self:flex-end;font-weight:800;padding:0 8px 4px}"
  +".hero-card .scene-art{object-fit:contain;background:#f4ebd8}"
+ +".scene-card.nouveau .faction-frame{border-radius:46% 46% 18px 18px/12% 12% 18px 18px;padding:7px;background:radial-gradient(ellipse at 50% 0,#fffaf0,#f4ebd8 55%,#e7d7ae),linear-gradient(160deg,#b08d2f,#f5ecd7 50%,var(--fc,#c9a227));box-shadow:inset 0 0 0 2px #b08d2f,inset 0 0 0 4px #f7f0dc,inset 0 0 0 6px var(--fc,#c9a227),0 2px 8px rgba(90,70,20,.25)}"
+ +".scene-card.nouveau .faction-frame__window{inset:7px;border-radius:44% 44% 13px 13px/11% 11% 13px 13px;background:repeating-linear-gradient(0deg,rgba(176,141,47,.05) 0 1px,transparent 1px 5px),linear-gradient(#fffaf0,#f4ebd8 60%,#efe0bc)}"
+ +".scene-card.nouveau .faction-frame__window::before,.scene-card.nouveau .faction-frame__window::after{content:'❦';position:absolute;top:9%;color:#b08d2f;font-size:15px;line-height:1;z-index:2;text-shadow:0 0 3px #f7f0dc}"
+ +".scene-card.nouveau .faction-frame__window::before{left:6px}.scene-card.nouveau .faction-frame__window::after{right:6px;transform:scaleX(-1)}"
+ +".scene-card.nouveau .scene-art{box-shadow:inset 0 0 0 2px #b08d2f}"
+ +".scene-card.nouveau .scene-top{font-family:serif;color:#4a3810;border-bottom:1px solid rgba(176,141,47,.55)}"
+ +".scene-card.nouveau .scene-desc{border-top:1px solid rgba(176,141,47,.55);background:linear-gradient(rgba(255,250,240,.65),rgba(244,235,216,.9))}"
+ +".scene-card.nouveau .hero-bottom{border-top:2px solid var(--fc,#c9a227)}"
  +".scene-top span{font-size:clamp(11px,3.4vw,14px);white-space:nowrap}"
  +".scene-desc{font-size:10px;line-height:1.35;padding:4px 7px}"
  +".hero-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}"
