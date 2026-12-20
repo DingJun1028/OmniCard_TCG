@@ -33,5 +33,8 @@ function render(){var box=document.getElementById('legacybox');if(!box)return;
   +STORY.map(function(s,i){var e=en.legacyStory[i];return '<div style="margin:6px 0"><button type="button" onclick="startLegacy(\''+s.deck+'\')">⚔ '+e.nameEn+'</button> <small>'+e.keywordEn+'</small><div style="font-size:12px;line-height:1.6">'+e.fusedEn+'</div></div>'}).join('');return}
  box.innerHTML='<h2>Legacy 經典賽制 DC01 31</h2><p style="font-size:12px">獨立賽制：只用 DC01 31 張（不入 Standard 192）・主牌組 30・同名上限 3・覺醒區 4（005/012/018/025）・備牌 6・主堡 25／陷阱 3・無奧義。構築器切「Legacy」即可自組，或選預組直接開戰。</p>'
  +STORY.map(function(s){return '<div style="margin:6px 0"><button type="button" onclick="startLegacy(\''+s.deck+'\')">⚔ '+s.arc+'</button> <small>'+s.mechanic+'</small><div style="font-size:12px;line-height:1.6">'+s.story+'</div></div>'}).join('')}
+window.OmniLegacy.render=render;
+document.addEventListener('omnicard:en-complete',render);
+document.addEventListener('omnicard:lang',render);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
 })();

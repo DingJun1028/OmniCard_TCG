@@ -66,6 +66,12 @@ const heroJs = readFileSync(new URL('../arena/hero-awakening.js', import.meta.ur
 ok(heroJs.includes('OmniEnComplete.heroAwakening'), 'hero wiring');
 const legacyJs = readFileSync(new URL('../arena/legacy-dc01.js', import.meta.url), 'utf8');
 ok(legacyJs.includes('en.formats.legacy.descEn') && legacyJs.includes('en.legacyStory[i]'), 'legacy wiring');
+// en-complete 懶載入（eager 餘裕 8B 修正）：不得同步載入，英文時才載、到達後重繪兩區
+ok(!index.includes('<script src="en-complete.js">'), 'en-complete not eager sync');
+ok(index.includes('function loadEnComplete') && index.includes("sc.src='en-complete.js'"), 'en-complete lazy loader');
+ok(index.includes("LANG==='en'&&!window.OmniEnComplete"), 'en-complete loads only for en');
+ok(heroJs.includes("addEventListener('omnicard:en-complete',renderHeroAwakening)"), 'hero rerender on en arrival');
+ok(legacyJs.includes("addEventListener('omnicard:en-complete',render)"), 'legacy rerender on en arrival');
 const doc = readFileSync(new URL('../docs/ENGLISH-COMPLETE.md', import.meta.url), 'utf8');
 ok(doc.includes('34/34') && doc.includes('68/68'), 'doc coverage');
 
