@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+import {shouldPersist,dedupeSort,sendMatchStep} from '../arena/realtime-replay.js';
+assert.equal(shouldPersist('attack'),true);
+assert.equal(shouldPersist('typing'),false);
+assert.deepEqual(dedupeSort([{eventId:'b',seq:2},{eventId:'a',seq:1},{eventId:'a',seq:1}]).map(e=>e.eventId),['a','b']);
+let sent; const ch={send:async m=>{sent=m;return 'ok';}};
+await sendMatchStep(ch,{kind:'end_turn',eventId:'e1',seq:1});
+assert.equal(sent.persist,true);
+await assert.rejects(()=>sendMatchStep({send:async()=>'error'},{kind:'attack'}),/persist failed/);
+console.log('realtime-replay tests PASS');
