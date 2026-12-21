@@ -155,7 +155,7 @@
 
 ### 2.7 勾稽摘要（規劃 74 項 × 實作 79 icon，第十三輪更新）
 
-- **口徑差異（差 1 的真相）**：規劃表 74 列是「功能條目」，實作 79 是「唯一 icon 註冊數」（第十三輪由 73 補登至 79）。多個功能共用同一 icon（如 `compare` 承擔 #48／#61／#67、`heart` 承擔 #28／#44／#65、`download` 承擔 #18／#64），同時實作又細分出規劃未單列的 icon，兩邊互相抵銷後表面差 1，**不是恰好缺 1 個功能**。
+- **口徑差異**：規劃表 74 列是「功能條目」，實作 79 是「唯一 icon 註冊數」（第十三輪由 73 補登至 79），兩者口徑不同、不可直接相減。多個功能共用同一 icon（如 `compare` 承擔 #48／#61／#67、`heart` 承擔 #28／#44／#65、`download` 承擔 #18／#64），同時實作又細分出規劃未單列的 icon；勾稽結果 ✓45／合併共用 29／無專屬 0（歷史註記：補登前曾為 74 條目 vs 73 註冊）。
 - 逐項結果（第十三輪更新）：✓ 有對應 icon **45 項**（原 38＋補登 7 個動作位置）；合併／共用 **29 項**；— 無專屬 icon **0 項**。補登明細：#9 `ellipsis`、#13 `text-size`、#23／#31 `funnel`（共用一註冊、共用五處分列）、#55 `nodes`、#56 `faction-banner`、#70 `book-open`；新增註冊 6、動作位置 7，註冊總數 73→79，不以 80 冒充。
 - 實作細分、規劃未單列者：`minus`、`check`／`check-circle`／`half-circle`／`circle`（看板狀態）、`swap`（收藏匯出／匯入面板）、`save`、`eye`、`wifi-off`、`alert`、`info`、`merge`（合併匯入）、`select-check`、`duplicate`、`folder-open`、`target`、`sliders`、`arrow-down` 等。
 - 名稱語意差異：規劃 `shuffle`→實作 `dice`；`gauge`→`activity`；`archive`→`database`；`compass-play`→`tour`；`folder-heart`→`folder`；`link-code`→`hash`；`awakening-star`→`star`；`calendar-card`／`calendar-range`→`mail`；`bell-clock`→`calendar`。`contrast` 與 `half-circle` 圖形相同（半圓）但語意不同，勾稽勿誤判同一項；`copy` 與 `duplicate` 僅差加號。
