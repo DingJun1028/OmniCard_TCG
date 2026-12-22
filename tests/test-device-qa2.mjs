@@ -10,8 +10,8 @@ assert.ok(css.includes('body.panelopen #spiritBtn{display:none!important}'), '�
 assert.ok(css.includes('body:has(#avgOverlay.open) #endturn'), '劇情彈窗隱藏結束回合');
 // 2 劇情卡上下空白收斂
 assert.ok(css.includes('#avgPortrait img{width:auto;height:auto'), '劇情卡圖自適應');
-assert.ok(css.includes('max-height:32dvh'), '劇情卡圖限高');
-assert.ok(css.includes('#avgBox{max-height:calc(100dvh'), '劇情框限高可捲');
+assert.ok(css.includes('max-height:32svh'), '劇情卡圖限高');
+assert.ok(css.includes('#avgBox{max-height:calc(100svh'), '劇情框限高可捲');
 // 3 敵單位徽章不遮陷阱、對手列不擁擠
 assert.ok(css.includes('#eunits .badge,#punits .badge{bottom:2px'), '徽章收進卡內');
 assert.ok(css.includes('#etraps,#ptraps{margin-top:8px'), '陷阱標籤留距');

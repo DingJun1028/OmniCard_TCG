@@ -30,6 +30,6 @@ for (const m of ['function firstRunDone()', "localStorage.getItem('omnicard.firs
   'if(!firstRunDone()){hide();return}'])
   ok(arena.includes(m), `first-run gate: ${m}`);
 // 手機一屏：home-on 時戰場高度扣除 homebar，不遮手牌/底部選單
-ok(arena.includes('body.home-on #battlefield{height:calc(100dvh - 56px - 158px'), 'mobile one-screen height');
+ok(arena.includes('body.home-on #battlefield{height:calc(100svh - 56px - 158px'), 'mobile one-screen height');
 ok(!arena.includes('犧牲'), 'canon 奉獻 not 犧牲');
 console.log(`test-home-cta ok: ${n} assertions`);

@@ -15,7 +15,7 @@ ok(arena.includes('</div><button id="endturn" onclick="endTurn()" aria-keyshortc
 
 // 固定定位：右側、底部選單＋手牌上方，手機 clamp 保留
 ok(arena.includes('#endturn{position:fixed;right:10px;bottom:calc(var(--nav-h) + var(--safe-b) + 196px)'), 'fixed above nav+hand');
-ok(arena.includes('#endturn{bottom:calc(var(--nav-h) + var(--safe-b) + clamp(196px,28dvh,238px))}'), 'mobile bottom clamp');
+ok(arena.includes('#endturn{bottom:calc(var(--nav-h) + var(--safe-b) + clamp(196px,28svh,238px))}'), 'mobile bottom clamp');
 // 層級高於底部選單(z10)與手牌(z6)，不被遮擋
 const zs = [...arena.matchAll(/#endturn\{[^}]*z-index:(\d+)/g)].map(m => +m[1]);
 ok(zs.length && Math.max(...zs) > 10, 'endturn z-index above bottomnav');

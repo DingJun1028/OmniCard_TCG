@@ -10,7 +10,7 @@ assert.ok(css.includes('#battlefield>.zone{flex:none!important'), 'zones do not 
 assert.ok(css.includes('#enemyfx{position:relative;z-index:1;margin:8px 76px 8px 64px;max-height:none}'), 'enemy summary clear of dock buttons');
 assert.ok(css.includes('#playhint{white-space:normal;overflow:visible'), 'hint wraps, not overlapped');
 assert.ok(css.includes('#bottomnav button{white-space:nowrap;font-size:11px'), 'bottom nav single row');
-assert.ok(spirit.includes('max-height:52dvh') && spirit.includes('+ 154px'), 'spirit bubble above dock, scrollable');
+assert.ok(spirit.includes('max-height:52svh') && spirit.includes('+ 154px'), 'spirit bubble above dock, scrollable');
 // 英雄輯參照圖鑑深藍卡面（同場景卡 omnicard），不再象牙底
 assert.ok(hero.includes('class="hero-card scene-card omnicard"'), 'hero uses gallery card face');
 assert.ok(hero.includes('scene-cost epic') && hero.includes('scene-rarity">SSR'), 'cost circle + rarity');

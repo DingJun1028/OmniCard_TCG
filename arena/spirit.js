@@ -153,7 +153,7 @@ style.textContent=
  'color:var(--sp-color,#2dd4bf);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.55);padding:0}'+
  '#spiritBtn .lv{position:absolute;right:-4px;bottom:-4px;background:var(--sp-color,#2dd4bf);color:#0b1026;'+
  'font-size:10px;font-weight:800;border-radius:999px;padding:1px 6px}'+
- '#spiritBubble{position:fixed;right:10px;bottom:calc(var(--nav-h,56px) + var(--safe-b,0px) + 154px);z-index:56;width:min(92vw,340px);max-height:52dvh;overflow:auto;'+
+ '#spiritBubble{position:fixed;right:10px;bottom:calc(var(--nav-h,56px) + var(--safe-b,0px) + 154px);z-index:56;width:min(92vw,340px);max-height:52svh;overflow:auto;'+
  'box-sizing:border-box;background:#0d122b;border:1.5px solid var(--sp-color,#2dd4bf);border-radius:16px;'+
  'padding:12px 14px;color:#e8ecff;font-size:14px;line-height:1.55;box-shadow:0 10px 32px rgba(0,0,0,.6);display:none}'+
  '#spiritBubble.open{display:block}'+

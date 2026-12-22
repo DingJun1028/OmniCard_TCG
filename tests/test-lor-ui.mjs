@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../arena/index.html',import.meta.url),'utf8');
 const css=html.slice(html.indexOf('LoR 化戰場介面'),html.indexOf('</style></head>'));
 const checks=[
- ['fullscreen battlefield', css.includes('#battlefield{display:flex;flex-direction:column;min-height:calc(100dvh')],
+ ['fullscreen battlefield', css.includes('#battlefield{display:flex;flex-direction:column;min-height:calc(100svh')],
  ['hero hp badge', css.includes('#battlefield .hp{')&&css.includes('border-radius:50%')],
  ['units stand large, text hidden', css.includes('#eunits .card,#punits .card{position:relative;width:104px')&&css.includes('#eunits .ctext,#punits .ctext{display:none}')],
  ['atk/hp badges', html.includes('class="badge atk"')&&html.includes('class="badge hp2"')&&css.includes('.badge.hp2')],

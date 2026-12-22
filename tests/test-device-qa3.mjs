@@ -5,7 +5,7 @@ const arena = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf
 const css = arena.slice(arena.indexOf('真機QA3'));
 assert.ok(css.length > 500, 'QA3 層存在');
 // 敵/我單位卡總高收斂、靠上排列不上下溢出截斷
-assert.ok(css.includes('--unit-img-h:clamp(36px,6dvh,56px)'), '單位圖限高');
+assert.ok(css.includes('--unit-img-h:clamp(36px,6svh,56px)'), '單位圖限高');
 assert.ok(css.includes('#eunits,#punits{align-content:flex-start;overflow:hidden'), '單位靠上不溢出');
 assert.ok(css.includes('#battlefield .hp{width:34px;height:34px'), '主堡列收斂');
 // 環境列單行、不與單位重疊
@@ -20,7 +20,7 @@ assert.ok(css.includes('#enemyfx,#sharebox{max-height:72px;overflow-y:auto'), '�
 // 劇情框上緣不截斷：靠上安全區 + 框頭 sticky + 短屏卡圖限高
 assert.ok(css.includes('#avgOverlay{align-items:flex-start;padding-top:calc(10px + var(--safe-t))'), '劇情靠上安全區');
 assert.ok(css.includes('#avgFrameHead{position:sticky;top:0'), '劇情框頭不截斷');
-assert.ok(css.includes('#avgPortrait img{max-height:24dvh}'), '短屏劇情圖限高');
+assert.ok(css.includes('#avgPortrait img{max-height:24svh}'), '短屏劇情圖限高');
 assert.ok(css.includes('.stageframe{scroll-margin-top:12px}'), '關卡框捲動留距');
 assert.ok(css.includes('#avgBox{padding:0}'), '劇情框邊距齊平');
 assert.ok(css.includes('#avgPortrait{padding:0;margin:0'), '卡圖框上下空白修掉');

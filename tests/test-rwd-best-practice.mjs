@@ -6,12 +6,12 @@ const arena = readFileSync(new URL('../arena/index.html', import.meta.url), 'utf
 const css = arena.slice(arena.indexOf('RWD最佳實踐2026-12-18'));
 assert.ok(css.length > 500, 'RWD 層存在');
 
-// 流體尺寸 token（dvh 分級，非固定 px）
-for (const t of ['--hand-h:clamp(', '--unit-w:clamp(', '--endturn-size:clamp(', '21dvh'])
+// 流體尺寸 token（svh 分級，非固定 px）
+for (const t of ['--hand-h:clamp(', '--unit-w:clamp(', '--endturn-size:clamp(', '21svh'])
   assert.ok(css.includes(t), '流體 token ' + t);
 
-// 單屏戰場：dvh 扣頂欄/選單/安全區，手牌與攻擊列保留區
-assert.ok(css.includes('height:calc(100dvh - var(--topbar-h) - var(--nav-h) - var(--safe-b)'), '單屏高度公式');
+// 單屏戰場：svh 扣頂欄/選單/安全區，手牌與攻擊列保留區
+assert.ok(css.includes('height:calc(100svh - var(--topbar-h) - var(--nav-h) - var(--safe-b)'), '單屏高度公式');
 assert.ok(css.includes('body.home-on #battlefield'), '首頁列高度扣除');
 assert.ok(css.includes('#handzone{flex:0 0 auto}'), '手牌區不被壓縮');
 
