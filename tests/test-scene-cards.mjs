@@ -27,3 +27,9 @@ assert.ok(!ui.includes("content:'\\''"),'broken content escape kills following C
 assert.ok(ui.includes("content:''")&&ui.includes('scene-bottom--n'));
 assert.ok(ui.includes('"SSR"')&&ui.includes('"R"')&&ui.includes('plate(c.faction,"陣營")'));
 console.log('scene-cards render-fix PASS');
+
+// 交叉索引：ref 須為英雄 novelRefs 正典章節名，art 保留 scene-01..11 美術參照。
+const CHAPTER_REFS=new Set(['序章・維度之間的第一封信','第一章・標準特派','第二章・零度潛行','第三章・鐵壁特快','第四章・日珥信標','第五章・耀金神官','第六章・冥河引渡','第七章・三神協同','第八章・封緘的真相']);
+for(const x of c){assert.ok(CHAPTER_REFS.has(x.ref),x.code+' ref 非正典章節：'+x.ref);assert.match(x.art,/^scene-\d{2}$/)}
+assert.equal(c[10].faction,'JunAiKey 萬能代理');
+console.log('scene-cards cross-index PASS');
