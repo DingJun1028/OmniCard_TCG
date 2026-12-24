@@ -119,12 +119,13 @@
     }, 300);
   }
 
-  var timer = null, startX = 0, startY = 0, suppressClick = false;
+  var timer = null, startX = 0, startY = 0, suppressClick = false, tapEl = null, bypassTap = false;
+  function tapMode() { return !!(window.OmniA11y && OmniA11y.prefs && OmniA11y.prefs.tapZoom); }
   function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
   document.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     var hit = cardAt(e.target);
-    if (!hit) return;
+    if (!hit || tapMode()) return;
     cancel();
     startX = e.clientX; startY = e.clientY;
     timer = setTimeout(function () {
@@ -144,7 +145,25 @@
     if (cardAt(e.target)) e.preventDefault();
   });
   document.addEventListener('click', function (e) {
-    if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+    if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.target && e.target.id === 'zoomAction' && tapEl) {
+      var box = document.getElementById('carddetail');
+      if (box) box.style.display = 'none';
+      bypassTap = true; tapEl.click(); bypassTap = false; tapEl = null; return;
+    }
+    if (!tapMode() || bypassTap) return;
+    var hit = cardAt(e.target);
+    if (!hit) return;
+    e.preventDefault(); e.stopPropagation();
+    tapEl = e.target.closest('#hand .card,#punits .card,#eunits .card,#env .zonechip.env');
+    showZoom(hit);
+    var body = document.getElementById('carddetailbody');
+    if (body && !document.getElementById('zoomAction')) {
+      var b = document.createElement('button');
+      b.id = 'zoomAction'; b.type = 'button';
+      b.textContent = t('執行原動作（出牌／攻擊／選取）', 'Do original action');
+      body.appendChild(b);
+    }
   }, true);
 
   window.OmniCardZoom = { show: function (c, zone) { showZoom({ c: c, zone: zone || '' }); },

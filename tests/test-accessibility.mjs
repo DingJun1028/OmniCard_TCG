@@ -3,17 +3,21 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { normalizePrefs, resolveReducedMotion, tagPattern, patternsDistinct,
-  nextTabIndex, tabIndexFor, focusKey, parseFocusKey, cardAriaLabel, A11Y_KEY }
+  nextTabIndex, tabIndexFor, focusKey, parseFocusKey, cardAriaLabel, A11Y_KEY, previewFontPx, zoomGesture }
   from '../src/a11y/accessibility.mjs';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
 // 偏好正規化：白名單、壞資料回預設
 ok(A11Y_KEY === 'omnicard.a11y.v1', 'prefs key');
-assert.deepEqual(normalizePrefs(null), { motion: 'auto', cvd: true, focusStrong: false }); n++;
-assert.deepEqual(normalizePrefs({ motion: 'reduce', cvd: false, focusStrong: true, evil: 1 }),
-  { motion: 'reduce', cvd: false, focusStrong: true }); n++;
+assert.deepEqual(normalizePrefs(null), { motion: 'auto', cvd: true, focusStrong: false, textScale: 100, contrast: false, tapZoom: false }); n++;
+assert.deepEqual(normalizePrefs({ motion: 'reduce', cvd: false, focusStrong: true, textScale: 130, contrast: true, tapZoom: true, evil: 1 }),
+  { motion: 'reduce', cvd: false, focusStrong: true, textScale: 130, contrast: true, tapZoom: true }); n++;
 ok(normalizePrefs({ motion: 'spin', cvd: 'yes' }).motion === 'auto', 'bad motion -> auto');
 ok(normalizePrefs({ motion: 'spin', cvd: 'yes' }).cvd === true, 'bad cvd -> default true');
+ok(normalizePrefs({ textScale: 200 }).textScale === 100, 'bad textScale -> 100');
+ok(normalizePrefs({ contrast: 'yes', tapZoom: 1 }).contrast === false, 'bad contrast -> false');
+ok(previewFontPx({ textScale: 100 }) === 14 && previewFontPx({ textScale: 130 }) === 18.2, 'preview font px');
+ok(zoomGesture({}) === 'hold' && zoomGesture({ tapZoom: true }) === 'tap', 'zoom gesture');
 
 // 減少動態：使用者明確選擇優先於系統
 ok(resolveReducedMotion({ motion: 'reduce' }, false) === true, 'reduce overrides OS full');
@@ -56,7 +60,8 @@ for (const m of ['a11y.js', 'id="a11yMotion"', 'id="a11yCvd"', 'id="a11yFocus"',
   'body.a11y-cvd .utag.taunt{border:3px double', 'body.a11y-cvd #eunits .card.threat{outline:3px dashed',
   'body.a11y-focus-strong :focus-visible', 'aria-selected="true" tabindex="0"',
   'aria-selected="false" tabindex="-1"', 'aria-label="回放進度', 'OmniA11y.reducedMotion()',
-  'omnicard.a11y.v1'])
+  'omnicard.a11y.v1', 'id="a11yTextScale"', 'id="a11yContrast"', 'id="a11yTapZoom"', 'id="a11yPreview"',
+  'body.a11y-contrast', 'body.a11y-text-130', 'a11yPreviewPulse'])
   ok(arena.includes(m), `arena ${m}`);
 for (const m of ['OmniA11y', 'nextTabIndex', 'restoreFocus', 'data-a11y-key', 'aria-pressed',
   'aria-valuenow', 'avgOverlay', 'prefers-reduced-motion'])

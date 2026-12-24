@@ -2,7 +2,8 @@
 // 純邏輯：偏好正規化、動態解析、tab 方向鍵、威脅圖樣、焦點鍵；呈現層 only，不改規則數值。
 export const A11Y_KEY = 'omnicard.a11y.v1';
 export const MOTION_PREFS = ['auto', 'reduce', 'full'];
-export const DEFAULT_PREFS = Object.freeze({ motion: 'auto', cvd: true, focusStrong: false });
+export const TEXT_SCALES = [100, 115, 130];
+export const DEFAULT_PREFS = Object.freeze({ motion: 'auto', cvd: true, focusStrong: false, textScale: 100, contrast: false, tapZoom: false });
 
 // 只接受白名單欄位與值；壞資料回預設，不猜、不補。
 export function normalizePrefs(raw) {
@@ -11,7 +12,19 @@ export function normalizePrefs(raw) {
   if (MOTION_PREFS.includes(raw.motion)) out.motion = raw.motion;
   if (typeof raw.cvd === 'boolean') out.cvd = raw.cvd;
   if (typeof raw.focusStrong === 'boolean') out.focusStrong = raw.focusStrong;
+  if (TEXT_SCALES.includes(raw.textScale)) out.textScale = raw.textScale;
+  if (typeof raw.contrast === 'boolean') out.contrast = raw.contrast;
+  if (typeof raw.tapZoom === 'boolean') out.tapZoom = raw.tapZoom;
   return out;
+}
+
+// 預覽字級（px）：基準 14px 依比例縮放，五項設定共用同一預覽卡即時反映。
+export function previewFontPx(prefs) {
+  return Math.round(14 * normalizePrefs(prefs).textScale) / 100;
+}
+// 長按改點按：開啟後點按即放大檢視，原動作經詳情內按鈕執行，不遺失出牌/攻擊。
+export function zoomGesture(prefs) {
+  return normalizePrefs(prefs).tapZoom ? 'tap' : 'hold';
 }
 
 // 使用者明確選擇優先於系統：reduce 一律減少、full 一律完整、auto 跟隨系統。
