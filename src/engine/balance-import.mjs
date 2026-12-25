@@ -69,7 +69,7 @@ export function aggregateVoluntaryBalance(exportsList = []) {
     : sample === 'preliminary'
       ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局，初步訊號）；未達 ${BALANCE_SAMPLE.actionable} 局前不調值。`
       : firstPlayerWinRate > 52
-        ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）高於目標 48–52%：可小步試後手護盾+2 單一變量，待 DingJun 裁決。`
+        ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）高於目標 48–52%：後手護盾+2＋抽1 試行已上線（2026-12-25），以試行後數據判讀，勿再疊加補償。`
         : firstPlayerWinRate < 48
           ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）低於目標 48–52%：檢視後手補償是否過強，待 DingJun 裁決。`
           : `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）在目標 48–52% 內：不調先後手補償。`;
