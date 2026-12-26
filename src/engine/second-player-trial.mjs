@@ -29,7 +29,8 @@ export const SECOND_PLAYER_TRIAL_VARIANTS = Object.freeze({
 });
 
 export function resolveSecondPlayerTrial(value) {
-  return SECOND_PLAYER_TRIAL_VARIANTS[value] || SECOND_PLAYER_TRIAL;
+  return Object.prototype.hasOwnProperty.call(SECOND_PLAYER_TRIAL_VARIANTS, value)
+    ? SECOND_PLAYER_TRIAL_VARIANTS[value] : SECOND_PLAYER_TRIAL;
 }
 
 // 對後手玩家套用試行補償：護盾疊加（跨回合保留、不衰減，同主堡護盾系統），

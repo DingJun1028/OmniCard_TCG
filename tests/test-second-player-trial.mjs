@@ -51,6 +51,9 @@ for (const rel of ['../arena/balance-import.js', '../src/engine/balance-import.m
 assert.equal(resolveSecondPlayerTrial(undefined), SECOND_PLAYER_TRIAL);
 assert.equal(resolveSecondPlayerTrial('off'), SECOND_PLAYER_TRIAL);
 assert.equal(resolveSecondPlayerTrial('unknown'), SECOND_PLAYER_TRIAL);
+for (const k of ['constructor','toString','__proto__','hasOwnProperty']) assert.equal(resolveSecondPlayerTrial(k), SECOND_PLAYER_TRIAL, k);
+assert.ok(arena.includes('pinTrialOff:true')); // Daily Challenge 釘現行組別
+assert.ok(arena.includes('G.secondTrial.id')); // 匯出帶 trial ID
 for (const [key, shield, extraDraw, hand] of [['shield6-draw2', 6, 2, 7], ['shield10-draw1', 10, 1, 6]]) {
   const trial = resolveSecondPlayerTrial(key);
   assert.equal(trial, SECOND_PLAYER_TRIAL_VARIANTS[key]);
