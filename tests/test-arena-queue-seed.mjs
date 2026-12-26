@@ -52,8 +52,8 @@ t(() => {
   assert.ok(idx.includes('function mulberry32(seed)'));
   assert.ok(idx.includes('GAME_RNG=mulberry32(GAME_SEED)'));
   assert.ok(!idx.includes('sh=a=>a.sort(()=>Math.random()'), '洗牌不得再用未種子化 sort');
-  assert.ok(idx.includes('newGame(cfg.seed)'), '每日挑戰以固定種子開局');
-  assert.ok(idx.includes('_newGameOrig(seed)') && idx.includes('_newGameShare(seed)'),
+  assert.ok(idx.includes('newGame(cfg.seed,{pinTrialOff:true})'), '每日挑戰以固定種子開局');
+  assert.ok(idx.includes('_newGameOrig(seed,opts)') && idx.includes('_newGameShare(seed,opts)'),
     'newGame 包裝層須透傳種子');
 });
 

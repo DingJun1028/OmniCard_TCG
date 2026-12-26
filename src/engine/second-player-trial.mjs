@@ -14,6 +14,25 @@ export const SECOND_PLAYER_TRIAL = Object.freeze({
   extraDraw: 1,
 });
 
+// 非正典進帶試驗（2026-12-26，待核准 PR）：兩組較強後手補償，預設關閉。
+// 關閉（off／未指定／未知值）＝現行 #170 試行護盾+2＋額外抽1，玩法不變。
+// 選用任一組時「取代」現行試行補償（不疊加），數值為正典後手第一回合抽1之外的總額外補償，
+// 與 headless 模擬 variant 定義一致（shield6-draw2 先手勝率 51.2%、shield10-draw1 51.4%，各 1000 場代理模型）。
+export const SECOND_PLAYER_TRIAL_VARIANTS = Object.freeze({
+  off: SECOND_PLAYER_TRIAL,
+  'shield6-draw2': Object.freeze({
+    id: 'second-shield6-draw2-trial-20261226', status: 'trial-variant', shield: 6, extraDraw: 2,
+  }),
+  'shield10-draw1': Object.freeze({
+    id: 'second-shield10-draw1-trial-20261226', status: 'trial-variant', shield: 10, extraDraw: 1,
+  }),
+});
+
+export function resolveSecondPlayerTrial(value) {
+  return Object.prototype.hasOwnProperty.call(SECOND_PLAYER_TRIAL_VARIANTS, value)
+    ? SECOND_PLAYER_TRIAL_VARIANTS[value] : SECOND_PLAYER_TRIAL;
+}
+
 // 對後手玩家套用試行補償：護盾疊加（跨回合保留、不衰減，同主堡護盾系統），
 // 額外抽 extraDraw 張進手牌（牌庫不足時抽到空為止，不觸發空抽敗北——開局牌庫恆足夠）。
 // 就地修改 player（arena 狀態物件），回傳套用摘要供 log/測試。

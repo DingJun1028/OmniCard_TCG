@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
-import { SECOND_PLAYER_TRIAL, applySecondPlayerTrial } from '../src/engine/second-player-trial.mjs';
+import { SECOND_PLAYER_TRIAL, SECOND_PLAYER_TRIAL_VARIANTS, resolveSecondPlayerTrial, applySecondPlayerTrial } from '../src/engine/second-player-trial.mjs';
 
 // 試行定版值：護盾+2、額外抽1、明標 trial
 assert.equal(SECOND_PLAYER_TRIAL.shield, 2);
@@ -34,7 +34,8 @@ assert.throws(() => applySecondPlayerTrial({ hand: [] }), TypeError);
 // 競技場內嵌同步：套用於後手（敵方）、log 明標試行、教學局重置排除
 const arena = fs.readFileSync(new URL('../arena/index.html', import.meta.url), 'utf8');
 assert.ok(arena.includes('SECOND_PLAYER_TRIAL'));
-assert.ok(arena.includes('applySecondPlayerTrial(G.e)'));
+assert.ok(arena.includes('applySecondPlayerTrial(G.e,secondTrial)'));
+assert.ok(arena.includes('resolveSecondPlayerTrial'));
 assert.ok(arena.includes('後手補償試行'));
 assert.ok(arena.includes('G.e.shield=0')); // 首局腳本教學局重置，不吃試行補償
 assert.ok(!arena.match(/主將|犧牲|鵬洛客|Planeswalker/));
@@ -46,4 +47,24 @@ for (const rel of ['../arena/balance-import.js', '../src/engine/balance-import.m
   assert.ok(!src.includes('可小步試後手護盾+2 單一變量，待 DingJun 裁決'), rel);
 }
 
-console.log('second-player-trial ok shield+2/extra-draw1/trial-flag/arena-sync/tutorial-excluded');
+// 非正典進帶試驗：預設關閉＝現行 #170；兩組可切換、取代不疊加
+assert.equal(resolveSecondPlayerTrial(undefined), SECOND_PLAYER_TRIAL);
+assert.equal(resolveSecondPlayerTrial('off'), SECOND_PLAYER_TRIAL);
+assert.equal(resolveSecondPlayerTrial('unknown'), SECOND_PLAYER_TRIAL);
+for (const k of ['constructor','toString','__proto__','hasOwnProperty']) assert.equal(resolveSecondPlayerTrial(k), SECOND_PLAYER_TRIAL, k);
+assert.ok(arena.includes('pinTrialOff:true')); // Daily Challenge 釘現行組別
+assert.ok(arena.includes('G.secondTrial.id')); // 匯出帶 trial ID
+for (const [key, shield, extraDraw, hand] of [['shield6-draw2', 6, 2, 7], ['shield10-draw1', 10, 1, 6]]) {
+  const trial = resolveSecondPlayerTrial(key);
+  assert.equal(trial, SECOND_PLAYER_TRIAL_VARIANTS[key]);
+  assert.equal(trial.status, 'trial-variant');
+  const p = { hp: 30, shield: 0, hand: ['a', 'b', 'c', 'd', 'e'], deck: ['x', 'y', 'z'] };
+  const sum = applySecondPlayerTrial(p, trial);
+  assert.equal(p.shield, shield); // 取代現行 +2，不疊加成 shield+2
+  assert.equal(p.hand.length, hand);
+  assert.equal(sum.drawn, extraDraw);
+  assert.ok(arena.includes(key), key);
+}
+assert.ok(arena.includes('secondTrial=shield6-draw2'));
+
+console.log('second-player-trial ok shield+2/extra-draw1/trial-flag/arena-sync/tutorial-excluded/variants-default-off');
