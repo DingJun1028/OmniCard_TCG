@@ -410,7 +410,13 @@ else if(ready.length)msg='下一步：'+ready.length+' 個單位可攻擊（點�
 else if((G.p.starlight||0)>=3)msg='下一步：星輝滿3，可兌換';
 else{msg='都完成了，按「結束回合」';done=true}}
 h.textContent='💡 '+msg;if(et)et.classList.toggle('pulse',done)}
-function newGame(seedOverride){GAME_SEED=(seedOverride===undefined||seedOverride===null?((Date.now()^Math.floor(Math.random()*4294967296))>>>0):(seedOverride>>>0));GAME_RNG=mulberry32(GAME_SEED);try{window.OmniSave?OmniSave.save('omnicard.replaySeed.v1',{version:1,seed:GAME_SEED,startedAt:new Date().toISOString()}):localStorage.setItem('omnicard.replaySeed.v1',JSON.stringify({version:1,seed:GAME_SEED}))}catch(e){}
+/*後手補償試行（同步 src/engine/second-player-trial.mjs；docs/SECOND-PLAYER-TRIAL.md）：2026-12-25 裁決試行，後手護盾+2＋起手額外抽1，疊加正典後手第一回合抽1；競技場玩家恆先手故套用於敵方（後手），明標試行非定版，回退移除開局呼叫一行*/
+const SECOND_PLAYER_TRIAL={id:'second-shield2-draw1-20261225',status:'trial',shield:2,extraDraw:1};
+/*非正典進帶試驗（待核准）：?secondTrial=shield6-draw2 或 shield10-draw1 切換，預設關閉＝現行護盾+2抽1；選用時取代不疊加*/
+const SECOND_PLAYER_TRIAL_VARIANTS={off:SECOND_PLAYER_TRIAL,'shield6-draw2':{id:'second-shield6-draw2-trial-20261226',status:'trial-variant',shield:6,extraDraw:2},'shield10-draw1':{id:'second-shield10-draw1-trial-20261226',status:'trial-variant',shield:10,extraDraw:1}};
+function resolveSecondPlayerTrial(forceOff){if(forceOff)return SECOND_PLAYER_TRIAL;try{var v=new URLSearchParams(location.search).get('secondTrial');return Object.prototype.hasOwnProperty.call(SECOND_PLAYER_TRIAL_VARIANTS,v)?SECOND_PLAYER_TRIAL_VARIANTS[v]:SECOND_PLAYER_TRIAL}catch(e){return SECOND_PLAYER_TRIAL}}
+function applySecondPlayerTrial(pl,trial){trial=trial||SECOND_PLAYER_TRIAL;pl.shield=(pl.shield||0)+trial.shield;let drawn=0;while(drawn<trial.extraDraw&&pl.deck.length){pl.hand.push(pl.deck.pop());drawn++}return{id:trial.id,status:trial.status,shield:trial.shield,drawn,handSize:pl.hand.length}}
+function newGame(seedOverride,opts){GAME_SEED=(seedOverride===undefined||seedOverride===null?((Date.now()^Math.floor(Math.random()*4294967296))>>>0):(seedOverride>>>0));GAME_RNG=mulberry32(GAME_SEED);try{window.OmniSave?OmniSave.save('omnicard.replaySeed.v1',{version:1,seed:GAME_SEED,startedAt:new Date().toISOString()}):localStorage.setItem('omnicard.replaySeed.v1',JSON.stringify({version:1,seed:GAME_SEED}))}catch(e){}
 ENEMY_FX.token++;ENEMY_FX.active=false;ENEMY_FX.summary=[];document.body.classList.remove('enemyacting');enemyFxClose();pendingEquip=null;sel=-1;const preset=ALL_DECKS.find(x=>x.id===$('deck').value);
 if(preset){$('pool').value=preset.pool||'dc01';$('mode').value=preset.pool==='cc01'?'omnicard':'courier'}
 POOL=POOLS[$('pool').value];let r=RULES[$('mode').value];
@@ -424,6 +430,7 @@ if(legacyCustom){const aw=['DC01-005','DC01-012','DC01-018','DC01-025'];G.p.awak
 if(customDeck)log(legacyCustom?'自訂牌組出戰（Legacy 合法 30 張）':'自訂牌組出戰（Standard 合法 30 張）',legacyCustom?'Custom deck in play (Legacy legal, 30 cards)':'Custom deck in play (Standard legal, 30 cards)');
 if(preset)log('預組：'+preset.name+'（主牌組 30）／對手預組：'+foeDeck.name+'；覺醒區 4：'+preset.awakening.join('、')+'；備牌 6：'+preset.side.join('、')+'（覺醒區可打出：本體在場＋付費姿態切換；備牌換入 BO3 待裁決）','Deck: '+(DECK_EN[preset.name]||preset.name)+' (main deck 30) / Opponent deck: '+(DECK_EN[foeDeck.name]||foeDeck.name)+'; Awakening zone 4: '+preset.awakening.join(', ')+'; Sideboard 6: '+preset.side.join(', ')+' (Awakening playable: base in play + pay for stance shift; sideboard swap BO3 pending ruling)');
 for(const pl of[G.p,G.e])for(let i=0;i<5;i++)pl.hand.push(pl.deck.pop());G.p.hand.forEach(c=>markSeen(c.id));$('dropbox').innerHTML='';
+const secondTrial=resolveSecondPlayerTrial(opts&&opts.pinTrialOff);G.secondTrial=applySecondPlayerTrial(G.e,secondTrial);log('後手補償試行：後手主堡護盾 +'+secondTrial.shield+'、起手額外抽 '+secondTrial.extraDraw+'（'+secondTrial.id+'；試行中，非定版；正典後手第一回合抽 1 照常）','Second-player trial: +'+secondTrial.shield+' Bastion Shield and '+secondTrial.extraDraw+' extra opening card(s) for the second player ('+secondTrial.id+'; trial, not final; normal first-turn draw unchanged)');
 if(r.secret){G.p.secret=pickSecret(COLL.unlockedRewards.includes('secret-art-select'),COLL.secretArtSelection);
 G.e.secret=pickSecret(false,null);
 if(!COLL.secretArtsSeen.includes(G.p.secret.id))COLL.secretArtsSeen.push(G.p.secret.id);collSave();
@@ -1154,7 +1161,7 @@ if(navigator.share)navigator.share({title:'萬能卡牌 TCG 回放',text,url}).c
 else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('replayinfo').textContent='回放連結已複製（'+REPLAY.length+' 步）'});
 else prompt('複製回放連結',url)}
 const _renderOrig=render;render=function(){_renderOrig();recordStep()};
-const _newGameOrig=newGame;newGame=function(seed){replayLocked=false;REPLAY=[];replayIdx=0;_newGameOrig(seed);recordStep()};
+const _newGameOrig=newGame;newGame=function(seed,opts){replayLocked=false;REPLAY=[];replayIdx=0;_newGameOrig(seed,opts);recordStep()};
 renderReplay();
 applyLang();
 newGame();
@@ -1429,7 +1436,7 @@ if(typeof newGame==='function'){var _newGame=newGame;
 newGame=function(seed){_newGame(seed);track('match_start')}}
 if(typeof settle==='function'){var _settle=settle;
 settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;_settle(win);
-if(fresh)track('match_complete',{win:!!win,first:true,cards:((typeof G!=='undefined'&&G&&G.playedCards)||[]).slice(),turn:(typeof G!=='undefined'&&G)?G.turn:null})}}
+if(fresh)track('match_complete',{win:!!win,first:true,trial:(typeof G!=='undefined'&&G&&G.secondTrial)?G.secondTrial.id:null,cards:((typeof G!=='undefined'&&G&&G.playedCards)||[]).slice(),turn:(typeof G!=='undefined'&&G)?G.turn:null})}}
 if(typeof shareReplay==='function'){var _shareReplay=shareReplay;
 shareReplay=function(){track('share_click');_shareReplay()}}
 var tut=document.getElementById('spiritTut'),tutWasOpen=false,tutSkipped=false;
@@ -1858,7 +1865,7 @@ settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;_settleShar
 if(fresh){last=payload(win);var b=document.getElementById('sharebox');
 if(b)b.innerHTML='<button type="button" onclick="shareResultCard()">📸 分享結算卡</button>'}}}
 if(typeof newGame==='function'){var _newGameShare=newGame;
-newGame=function(seed){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare(seed)}}
+newGame=function(seed,opts){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare(seed,opts)}}
 try{var q=new URLSearchParams(location.search),rawSeed=q.get('challenge'),rawDeck=q.get('deck')||'';
 var seedOk=rawSeed!==null&&/^\d+$/.test(rawSeed)&&Number(rawSeed)<=4294967295;
 var deckOk=/^OMNI-DECK-1\.[A-Za-z0-9_-]+$/.test(rawDeck);
@@ -1931,7 +1938,7 @@ function loadDeep(s,cfg,streak){var go=function(){var b=document.getElementById(
 window.startDaily=function(){var cfg=configOf(dateKey());
 if(typeof CAMP_STAGE!=='undefined')CAMP_STAGE=null;
 var deckSel=document.getElementById('deck');if(deckSel)deckSel.value=cfg.deck;
-newGame(cfg.seed);
+newGame(cfg.seed,{pinTrialOff:true});
 G.daily=cfg;G.e.hp=Math.max(10,cfg.enemyHp+diffCfg().eHp);
 log('📅 每日挑戰 '+cfg.date+'：'+cfg.title+'（敵主堡 '+cfg.enemyHp+'，固定種子開局）',
 '📅 Daily Challenge '+cfg.date+': '+cfg.titleEn+' (Enemy Core Bastion '+cfg.enemyHp+', seeded opening)');

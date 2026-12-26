@@ -28,3 +28,9 @@
 - `src/engine/mulligan.mjs`：`openingHand`／`selectiveMulligan`／`recommendMulligan`／`handQuality`／`simulateOpening`（純函式、種子 RNG）。
 - `arena/index.html`：調度列 UI＋守衛＋AI 自動調度（內嵌同步實作）。
 - `tests/test-mulligan.mjs`：引擎斷言＋模擬門檻＋arena 接線靜態檢查。
+
+## 後續（2026-12-25）
+
+headless 1000 場 A/B（seed 20261225）先手勝率基準 60.3%、護盾+2＋額外抽1 為 56.5%（代理模型）；
+DingJun 裁決**試行**寫入競技場，取代上文「不疊加護盾 2」結論——明標試行、非定版，
+真人回饋未滿 30 不改卡牌數值。詳見 `docs/SECOND-PLAYER-TRIAL.md`。

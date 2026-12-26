@@ -14,6 +14,8 @@ export function sanitizeMatchEvent(e = {}) {
   const cards = (Array.isArray(e.cards) ? e.cards : [])
     .filter((c) => typeof c === 'string' && CARD_ID_RE.test(c)).slice(0, 60);
   if (cards.length) out.cards = cards; // 本局玩家實際打出的卡 id（含重複張數）
+  const TRIAL_IDS = ['second-shield2-draw1-20261225','second-shield6-draw2-trial-20261226','second-shield10-draw1-trial-20261226'];
+  if (TRIAL_IDS.includes(e.trial)) out.trial = e.trial;
   const mode = cleanTag(e.mode); if (mode) out.mode = mode;
   const pool = cleanTag(e.pool); if (pool) out.pool = pool;
   const turn = Math.floor(Number(e.turn) || 0);
@@ -39,7 +41,7 @@ export function aggregateVoluntaryBalance(exportsList = []) {
   }
   const overall = bucket(), asFirst = bucket(), asSecond = bucket();
   let firstUnknown = 0, firstSideWins = 0, firstKnown = 0, turnSum = 0, turnCount = 0;
-  const byMode = {}, byPool = {}, cardMap = new Map();
+  const byMode = {}, byPool = {}, byTrial = {}, cardMap = new Map();
   const bumpTag = (map, key, win) => { if (!key) return; const b = map[key] || (map[key] = bucket()); b.matches++; if (win) b.wins++; };
   for (const m of matches) {
     overall.matches++; if (m.win) overall.wins++;
@@ -48,7 +50,7 @@ export function aggregateVoluntaryBalance(exportsList = []) {
     else firstUnknown++;
     if (typeof m.first === 'boolean') { firstKnown++; if (m.first === m.win) firstSideWins++; }
     if (m.turn) { turnSum += m.turn; turnCount++; }
-    bumpTag(byMode, m.mode, m.win); bumpTag(byPool, m.pool, m.win);
+    bumpTag(byMode, m.mode, m.win); bumpTag(byPool, m.pool, m.win); bumpTag(byTrial, m.trial, m.win);
     const seen = new Set();
     for (const id of m.cards || []) {
       const c = cardMap.get(id) || { id, matches: 0, copies: 0, wins: 0, winRate: 0, playRate: 0 };
@@ -59,7 +61,7 @@ export function aggregateVoluntaryBalance(exportsList = []) {
   const cards = [...cardMap.values()]
     .map((c) => ({ ...c, winRate: rate(c.wins, c.matches), playRate: rate(c.matches, overall.matches) }))
     .sort((a, b) => b.matches - a.matches || b.copies - a.copies || a.id.localeCompare(b.id));
-  for (const map of [byMode, byPool]) for (const k of Object.keys(map)) finish(map[k]);
+  for (const map of [byMode, byPool, byTrial]) for (const k of Object.keys(map)) finish(map[k]);
   const firstPlayerWinRate = rate(firstSideWins, firstKnown);
   const sample = firstKnown >= BALANCE_SAMPLE.actionable ? 'actionable'
     : firstKnown >= BALANCE_SAMPLE.preliminary ? 'preliminary' : 'insufficient';
@@ -69,7 +71,7 @@ export function aggregateVoluntaryBalance(exportsList = []) {
     : sample === 'preliminary'
       ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局，初步訊號）；未達 ${BALANCE_SAMPLE.actionable} 局前不調值。`
       : firstPlayerWinRate > 52
-        ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）高於目標 48–52%：可小步試後手護盾+2 單一變量，待 DingJun 裁決。`
+        ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）高於目標 48–52%：後手護盾+2＋抽1 試行已上線（2026-12-25），以試行後數據判讀，勿再疊加補償。`
         : firstPlayerWinRate < 48
           ? `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）低於目標 48–52%：檢視後手補償是否過強，待 DingJun 裁決。`
           : `先手勝率 ${firstPlayerWinRate}%（${firstKnown} 局）在目標 48–52% 內：不調先後手補償。`;
@@ -82,6 +84,6 @@ export function aggregateVoluntaryBalance(exportsList = []) {
     asFirst: finish(asFirst), asSecond: finish(asSecond), firstUnknown,
     firstPlayerWinRate, firstKnown, targetFirstWinRate: [48, 52],
     avgTurns: turnCount ? Math.round((turnSum / turnCount) * 100) / 100 : 0,
-    byMode, byPool, cards, sample, assessment,
+    byMode, byPool, byTrial, cards, sample, assessment,
   };
 }
