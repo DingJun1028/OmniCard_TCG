@@ -1144,7 +1144,7 @@ if(navigator.share)navigator.share({title:'萬能卡牌 TCG 回放',text,url}).c
 else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>{$('replayinfo').textContent='回放連結已複製（'+REPLAY.length+' 步）'});
 else prompt('複製回放連結',url)}
 const _renderOrig=render;render=function(){_renderOrig();recordStep()};
-const _newGameOrig=newGame;newGame=function(seed){replayLocked=false;REPLAY=[];replayIdx=0;_newGameOrig(seed);recordStep()};
+const _newGameOrig=newGame;newGame=function(seed,opts){replayLocked=false;REPLAY=[];replayIdx=0;_newGameOrig(seed,opts);recordStep()};
 renderReplay();
 applyLang();
 newGame();
@@ -1848,7 +1848,7 @@ settle=function(win){var fresh=typeof G!=='undefined'&&G&&!G.settled;_settleShar
 if(fresh){last=payload(win);var b=document.getElementById('sharebox');
 if(b)b.innerHTML='<button type="button" onclick="shareResultCard()">📸 分享結算卡</button>'}}}
 if(typeof newGame==='function'){var _newGameShare=newGame;
-newGame=function(seed){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare(seed)}}
+newGame=function(seed,opts){last=null;var b=document.getElementById('sharebox');if(b)b.innerHTML='';_newGameShare(seed,opts)}}
 try{var q=new URLSearchParams(location.search),rawSeed=q.get('challenge'),rawDeck=q.get('deck')||'';
 var seedOk=rawSeed!==null&&/^\d+$/.test(rawSeed)&&Number(rawSeed)<=4294967295;
 var deckOk=/^OMNI-DECK-1\.[A-Za-z0-9_-]+$/.test(rawDeck);
