@@ -2,13 +2,19 @@
 (function(){
 'use strict';
 var KEY='omnicard.a11y.v1';
-var DEFAULTS={motion:'auto',cvd:true,focusStrong:false};
+var DEFAULTS={motion:'auto',cvd:true,focusStrong:false,textScale:100,contrast:false,tapZoom:false};
 function normalizePrefs(raw){
-var out={motion:DEFAULTS.motion,cvd:DEFAULTS.cvd,focusStrong:DEFAULTS.focusStrong};
+var out={motion:DEFAULTS.motion,cvd:DEFAULTS.cvd,focusStrong:DEFAULTS.focusStrong,textScale:DEFAULTS.textScale,contrast:DEFAULTS.contrast,tapZoom:DEFAULTS.tapZoom};
 if(!raw||typeof raw!=='object')return out;
 if(['auto','reduce','full'].indexOf(raw.motion)>=0)out.motion=raw.motion;
 if(typeof raw.cvd==='boolean')out.cvd=raw.cvd;
 if(typeof raw.focusStrong==='boolean')out.focusStrong=raw.focusStrong;
+
+if([100,115,130].indexOf(raw.textScale)>=0)out.textScale=raw.textScale;
+
+if(typeof raw.contrast==='boolean')out.contrast=raw.contrast;
+
+if(typeof raw.tapZoom==='boolean')out.tapZoom=raw.tapZoom;
 return out}
 function resolveReducedMotion(prefs,osReduced){
 var p=normalizePrefs(prefs);
@@ -35,10 +41,30 @@ function apply(){
 document.body.classList.toggle('a11y-reduce-motion',api.reducedMotion());
 document.body.classList.toggle('a11y-cvd',!!api.prefs.cvd);
 document.body.classList.toggle('a11y-focus-strong',!!api.prefs.focusStrong);
-var m=document.getElementById('a11yMotion'),c=document.getElementById('a11yCvd'),f=document.getElementById('a11yFocus');
-if(m)m.value=api.prefs.motion; if(c)c.checked=!!api.prefs.cvd; if(f)f.checked=!!api.prefs.focusStrong}
+
+document.body.classList.toggle('a11y-contrast',!!api.prefs.contrast);
+
+document.body.classList.toggle('a11y-text-115',api.prefs.textScale===115);
+
+document.body.classList.toggle('a11y-text-130',api.prefs.textScale===130);
+
+document.body.classList.toggle('a11y-tap-zoom',!!api.prefs.tapZoom);
+
+var pv=document.getElementById('a11yPreview');
+
+if(pv){pv.style.fontSize=(14*api.prefs.textScale/100)+'px';
+
+var hint=document.getElementById('a11yPreviewHint');
+
+if(hint)hint.textContent=api.prefs.tapZoom?'點按卡片放大檢視（原動作在詳情內執行） Tap to zoom':'長按卡片放大檢視 Hold to zoom'}
+var m=document.getElementById('a11yMotion'),c=document.getElementById('a11yCvd'),f=document.getElementById('a11yFocus'),ts=document.getElementById('a11yTextScale'),ct=document.getElementById('a11yContrast'),tz=document.getElementById('a11yTapZoom');
+if(m)m.value=api.prefs.motion; if(c)c.checked=!!api.prefs.cvd; if(f)f.checked=!!api.prefs.focusStrong;
+if(ts)ts.value=String(api.prefs.textScale); if(ct)ct.checked=!!api.prefs.contrast; if(tz)tz.checked=!!api.prefs.tapZoom}
 function bindSettings(){
-var m=document.getElementById('a11yMotion'),c=document.getElementById('a11yCvd'),f=document.getElementById('a11yFocus');
+var m=document.getElementById('a11yMotion'),c=document.getElementById('a11yCvd'),f=document.getElementById('a11yFocus'),ts=document.getElementById('a11yTextScale'),ct=document.getElementById('a11yContrast'),tz=document.getElementById('a11yTapZoom');
+if(ts)ts.addEventListener('change',function(){api.prefs.textScale=Number(ts.value);save();apply()});
+if(ct)ct.addEventListener('change',function(){api.prefs.contrast=!!ct.checked;save();apply()});
+if(tz)tz.addEventListener('change',function(){api.prefs.tapZoom=!!tz.checked;save();apply()});
 if(m)m.addEventListener('change',function(){api.prefs.motion=m.value;save();apply()});
 if(c)c.addEventListener('change',function(){api.prefs.cvd=!!c.checked;save();apply()});
 if(f)f.addEventListener('change',function(){api.prefs.focusStrong=!!f.checked;save();apply()});
